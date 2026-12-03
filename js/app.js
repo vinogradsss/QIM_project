@@ -1,12 +1,15 @@
 // Сайт v5: показывает готовые числа из data/*.json. Ничего не считает и не округляет (AGENTS.md п. 3).
 import { safe, money, years, levelPct } from './format.js';
 import { T } from './texts.js';
+import { MIN_SUM, MAX_SUM, loadGrid, loadTerm, loadExtras, termCached, gridIndex, parseSum, m0Portfolio, historyTable, rateFigure, PORT_YEARS, PORT_MIN, PORT_MAX, loadPort, portCached, horizonAnySum } from './m0.js';
 
 const LEVELS = ['0.50', '0.80', '0.90', '0.95'];
 const ROUTES = ['home', 'calc', 'result', 'risk', 'method'];
 const TIMEOUT_MS = 10000;
 const FRESH_DAYS = 7; // ЖДЁТ решения владельца: сколько дней живая цена считается свежей
-const state = { years: 5, level: '0.90', port: 'M0', index: null, data: null, error: false };
+const MENU_TARGET = 10000000, MENU_YEARS = [2, 3, 5, 10], ALL_YEARS = Array.from({length: 20}, (_, i) => i + 1);
+const state = { years: 5, level: '0.90', port: 'M0', target: MENU_TARGET, typed: null, rangeError: false, grid: null, index: null, data: null, error: false };
+const menuMode = () => state.target === MENU_TARGET && MENU_YEARS.includes(state.years);
 const $ = sel => document.querySelector(sel);
 
 // Загрузка JSON с таймаутом (идея из frontend/api.js сайта v4; сервера нет, только файлы).
@@ -76,7 +79,7 @@ function hasUsableMenu(index, data) {
 }
 
 const portfolioName = id => id.replace('M', 'М');
-const link = (page, port = state.port) => `#${page}/${state.years}/${port}/${state.level}`;
+const link = (page, port = state.port) => `#${page}/${state.years}/${port}/${state.level}/${state.target}`;
 
 function themeSetup() {
   const prefersDark = matchMedia('(prefers-color-scheme: dark)');
@@ -98,8 +101,9 @@ function themeSetup() {
 }
 
 function controls(h) {
-  return `<div class="controls"><div class="goal"><span>Цель накоплений</span><strong>${money(state.data.target_kzt)}</strong></div>
-    <fieldset><legend>Срок, лет</legend><div class="switch">${state.index.horizon_field_years.active.map(y =>
+  const shownGoal = String(state.typed ?? state.target).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return `<div class="controls"><div class="goal"><label for="goal-input">${T.m0.goalLabel}</label><input id="goal-input" class="goal-input" inputmode="numeric" autocomplete="off" value="${safe(shownGoal)}" aria-describedby="goal-hint"><small id="goal-hint">${state.rangeError ? `<b role="alert">${T.m0.outOfRange}</b>` : T.m0.goalHint}</small></div>
+    <fieldset><legend>Срок, лет</legend><div class="switch years-switch">${ALL_YEARS.map(y =>
       `<label><input type="radio" name="term" value="${y}" ${y === state.years ? 'checked' : ''}><span>${y}</span></label>`).join('')}</div></fieldset>
     <fieldset><legend>Уровень сценариев</legend><div class="switch">${LEVELS.map(k =>
       `<label><input type="radio" name="level" value="${k}" ${k === state.level ? 'checked' : ''}><span>${levelPct(k)} %</span></label>`).join('')}</div></fieldset></div>`;
@@ -131,6 +135,7 @@ function evidenceURL(port) {
   return './research.html?' + params.toString();
 }
 function proof(c, port) {
+  if (state.synthetic) return `<details class="proof"><summary>Как получена сумма</summary>${Number.isInteger(c.raw) ? `<div><span>Взнос до округления <b>${money(c.raw)}</b></span><span>После округления <b>${money(c.shown)}</b></span></div>` : ''}<p>${safe(T.port.how)}</p></details>`;
   return `<details class="proof"><summary>Как получена сумма</summary><div><span>Исходный взнос <b>${money(c.raw)}</b></span><span>После округления <b>${money(c.shown)}</b></span></div><p>Округление вверх до трёх значащих цифр с шагом не меньше 10 ₸.</p><a href="${evidenceURL(port)}">Исходные данные по прогонам</a></details>`;
 }
 function unavailableReason(p) {
@@ -150,13 +155,13 @@ export function dashboard(h) {
   const p = h.portfolios.find(p => p.id === state.port) ?? h.portfolios[0];
   const k = state.level, available = p.available[k], name = portfolioName(p.id);
   const c = p.contribution_kzt?.[k];
-  const edge = p.id === 'M0' && h.horizon_years === 10 && k === '0.90' ? h.range_kzt[k].M0 : null;
+  const edge = p.id === 'M0' && h.horizon_years === 10 && k === '0.90' ? h.range_kzt?.[k]?.M0 ?? null : null;
   const amount = available
     ? `<h2><span class="context">При уровне ${levelPct(k)} % расчётный взнос —</span><span class="amount">${money(c.shown).slice(0,-2)} <em>₸</em></span><span class="monthly">в месяц</span></h2>`
     : `<h2><span class="context">При уровне ${levelPct(k)} %</span><span class="closed-title">Портфель недоступен</span></h2><p class="closed-reason">${safe(unavailableReason(p))}</p>`;
   return controls(h) + `<section class="hero"><div class="answer"><div class="hero-meta"><span class="indicator"></span>${h.deposit_only ? T.depositOnly : T.badge[h.horizon_label]}<span> / </span>${name} · ${safe(T.composition(p.weights_pct))}</div>
-    ${amount}${c ? `<a class="hero-proof" href="${evidenceURL(p.id)}">Проверить расчёт</a>` : ''}</div>${chart(p)}</section>
-    ${edge ? `<p class="aside-note">${safe(T.range(money(edge.shown)))}</p>` : ''}
+    ${amount}${c && !h.synthetic ? `<a class="hero-proof" href="${evidenceURL(p.id)}">Проверить расчёт</a>` : ''}</div>${chart(p)}</section>
+    ${edge ? `<p class="aside-note">${safe(T.range(money(edge.shown)))}</p>` : ''}${h.synthetic ? synthNotes(h) : ''}
     <div class="under-hero">${available ? proof(c,p.id) : ''}<span>${name} · ${years(state.years)} · ${levelPct(k)} %</span></div>
     <section id="comparison"><div class="section-title"><h2>Портфели</h2><span>${years(state.years)} · уровень ${levelPct(state.level)} %</span></div>
     <div class="paper">${h.deposit_only ? `<div class="single"><h3>М0 · Только вклад</h3><p>${safe(T.depositOnlyNote)}</p><a href="${link('risk','M0')}">Риски вклада</a></div>` :
@@ -173,7 +178,7 @@ function checksView() {
 }
 
 function stressFigure(h,p) {
-  if (!h.stress_applicable) return `<p>${T.stressNA}</p>`;
+  if (!h.stress_applicable) return `<p>${h.synthetic && h.horizon_years > 10 ? 'Для этого срока стресс не рассчитывался.' : T.stressNA}</p>`;
   const rows = p.id === 'M0' ? state.study?.deposit : state.study?.risky;
   if (!rows) return `<p>${T.loadError}</p>`;
   const axis = value => ((value + 5) / 30) * 100;
@@ -181,7 +186,7 @@ function stressFigure(h,p) {
   return `<figure class="stress-figure"><figcaption>Изменение взноса при уровне 90 %, %</figcaption>
     ${rows.map(({label,lo,hi}) => `<div class="range-row"><div><span>${safe(label)}</span><b>${pct(lo)}…${pct(hi)} %</b></div><div class="track" aria-hidden="true"><i style="left:${axis(lo)}%;width:${axis(hi)-axis(lo)}%"></i></div></div>`).join('')}
     <div class="risk-axis" aria-hidden="true">${[-5,0,5,10,15,20,25].map(n=>`<span style="left:${axis(n)}%">${pct(n)}</span>`).join('')}</div>
-    <p>${p.id === 'M0' ? 'Диапазон для вклада М0' : 'Диапазоны по проверенным портфелям с бумагами'} на сроках 3, 5 и 10 лет. Каждый сценарий сравнивается со своей базой без кризиса.</p></figure>`;
+    <p>${p.id === 'M0' ? 'Диапазон для вклада М0' : 'Диапазоны по проверенным портфелям с бумагами'} на сроках 3, 5 и 10 лет. Каждый сценарий сравнивается со своей базой без кризиса.${h.stress_10m_only ? ' ' + T.port.stress10 : ''}</p></figure>`;
 }
 function riskView(h) {
   const available = h.portfolios.filter(p => p.available[state.level]);
@@ -192,10 +197,81 @@ function riskView(h) {
     <nav class="picks" aria-label="Портфель">${available.map(row => `<a href="${link('risk',row.id)}" ${row.id === p.id ? 'aria-current="page"' : ''}>${portfolioName(row.id)}</a>`).join('')}</nav>
     <div class="risk-layout"><article class="paper"><h2>${name} · Состав</h2>${allocation(p)}<p>${safe(T.composition(p.weights_pct))}</p>${proof(p.contribution_kzt[state.level],p.id)}</article>
     <article class="paper stress-card"><h2>${T.stressTitle}</h2>${stressFigure(h,p)}</article>
-    <article class="paper"><h2>${T.buyTitle}</h2><p>${safe(buy ? T.buy(name,years(state.years),buy.basket,buy.VTI,levelPct(state.level)) : T.buyDeposit)}</p></article></div>`;
+    <article class="paper"><h2>${T.buyTitle}</h2><p>${safe(buy ? T.buy(name,years(state.years),buy.basket,buy.VTI,levelPct(state.level)) : p.id === 'M0' ? T.buyDeposit : T.port.buyOnly10)}</p></article></div>`;
+}
+
+// ---- Режим «только вклад»: любая сумма и сроки 1–20 лет (готовые числа из data/m0/)
+function m0Badge(term) {
+  return term.horizon_years <= 2 ? T.depositOnly : T.badge[term.horizon_label];
+}
+function m0Notes(term) {
+  const notes = [];
+  if (state.typed !== null && state.typed !== state.target) notes.push(T.m0.roundedTo(money(state.target)));
+  if (term.horizon_years === 1) notes.push(T.m0.oneYear);
+  if (term.beyond_history) notes.push(T.m0.beyond);
+  if (term.horizon_years > 5) notes.push(T.projection);
+  return notes.map(n => `<p class="aside-note">${safe(n)}</p>`).join('');
+}
+function m0Dashboard(term) {
+  const i = gridIndex(state.grid, state.target), p = m0Portfolio(term, i), k = state.level, c = p.contribution_kzt[k];
+  const toMenu = `#result/5/M0/${state.level}/${MENU_TARGET}`;
+  return controls() + `<section class="hero"><div class="answer"><div class="hero-meta"><span class="indicator"></span>${safe(m0Badge(term))}<span> / </span>М0 · ${safe(T.composition(p.weights_pct))}</div>
+    <h2><span class="context">${safe(money(state.target))} за ${safe(years(state.years))}. При уровне ${levelPct(k)} % расчётный взнос —</span><span class="amount">${money(c.shown).slice(0,-2)} <em>₸</em></span><span class="monthly">в месяц</span></h2></div>${chart(p)}</section>
+    ${m0Notes(term)}
+    <section id="comparison"><div class="section-title"><h2>Портфели</h2><span>${years(state.years)} · уровень ${levelPct(k)} %</span></div>
+    <div class="paper single"><p>${safe(T.m0.onlyDeposit)}</p><a href="${toMenu}">${safe(T.m0.toMenu)}</a></div></section>${checksView()}`;
+}
+function m0RiskView(term) {
+  const stress = MENU_YEARS.includes(state.years) && state.years >= 3 ? stressFigure({stress_applicable: true}, {id: 'M0'}) : `<p>${safe(state.years < 3 ? T.stressNA : 'Для этого срока стресс не рассчитывался.')}</p>`;
+  return `<p><a href="${link('result','M0')}">К расчёту</a> · ${safe(money(state.target))} · ${years(state.years)} · уровень ${levelPct(state.level)} %</p>
+    <div class="risk-layout"><article class="paper"><h2>М0 · Состав</h2><p>${safe(T.composition({deposit:100, etf:0, kase:0}))}</p><p>${safe(T.buyDeposit)}</p></article>
+    <article class="paper stress-card"><h2>${T.stressTitle}</h2>${stress}</article>${rateFigure(state.years)}</div>${historyTable()}`;
+}
+const portMode = () => !menuMode() && PORT_YEARS.includes(state.years) && state.target >= PORT_MIN && state.target <= PORT_MAX;
+function weightsFromMenu() {
+  const h = state.data?.horizons?.find(x => x.portfolios.length === 6);
+  return h ? Object.fromEntries(h.portfolios.map(p => [p.id, p.weights_pct])) : null;
+}
+function synthNotes(h) {
+  const notes = [];
+  if (state.typed !== null && state.typed !== state.target) notes.push(T.m0.roundedTo(money(state.target)));
+  if (h.beyond_history) notes.push(T.m0.beyond);
+  if (h.horizon_years > 5) notes.push(T.projection);
+  return notes.map(n => `<p class="aside-note">${safe(n)}</p>`).join('');
+}
+function renderPort(page, box) {
+  const pt = portCached(state.years), term = termCached(state.years), w = weightsFromMenu();
+  if (!pt || !term || !w) {
+    box.innerHTML = `<p role="status">${safe(T.m0.loading)}</p>`;
+    if (!w) { if (state.error) box.innerHTML = `<p role="alert">${safe(T.loadError)}</p>`; else setTimeout(route, 500); return; }
+    Promise.all([loadPort(loadJson, state.years), loadTerm(loadJson, state.years)]).then(route, () => { box.innerHTML = `<p role="alert">${safe(T.loadError)}</p>`; });
+    return;
+  }
+  state.synthetic = true;
+  const h = horizonAnySum(pt, term, state.grid, state.target, w);
+  if (!h) { box.innerHTML = `<p>${safe(T.noData)}</p>`; return; }
+  if (!h.portfolios.some(p => p.id === state.port)) state.port = 'M0';
+  box.setAttribute('aria-busy', 'false');
+  box.innerHTML = page === 'risk' ? riskView(h) + historyTable() : dashboard(h);
+}
+function renderM0(page, box) {
+  if (!state.grid) { box.innerHTML = state.error ? `<p role="alert">${safe(T.loadError)}</p>` : '<p role="status">Загрузка расчёта…</p>'; return; }
+  const snapped = state.grid.sums_kzt[gridIndex(state.grid, state.target)];
+  if (snapped !== state.target) { state.typed = state.target; state.target = snapped; history.replaceState(null,'',link(page === 'risk' ? 'risk' : 'result')); }
+  const term = termCached(state.years);
+  if (!term) {
+    box.innerHTML = `<p role="status">${safe(T.m0.loading)}</p>`;
+    loadTerm(loadJson, state.years).then(route, () => { box.innerHTML = `<p role="alert">${safe(T.loadError)}</p>`; });
+    return;
+  }
+  if (portMode()) { renderPort(page, box); return; }
+  state.port = 'M0';
+  box.setAttribute('aria-busy', 'false');
+  box.innerHTML = page === 'risk' ? m0RiskView(term) : m0Dashboard(term);
 }
 function route() {
-  const [key, year, port, level] = location.hash.slice(1).split('/');
+  const [key, year, port, level, target] = location.hash.slice(1).split('/');
+  if (/^\d{6,9}$/.test(target ?? '') && +target >= MIN_SUM && +target <= MAX_SUM) state.target = +target;
   if (/^\d{1,2}$/.test(year ?? '')) state.years = +year;
   if (/^M[0-5]$/.test(port ?? '')) state.port = port;
   if (LEVELS.includes(level)) state.level = level;
@@ -207,6 +283,9 @@ function route() {
   });
   if (page === 'method') return;
   const box = document.getElementById(page + '-body');
+  if (!ALL_YEARS.includes(state.years)) state.years = 5;
+  state.synthetic = false;
+  if (!menuMode()) { renderM0(page, box); return; }
   const h = state.data && horizonFor(state.index,state.data,state.years);
   if (h && !h.portfolios.some(p => p.id === state.port)) {
     state.port = 'M0';
@@ -216,7 +295,16 @@ function route() {
   if (state.error) box.innerHTML = `<p role="alert">${safe(T.loadError)}</p>`;
   else if (!state.data) box.innerHTML = '<p role="status">Загрузка расчёта…</p>';
   else if (!h) box.innerHTML = `<p>${safe(T.noData)}</p><a href="#calc/5/M0/0.90">К расчёту</a>`;
-  else box.innerHTML = page === 'risk' ? riskView(h) : dashboard(h);
+  else box.innerHTML = page === 'risk' ? riskView(h) + historyTable() : dashboard(h);
+}
+function setGoal(text) {
+  const v = parseSum(text);
+  if (!state.grid || !Number.isFinite(v) || v < MIN_SUM || v > MAX_SUM) { state.rangeError = true; route(); return; }
+  const i = gridIndex(state.grid, v);
+  state.rangeError = false; state.typed = v; state.target = state.grid.sums_kzt[i];
+  history.replaceState(null,'',link('result'));
+  route();
+  $('#goal-input')?.focus({preventScroll:true});
 }
 function selectControl(type, value, focusSelector) {
   if (type === 'term') state.years = Number(value);
@@ -229,6 +317,7 @@ async function start() {
   themeSetup();
   addEventListener('hashchange', () => { route(); window.scrollTo(0,0); });
   $('#dashboard-body').onchange = ({target}) => {
+    if (target.id === 'goal-input') { setGoal(target.value); return; }
     if (['term','level'].includes(target.name)) selectControl(target.name,target.value,`input[name="${target.name}"][value="${target.value}"]`);
   };
   $('#dashboard-body').onclick = ({target}) => {
@@ -238,6 +327,7 @@ async function start() {
     if (button) selectControl('level',button.dataset.level,`button[data-level="${button.dataset.level}"]`);
   };
   route();
+  Promise.all([loadGrid(loadJson), loadExtras(loadJson)]).then(([grid]) => { state.grid = grid; route(); }).catch(() => {});
   try {
     const index = await loadJson('data/index.json');
     const file = index?.targets?.[0]?.file;
