@@ -13,7 +13,7 @@ const TIMEOUT_MS = 10000;
 const FRESH_DAYS = 7; // ЖДЁТ решения владельца: сколько дней живая цена считается свежей
 const MENU_TARGET = 10000000, MENU_YEARS = [2, 3, 5, 10], ALL_YEARS = Array.from({length: 20}, (_, i) => i + 1);
 const state = { years: 5, level: '0.90', port: 'M0', target: MENU_TARGET, typed: null, rangeError: false, grid: null, index: null, data: null, error: false };
-let FAN = null, STUDIES = null;
+let FAN = null, STUDIES = null, AVAIL = null;
 function renderStudies() {
   const box = document.getElementById('studies-body');
   if (!STUDIES) { loadStudies(loadJson).then(d => { STUDIES = d; route(); }, () => { box.innerHTML = `<p role="alert">${safe(T.loadError)}</p>`; }); return; }
@@ -157,6 +157,22 @@ function proof(c, port) {
   if (state.synthetic) return `<details class="proof"><summary>Как получена сумма</summary>${Number.isInteger(c.raw) ? `<div><span>Взнос до округления <b>${money(c.raw)}</b></span><span>После округления <b>${money(c.shown)}</b></span></div>` : ''}<p>${safe(T.port.how)}</p></details>`;
   return `<details class="proof"><summary>Как получена сумма</summary><div><span>Исходный взнос <b>${money(c.raw)}</b></span><span>После округления <b>${money(c.shown)}</b></span></div><p>Округление вверх до трёх значащих цифр с шагом не меньше 10 ₸.</p><a href="${evidenceURL(port)}">Исходные данные по прогонам</a></details>`;
 }
+// Подсказка: с какой цели или на каком сроке портфель становится доступен (поиск по готовым данным, без расчётов).
+function availHint(p) {
+  const th = AVAIL?.from_kzt?.[state.level]?.[p.id]; if (!th) return null;
+  const here = th[String(state.years)];
+  const terms = Object.keys(th).map(Number).filter(t => t < state.years && th[t] !== null && state.target >= th[t]);
+  const term = terms.length ? Math.max(...terms) : null;
+  if (!here && !term) return null;
+  return { goal: here && here > state.target && here <= MAX_SUM ? here : null, term };
+}
+function availLinks(p) {
+  const h = availHint(p); if (!h) return '';
+  const a = [];
+  if (h.goal) a.push(`<a href="#result/${state.years}/${p.id}/${state.level}/${h.goal}">${safe(T.availGoal(money(h.goal)))}</a>`);
+  if (h.term) a.push(`<a href="#result/${h.term}/${p.id}/${state.level}/${state.target}">${safe(T.availTerm(years(h.term)))}</a>`);
+  return a.length ? `<span class="avail-hint">${safe(T.availLead)} ${a.join(` ${safe(T.availOr)} `)}</span>` : '';
+}
 function unavailableReason(p) {
   if (!p.contribution_kzt) return T.greyReason;
   const r = p.unavailable_reason[state.level];
@@ -167,7 +183,7 @@ function portfolioRow(p) {
   const why = available ? '' : unavailableReason(p);
   const selected = p.id === state.port;
   return `<tr class="${selected ? 'chosen-row' : ''}" ${available ? `data-result="${link('result',p.id)}"` : ''}><th scope="row">${available ? `<a href="${link('result',p.id)}" ${selected ? 'aria-current="true"' : ''} aria-label="Показать расчёт портфеля ${portfolioName(p.id)}">${portfolioName(p.id)}</a>` : portfolioName(p.id)}${selected ? '<small>Выбран</small>' : ''}</th><td>${allocation(p)}<span class="mix">${safe(T.composition(p.weights_pct))}</span></td>
-    <td class="payment">${available ? money(c.shown) : 'Недоступен'}${why ? `<small>${safe(why)}</small>` : ''}</td>
+    <td class="payment">${available ? money(c.shown) : 'Недоступен'}${why ? `<small>${safe(why)}</small>${availLinks(p)}` : ''}</td>
     <td>${available ? `<a class="row-link" href="${link('risk',p.id)}" aria-label="Риски портфеля ${portfolioName(p.id)}">Риски</a>` : '—'}</td></tr>`;
 }
 export function dashboard(h) {
@@ -177,7 +193,7 @@ export function dashboard(h) {
   const edge = p.id === 'M0' && h.horizon_years === 10 && k === '0.90' ? h.range_kzt?.[k]?.M0 ?? null : null;
   const amount = available
     ? `<h2><span class="context">При уровне ${levelPct(k)} % расчётный взнос —</span><span class="amount">${money(c.shown).slice(0,-2)} <em>₸</em></span><span class="monthly">в месяц</span></h2>`
-    : `<h2><span class="context">При уровне ${levelPct(k)} %</span><span class="closed-title">Портфель недоступен</span></h2><p class="closed-reason">${safe(unavailableReason(p))}</p>`;
+    : `<h2><span class="context">При уровне ${levelPct(k)} %</span><span class="closed-title">Портфель недоступен</span></h2><p class="closed-reason">${safe(unavailableReason(p))}</p>${availLinks(p).replace('avail-hint','avail-hint hero-proof')}`;
   return controls(h) + `<section class="hero"><div class="answer"><div class="hero-meta"><span class="indicator"></span>${h.deposit_only ? T.depositOnly : T.badge[h.horizon_label]}<span> / </span>${name} · ${safe(T.composition(p.weights_pct))}</div>
     ${amount}${c && !h.synthetic ? `<a class="hero-proof" href="${evidenceURL(p.id)}">Проверить расчёт</a>` : ''}</div>${chart(p)}</section>
     ${edge ? `<p class="aside-note">${safe(T.range(money(edge.shown)))}</p>` : ''}${h.synthetic ? synthNotes(h) : ''}
@@ -211,7 +227,7 @@ function stressFigure(h,p) {
 function riskView(h) {
   const available = h.portfolios.filter(p => p.available[state.level]);
   const p = h.portfolios.find(p => p.id === state.port);
-  if (!p.available[state.level]) return `<p class="paper single">${portfolioName(p.id)} · Недоступен. ${safe(unavailableReason(p))} <a href="${link('result')}">К выбору уровня и портфеля</a></p>`;
+  if (!p.available[state.level]) return `<p class="paper single">${portfolioName(p.id)} · Недоступен. ${safe(unavailableReason(p))} ${availLinks(p)} <a href="${link('result')}">К выбору уровня и портфеля</a></p>`;
   const name = portfolioName(p.id), buy = p.buy_every_months?.[state.level];
   return `<p><a href="${link('result')}">К расчёту</a> · ${years(state.years)} · уровень ${levelPct(state.level)} %</p>
     <nav class="picks" aria-label="Портфель">${available.map(row => `<a href="${link('risk',row.id)}" ${row.id === p.id ? 'aria-current="page"' : ''}>${portfolioName(row.id)}</a>`).join('')}</nav>
@@ -379,6 +395,7 @@ async function start() {
   route();
   Promise.all([loadGrid(loadJson), loadExtras(loadJson)]).then(([grid]) => { state.grid = grid; route(); return loadAllTerms(loadJson); }).then(route).catch(() => {});
   loadJson('data/m0_fan.json').then(f => { FAN = f; route(); }).catch(() => {});
+  loadJson('data/port/available_from.json').then(a => { AVAIL = a; route(); }).catch(() => {});
   try {
     const index = await loadJson('data/index.json');
     const file = index?.targets?.[0]?.file;
