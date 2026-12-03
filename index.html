@@ -1,15 +1,16 @@
 <!doctype html>
 <html lang="ru">
-<head>
+<head><link rel="icon" href="data:,">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark"><title>QIM — План накоплений</title>
 <link rel="stylesheet" href="css/site.css"><script type="module" src="js/app.js"></script>
 </head>
 <body>
-<header><div class="shell mast"><a class="brand" href="#home" aria-label="QIM, главная"><i class="mark" aria-hidden="true"><b></b><b></b><b></b></i>QIM</a><nav aria-label="Разделы"><a href="#calc">Расчёт</a><a href="#risk">Риски</a><a href="#method">Методика</a></nav><a id="lang" class="lang" href="?lang=en">EN</a><button id="theme" class="theme" aria-label="Переключить тему" title="Переключить тему">◐</button></div></header>
+<header><div class="shell mast"><a class="brand" href="#home" aria-label="QIM, главная"><i class="mark" aria-hidden="true"><b></b><b></b><b></b></i>QIM</a><nav aria-label="Разделы"><a href="#calc">Расчёт</a><a href="#risk">Риски</a><a href="#method">Методика</a><a href="#studies">Исследования</a></nav><a id="lang" class="lang" href="?lang=en">EN</a><button id="theme" class="theme" aria-label="Переключить тему" title="Переключить тему">◐</button></div></header>
 <main class="shell"><noscript><p>Для расчёта включите JavaScript. <a href="./research.html">Проверить расчёт</a></p></noscript>
 <section id="dashboard"><div class="page-title"><h1>План накоплений</h1><span class="stamp">Цены на <b>31.12.2024</b></span></div><div id="dashboard-body" aria-busy="true"><p role="status">Загрузка расчёта…</p></div></section>
 <section id="risk" hidden><div class="page-title"><h1>Риски портфеля</h1></div><div id="risk-body"></div></section>
+<section id="studies" hidden><div class="page-title"><h1>Исследования курса</h1></div><p class="aside-note studies-intro">Эти исследования сделаны в прежней версии проекта (v4: цель — первый взнос за жильё, данные до 2026-10). В расчёте взноса v5 они не участвуют, но объясняют, почему методика устроена именно так: почему портфели заданы заранее, а не подобраны оптимизатором; какие активы похожи друг на друга; что сильнее всего двигает взнос; как модель выдерживает кризисы. Каждое исследование привязано к неделе курса.</p><div id="studies-body" data-notranslate lang="ru"><p role="status">Загрузка…</p></div></section>
 <section id="method"><div class="page-title"><h1>Как устроен расчёт</h1></div><article class="paper method-copy">
     <h2>Сценарии и порог</h2><p>В каждом из 10 прогонов — 40&nbsp;000 сценариев. Сценарии собраны из 12-месячных отрезков истории с марта 2016 по декабрь 2024 года. В них меняются ставки вкладов, цены бумаг и курс.</p>
     <p>Для выбранного уровня порог проверяем в каждом прогоне. При уровне 90&nbsp;% в каждом прогоне модель подбирает один взнос, с которым цель достигается как минимум в 90&nbsp;% сценариев этого прогона. Для выбранных срока, портфеля и уровня усредняем десять рассчитанных взносов. Среднее округляем для показа.</p>

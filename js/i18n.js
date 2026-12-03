@@ -28,6 +28,8 @@ const D = {
   'К выбору уровня и портфеля': 'Back to level and portfolio', 'К расчёту': 'Back to calculation',
   'Последний год · с переводом во вклад': 'Last year · with switch to deposit', 'Последний год · без перевода': 'Last year · without switch',
   'За 1–2 года до цели · с переводом': '1–2 years before goal · with switch', 'Падение ставки по вкладу в первый год': 'Deposit rate drop in year 1',
+  'Исследования курса': 'Course studies', 'Исследования': 'Studies', 'Загрузка…': 'Loading…',
+  'Эти исследования сделаны в прежней версии проекта (v4: цель — первый взнос за жильё, данные до 2026-10). В расчёте взноса v5 они не участвуют, но объясняют, почему методика устроена именно так: почему портфели заданы заранее, а не подобраны оптимизатором; какие активы похожи друг на друга; что сильнее всего двигает взнос; как модель выдерживает кризисы. Каждое исследование привязано к неделе курса.': 'These studies were done in the previous version of the project (v4: goal — a home down payment, data up to 2026-10). They are not used in the v5 contribution calculation, but explain why the methodology is built this way: why portfolios are fixed in advance rather than chosen by an optimizer; which assets are similar; what moves the contribution most; how the model handles crises. Each study is linked to a course week. The study texts are in Russian.',
   // research.html
   'Проверить расчёт · QIM': 'Check the calculation · QIM', 'Исследование': 'Study', 'К расчёту ↗': 'To calculator ↗', 'Методика · v5-freeze-5': 'Methodology · v5-freeze-5',
   'Откуда берётся взнос': 'Where the contribution comes from',
@@ -68,8 +70,9 @@ function tr(s) {
 export function translate(root = document.body) {
   if (LANG !== 'en' || !root) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  for (let n = w.nextNode(); n; n = w.nextNode()) if (/[А-Яа-яЁё]|\d %/.test(n.nodeValue)) n.nodeValue = tr(n.nodeValue);
+  for (let n = w.nextNode(); n; n = w.nextNode()) if (!n.parentElement?.closest('[data-notranslate]') && /[А-Яа-яЁё]|\d %/.test(n.nodeValue)) n.nodeValue = tr(n.nodeValue);
   root.querySelectorAll('[aria-label],[title]').forEach(el => {
+    if (el.closest('[data-notranslate]')) return;
     for (const a of ['aria-label', 'title']) { const v = el.getAttribute(a); if (v && /[А-Яа-яЁё]/.test(v)) el.setAttribute(a, tr(v)); }
   });
 }

@@ -3,7 +3,9 @@ import { safe, money, years, levelPct } from './format.js';
 import { T } from './texts.js';
 import { LANG, LOCALE } from './lang.js';
 import { translate, METHOD_EN } from './i18n.js';
-import { MIN_SUM, MAX_SUM, loadGrid, loadTerm, loadExtras, termCached, gridIndex, parseSum, m0Portfolio, historyTable, rateFigure, PORT_YEARS, PORT_MIN, PORT_MAX, loadPort, portCached, horizonAnySum } from './m0.js';
+import { MIN_SUM, MAX_SUM, loadGrid, loadTerm, loadExtras, termCached, gridIndex, parseSum, m0Portfolio, historyTable, rateFigure, PORT_YEARS, PORT_MIN, PORT_MAX, loadPort, portCached, horizonAnySum, historyData, loadAllTerms } from './m0.js';
+import { loadStudies, study } from './studies.js';
+import { fanChart, termCurve, growthChart, drawdownChart, scatterChart } from './charts.js';
 
 const LEVELS = ['0.50', '0.80', '0.90', '0.95'];
 const ROUTES = ['home', 'calc', 'result', 'risk', 'method'];
@@ -11,6 +13,22 @@ const TIMEOUT_MS = 10000;
 const FRESH_DAYS = 7; // ЖДЁТ решения владельца: сколько дней живая цена считается свежей
 const MENU_TARGET = 10000000, MENU_YEARS = [2, 3, 5, 10], ALL_YEARS = Array.from({length: 20}, (_, i) => i + 1);
 const state = { years: 5, level: '0.90', port: 'M0', target: MENU_TARGET, typed: null, rangeError: false, grid: null, index: null, data: null, error: false };
+let FAN = null, STUDIES = null;
+function renderStudies() {
+  const box = document.getElementById('studies-body');
+  if (!STUDIES) { loadStudies(loadJson).then(d => { STUDIES = d; route(); }, () => { box.innerHTML = `<p role="alert">${safe(T.loadError)}</p>`; }); return; }
+  if (!box.dataset.done) { box.innerHTML = STUDIES.map((d, i) => study(d, i === 0)).join(''); box.dataset.done = '1'; }
+}
+function dashCharts(p, c, horizonYears) {
+  if (!state.grid) return '';
+  const i = gridIndex(state.grid, state.target), k = state.level;
+  const pts = []; for (let y = 1; y <= 20; y++) { const t = termCached(y); if (t) pts.push([y, t.shown_kzt[k][i]]); }
+  const portPoint = p && p.id !== 'M0' && p.available?.[k] && c ? [horizonYears, c.shown, p.id] : null;
+  const fan = FAN?.terms?.[String(horizonYears)];
+  const parts = [termCurve(pts, k, horizonYears, portPoint), fanChart(fan, k, state.target)].filter(Boolean);
+  return parts.length ? `<div class="charts-grid">${parts.join('')}</div>` : '';
+}
+const historyCharts = () => { const h = historyData(); const parts = [growthChart(h), drawdownChart(h), scatterChart(h)].filter(Boolean); return parts.length ? `<section class="history"><div class="charts-grid">${parts.join('')}</div></section>` : ''; };
 const menuMode = () => state.target === MENU_TARGET && MENU_YEARS.includes(state.years);
 const $ = sel => document.querySelector(sel);
 
@@ -91,7 +109,7 @@ function themeSetup() {
     const dark = preference ? preference === 'dark' : prefersDark.matches;
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     $('#theme').setAttribute('aria-pressed', String(dark));
-    $('#theme').title = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
+    $('#theme').title = LANG === 'en' ? (dark ? 'Switch to light theme' : 'Switch to dark theme') : (dark ? 'Включить светлую тему' : 'Включить тёмную тему');
   };
   $('#theme').onclick = () => {
     preference = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -105,8 +123,7 @@ function themeSetup() {
 function controls(h) {
   const shownGoal = String(state.typed ?? state.target).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === 'en' ? ',' : ' ');
   return `<div class="controls"><div class="goal"><label for="goal-input">${T.m0.goalLabel}</label><input id="goal-input" class="goal-input" inputmode="numeric" autocomplete="off" value="${safe(shownGoal)}" aria-describedby="goal-hint"><small id="goal-hint">${state.rangeError ? `<b role="alert">${T.m0.outOfRange}</b>` : T.m0.goalHint}</small></div>
-    <fieldset><legend>Срок, лет</legend><div class="switch years-switch">${ALL_YEARS.map(y =>
-      `<label><input type="radio" name="term" value="${y}" ${y === state.years ? 'checked' : ''}><span>${y}</span></label>`).join('')}</div></fieldset>
+    <fieldset class="term"><legend id="term-legend">Срок, лет</legend><div class="term-slider"><output id="term-out" for="term-range">${years(state.years)}</output><input id="term-range" aria-labelledby="term-legend" type="range" name="term" min="1" max="20" step="1" value="${state.years}" aria-valuetext="${years(state.years)}" style="--p:${((state.years-1)/19*100).toFixed(2)}%"><div class="term-ticks" id="term-ticks" aria-hidden="true">${[1,5,10,15,20].map(y => `<span style="left:${((y-1)/19*100).toFixed(2)}%">${y}</span>`).join('')}</div></div></fieldset>
     <fieldset><legend>Уровень сценариев</legend><div class="switch">${LEVELS.map(k =>
       `<label><input type="radio" name="level" value="${k}" ${k === state.level ? 'checked' : ''}><span>${levelPct(k)} %</span></label>`).join('')}</div></fieldset></div>`;
 }
@@ -164,6 +181,7 @@ export function dashboard(h) {
   return controls(h) + `<section class="hero"><div class="answer"><div class="hero-meta"><span class="indicator"></span>${h.deposit_only ? T.depositOnly : T.badge[h.horizon_label]}<span> / </span>${name} · ${safe(T.composition(p.weights_pct))}</div>
     ${amount}${c && !h.synthetic ? `<a class="hero-proof" href="${evidenceURL(p.id)}">Проверить расчёт</a>` : ''}</div>${chart(p)}</section>
     ${edge ? `<p class="aside-note">${safe(T.range(money(edge.shown)))}</p>` : ''}${h.synthetic ? synthNotes(h) : ''}
+    ${dashCharts(p, c, h.horizon_years)}
     <div class="under-hero">${available ? proof(c,p.id) : ''}<span>${name} · ${years(state.years)} · ${levelPct(k)} %</span></div>
     <section id="comparison"><div class="section-title"><h2>Портфели</h2><span>${years(state.years)} · уровень ${levelPct(state.level)} %</span></div>
     <div class="paper">${h.deposit_only ? `<div class="single"><h3>М0 · Только вклад</h3><p>${safe(T.depositOnlyNote)}</p><a href="${link('risk','M0')}">Риски вклада</a></div>` :
@@ -220,6 +238,7 @@ function m0Dashboard(term) {
   return controls() + `<section class="hero"><div class="answer"><div class="hero-meta"><span class="indicator"></span>${safe(m0Badge(term))}<span> / </span>М0 · ${safe(T.composition(p.weights_pct))}</div>
     <h2><span class="context">${safe(money(state.target))} за ${safe(years(state.years))}. При уровне ${levelPct(k)} % расчётный взнос —</span><span class="amount">${money(c.shown).slice(0,-2)} <em>₸</em></span><span class="monthly">в месяц</span></h2></div>${chart(p)}</section>
     ${m0Notes(term)}
+    ${dashCharts(p, c, term.horizon_years)}
     <section id="comparison"><div class="section-title"><h2>Портфели</h2><span>${years(state.years)} · уровень ${levelPct(k)} %</span></div>
     <div class="paper single"><p>${safe(T.m0.onlyDeposit)}</p><a href="${toMenu}">${safe(T.m0.toMenu)}</a></div></section>${checksView()}`;
 }
@@ -227,7 +246,7 @@ function m0RiskView(term) {
   const stress = MENU_YEARS.includes(state.years) && state.years >= 3 ? stressFigure({stress_applicable: true}, {id: 'M0'}) : `<p>${safe(state.years < 3 ? T.stressNA : 'Для этого срока стресс не рассчитывался.')}</p>`;
   return `<p><a href="${link('result','M0')}">К расчёту</a> · ${safe(money(state.target))} · ${years(state.years)} · уровень ${levelPct(state.level)} %</p>
     <div class="risk-layout"><article class="paper"><h2>М0 · Состав</h2><p>${safe(T.composition({deposit:100, etf:0, kase:0}))}</p><p>${safe(T.buyDeposit)}</p></article>
-    <article class="paper stress-card"><h2>${T.stressTitle}</h2>${stress}</article>${rateFigure(state.years)}</div>${historyTable()}`;
+    <article class="paper stress-card"><h2>${T.stressTitle}</h2>${stress}</article>${rateFigure(state.years)}</div>${historyCharts()}${historyTable()}`;
 }
 const portMode = () => !menuMode() && PORT_YEARS.includes(state.years) && state.target >= PORT_MIN && state.target <= PORT_MAX;
 function weightsFromMenu() {
@@ -244,7 +263,7 @@ function synthNotes(h) {
 function renderPort(page, box) {
   const pt = portCached(state.years), term = termCached(state.years), w = weightsFromMenu();
   if (!pt || !term || !w) {
-    box.innerHTML = `<p role="status">${safe(T.m0.loading)}</p>`;
+    if (!keepBusy(box)) box.innerHTML = `<p role="status">${safe(T.m0.loading)}</p>`;
     if (!w) { if (state.error) box.innerHTML = `<p role="alert">${safe(T.loadError)}</p>`; else setTimeout(route, 500); return; }
     Promise.all([loadPort(loadJson, state.years), loadTerm(loadJson, state.years)]).then(route, () => { box.innerHTML = `<p role="alert">${safe(T.loadError)}</p>`; });
     return;
@@ -254,7 +273,7 @@ function renderPort(page, box) {
   if (!h) { box.innerHTML = `<p>${safe(T.noData)}</p>`; return; }
   if (!h.portfolios.some(p => p.id === state.port)) state.port = 'M0';
   box.setAttribute('aria-busy', 'false');
-  box.innerHTML = page === 'risk' ? riskView(h) + historyTable() : dashboard(h);
+  box.innerHTML = page === 'risk' ? riskView(h) + historyCharts() + historyTable() : dashboard(h);
 }
 function renderM0(page, box) {
   if (!state.grid) { box.innerHTML = state.error ? `<p role="alert">${safe(T.loadError)}</p>` : '<p role="status">Загрузка расчёта…</p>'; return; }
@@ -262,7 +281,7 @@ function renderM0(page, box) {
   if (snapped !== state.target) { state.typed = state.target; state.target = snapped; history.replaceState(null,'',link(page === 'risk' ? 'risk' : 'result')); }
   const term = termCached(state.years);
   if (!term) {
-    box.innerHTML = `<p role="status">${safe(T.m0.loading)}</p>`;
+    if (!keepBusy(box)) box.innerHTML = `<p role="status">${safe(T.m0.loading)}</p>`;
     loadTerm(loadJson, state.years).then(route, () => { box.innerHTML = `<p role="alert">${safe(T.loadError)}</p>`; });
     return;
   }
@@ -271,20 +290,27 @@ function renderM0(page, box) {
   box.setAttribute('aria-busy', 'false');
   box.innerHTML = page === 'risk' ? m0RiskView(term) : m0Dashboard(term);
 }
-function route() { routeInner(); translate(document.querySelector('main')); }
+function route() {
+  const id = document.activeElement?.id;
+  routeInner(); translate(document.querySelector('main'));
+  if (id) { const el = document.getElementById(id); if (el && el !== document.activeElement) el.focus({preventScroll:true}); }
+  if (document.querySelector('.hero')) setTimeout(() => document.documentElement.classList.add('seen'), 400);
+}
+function keepBusy(box) { if (!box.querySelector('.controls')) return false; box.setAttribute('aria-busy','true'); return true; }
 function routeInner() {
   const [key, year, port, level, target] = location.hash.slice(1).split('/');
   if (/^\d{6,9}$/.test(target ?? '') && +target >= MIN_SUM && +target <= MAX_SUM) state.target = +target;
   if (/^\d{1,2}$/.test(year ?? '')) state.years = +year;
   if (/^M[0-5]$/.test(port ?? '')) state.port = port;
   if (LEVELS.includes(level)) state.level = level;
-  const page = ['method','risk'].includes(key) ? key : 'dashboard';
-  for (const id of ['dashboard','risk','method']) document.getElementById(id).hidden = id !== page;
+  const page = ['method','risk','studies'].includes(key) ? key : 'dashboard';
+  for (const id of ['dashboard','risk','method','studies']) document.getElementById(id).hidden = id !== page;
   document.querySelectorAll('header nav a').forEach(a => {
     const selected = a.hash === '#' + (page === 'dashboard' ? 'calc' : page);
     if (selected) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
   });
   if (page === 'method') return;
+  if (page === 'studies') { renderStudies(); return; }
   const box = document.getElementById(page + '-body');
   if (!ALL_YEARS.includes(state.years)) state.years = 5;
   state.synthetic = false;
@@ -298,7 +324,7 @@ function routeInner() {
   if (state.error) box.innerHTML = `<p role="alert">${safe(T.loadError)}</p>`;
   else if (!state.data) box.innerHTML = '<p role="status">Загрузка расчёта…</p>';
   else if (!h) box.innerHTML = `<p>${safe(T.noData)}</p><a href="#calc/5/M0/0.90">К расчёту</a>`;
-  else box.innerHTML = page === 'risk' ? riskView(h) + historyTable() : dashboard(h);
+  else box.innerHTML = page === 'risk' ? riskView(h) + historyCharts() + historyTable() : dashboard(h);
 }
 function setGoal(text) {
   const v = parseSum(text);
@@ -332,10 +358,17 @@ function langSetup() {
 async function start() {
   langSetup();
   themeSetup();
-  addEventListener('hashchange', () => { route(); window.scrollTo(0,0); });
+  addEventListener('hashchange', () => { state.rangeError = false; route(); window.scrollTo(0,0); });
   $('#dashboard-body').onchange = ({target}) => {
     if (target.id === 'goal-input') { setGoal(target.value); return; }
-    if (['term','level'].includes(target.name)) selectControl(target.name,target.value,`input[name="${target.name}"][value="${target.value}"]`);
+    if (target.name === 'term') { selectControl('term',target.value,'#term-range'); return; }
+    if (target.name === 'level') selectControl('level',target.value,`input[name="level"][value="${target.value}"]`);
+  };
+  $('#dashboard-body').oninput = ({target}) => {
+    if (target.id !== 'term-range') return;
+    const n = Number(target.value), t = years(n);
+    target.style.setProperty('--p', ((n-1)/19*100).toFixed(2)+'%'); target.setAttribute('aria-valuetext', t);
+    const o = $('#term-out'); if (o) o.textContent = t;
   };
   $('#dashboard-body').onclick = ({target}) => {
     const row = target.closest('tr[data-result]');
@@ -344,7 +377,8 @@ async function start() {
     if (button) selectControl('level',button.dataset.level,`button[data-level="${button.dataset.level}"]`);
   };
   route();
-  Promise.all([loadGrid(loadJson), loadExtras(loadJson)]).then(([grid]) => { state.grid = grid; route(); }).catch(() => {});
+  Promise.all([loadGrid(loadJson), loadExtras(loadJson)]).then(([grid]) => { state.grid = grid; route(); return loadAllTerms(loadJson); }).then(route).catch(() => {});
+  loadJson('data/m0_fan.json').then(f => { FAN = f; route(); }).catch(() => {});
   try {
     const index = await loadJson('data/index.json');
     const file = index?.targets?.[0]?.file;

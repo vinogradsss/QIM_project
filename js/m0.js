@@ -15,6 +15,8 @@ export async function loadExtras(loadJson) {
   return cache;
 }
 export const termCached = y => cache.terms[y] ?? null;
+export const historyData = () => cache.history;
+export async function loadAllTerms(loadJson) { await Promise.all(Array.from({length: 20}, (_, i) => loadTerm(loadJson, i + 1).catch(() => null))); }
 
 // Поиск в готовой сетке: первая сумма сетки не меньше введённой (бинарный поиск, без расчёта взноса).
 export function gridIndex(grid, value) {
