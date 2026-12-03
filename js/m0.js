@@ -2,6 +2,7 @@
 // Все числа готовые (data/m0/*.json, data/history_metrics.json, data/deposit_rate.json); здесь только поиск и оформление.
 import { safe, money, years, levelPct } from './format.js';
 import { T } from './texts.js';
+import { LOCALE } from './lang.js';
 
 export const MIN_SUM = 500000, MAX_SUM = 500000000;
 const cache = { grid: null, terms: {}, history: null, rate: null };
@@ -30,8 +31,8 @@ export function m0Portfolio(term, i) {
   return { id: 'M0', contribution_kzt: c, available: a, weights_pct: { deposit: 100, etf: 0, kase: 0 } };
 }
 
-const pct = (v, d = 1) => v === null || v === undefined ? '—' : (v * 100).toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' %';
-const num = (v, d = 2) => v === null || v === undefined ? '—' : (Math.abs(v) < 0.005 ? 0 : v).toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (v, d = 1) => v === null || v === undefined ? '—' : (v * 100).toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d }) + ' %';
+const num = (v, d = 2) => v === null || v === undefined ? '—' : (Math.abs(v) < 0.005 ? 0 : v).toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 const loss = v => v === null || v === undefined ? '—' : v <= 0 ? T.hist.noLoss : pct(v);
 
 export function historyTable() {
@@ -43,7 +44,7 @@ export function historyTable() {
     ['beta_vti', T.hist.beta, v => num(v)], ['corr_vti', T.hist.corr, v => num(v)],
   ];
   const ports = Object.keys(h.portfolios);
-  return `<section class="history"><div class="section-title"><h2>${T.hist.title}</h2><span>${safe(h.window)} · ${h.months} мес.</span></div>
+  return `<section class="history"><div class="section-title"><h2>${T.hist.title}</h2><span>${safe(h.window)} · ${h.months} ${T.hist.months}</span></div>
     <div class="paper history-wrap"><table class="history-table"><thead><tr><th>${T.hist.metric}</th>${ports.map(p => `<th>${p.replace('M','М')}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(([key, label, f]) => `<tr><th scope="row">${safe(label)}</th>${ports.map(p => `<td>${f(h.portfolios[p][key], h.portfolios[p])}</td>`).join('')}</tr>`).join('')}</tbody></table>
     <p class="caption">${safe(T.hist.caption)}</p><details class="proof"><summary>${T.hist.howTitle}</summary><ul>${T.hist.how.map(x => `<li>${safe(x)}</li>`).join('')}</ul></details></div></section>`;
@@ -58,7 +59,7 @@ export function rateFigure(maxYear = 20) {
   const mid = ys.map((p, i) => `${(i + .5) * w},${y(p.p50)}`).join(' ');
   return `<article class="paper rate-card"><h2>${T.rate.title}</h2>
     <svg class="rate-svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="${safe(T.rate.aria)}"><polygon points="${band}" class="rate-band"/><polyline points="${mid}" class="rate-mid"/></svg>
-    <div class="rate-scale"><span>${pct(top, 0)}</span><span>0 %</span></div><div class="rate-axis"><span>1 год</span><span>${years(ys.length)}</span></div>
+    <div class="rate-scale"><span>${pct(top, 0)}</span><span>0 %</span></div><div class="rate-axis"><span>${years(1)}</span><span>${years(ys.length)}</span></div>
     <p>${safe(T.rate.text(pct(ys[0].p50), ys.length, pct(ys.at(-1).p50), pct(ys.at(-1).p10), pct(ys.at(-1).p90)))}</p>
     <p class="caption">${safe(T.rate.caption)}</p></article>`;
 }

@@ -1,6 +1,8 @@
 // Сайт v5: показывает готовые числа из data/*.json. Ничего не считает и не округляет (AGENTS.md п. 3).
 import { safe, money, years, levelPct } from './format.js';
 import { T } from './texts.js';
+import { LANG, LOCALE } from './lang.js';
+import { translate, METHOD_EN } from './i18n.js';
 import { MIN_SUM, MAX_SUM, loadGrid, loadTerm, loadExtras, termCached, gridIndex, parseSum, m0Portfolio, historyTable, rateFigure, PORT_YEARS, PORT_MIN, PORT_MAX, loadPort, portCached, horizonAnySum } from './m0.js';
 
 const LEVELS = ['0.50', '0.80', '0.90', '0.95'];
@@ -101,7 +103,7 @@ function themeSetup() {
 }
 
 function controls(h) {
-  const shownGoal = String(state.typed ?? state.target).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const shownGoal = String(state.typed ?? state.target).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === 'en' ? ',' : ' ');
   return `<div class="controls"><div class="goal"><label for="goal-input">${T.m0.goalLabel}</label><input id="goal-input" class="goal-input" inputmode="numeric" autocomplete="off" value="${safe(shownGoal)}" aria-describedby="goal-hint"><small id="goal-hint">${state.rangeError ? `<b role="alert">${T.m0.outOfRange}</b>` : T.m0.goalHint}</small></div>
     <fieldset><legend>Срок, лет</legend><div class="switch years-switch">${ALL_YEARS.map(y =>
       `<label><input type="radio" name="term" value="${y}" ${y === state.years ? 'checked' : ''}><span>${y}</span></label>`).join('')}</div></fieldset>
@@ -116,13 +118,13 @@ function chart(portfolio) {
   const interval = 10 ** Math.max(0, Math.floor(Math.log10(peak)) - 1);
   const mid = Math.ceil(peak / (2 * interval)) * interval;
   return `<figure class="chart"><figcaption>Взнос по уровням</figcaption><div class="axis-label">тыс. ₸ в месяц</div>
-    <div class="plot"><div class="ticks">${[2*mid,mid,0].map(v => `<span>${(v/1000).toLocaleString('ru-RU')}</span>`).join('')}</div>
+    <div class="plot"><div class="ticks">${[2*mid,mid,0].map(v => `<span>${(v/1000).toLocaleString(LOCALE)}</span>`).join('')}</div>
     <div class="bars">${LEVELS.map(k => {
       if (!portfolio.available[k]) {
         return `<button class="column off-column" data-level="${k}" aria-pressed="${k === state.level}" aria-label="Уровень ${levelPct(k)} %, недоступен"><span class="off-marker">×</span><span class="x-label">${levelPct(k)} %</span></button>`;
       }
       const value = contributions[k].shown;
-      return `<button class="column" data-level="${k}" aria-pressed="${k === state.level}" aria-label="Уровень ${levelPct(k)} %, взнос ${money(value)}"><span class="bar" style="--height:${value / (2 * mid) * 100}%"><span class="bar-num">${(value/1000).toLocaleString('ru-RU')}</span></span><span class="x-label">${levelPct(k)} %</span></button>`;
+      return `<button class="column" data-level="${k}" aria-pressed="${k === state.level}" aria-label="Уровень ${levelPct(k)} %, взнос ${money(value)}"><span class="bar" style="--height:${value / (2 * mid) * 100}%"><span class="bar-num">${(value/1000).toLocaleString(LOCALE)}</span></span><span class="x-label">${levelPct(k)} %</span></button>`;
     }).join('')}</div></div><div class="x-axis">Доля сценариев модели${LEVELS.some(k => !portfolio.available[k]) ? ' · × недоступно' : ''}</div></figure>`;
 }
 
@@ -182,7 +184,7 @@ function stressFigure(h,p) {
   const rows = p.id === 'M0' ? state.study?.deposit : state.study?.risky;
   if (!rows) return `<p>${T.loadError}</p>`;
   const axis = value => ((value + 5) / 30) * 100;
-  const pct = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString('ru-RU');
+  const pct = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString(LOCALE);
   return `<figure class="stress-figure"><figcaption>Изменение взноса при уровне 90 %, %</figcaption>
     ${rows.map(({label,lo,hi}) => `<div class="range-row"><div><span>${safe(label)}</span><b>${pct(lo)}…${pct(hi)} %</b></div><div class="track" aria-hidden="true"><i style="left:${axis(lo)}%;width:${axis(hi)-axis(lo)}%"></i></div></div>`).join('')}
     <div class="risk-axis" aria-hidden="true">${[-5,0,5,10,15,20,25].map(n=>`<span style="left:${axis(n)}%">${pct(n)}</span>`).join('')}</div>
@@ -269,7 +271,8 @@ function renderM0(page, box) {
   box.setAttribute('aria-busy', 'false');
   box.innerHTML = page === 'risk' ? m0RiskView(term) : m0Dashboard(term);
 }
-function route() {
+function route() { routeInner(); translate(document.querySelector('main')); }
+function routeInner() {
   const [key, year, port, level, target] = location.hash.slice(1).split('/');
   if (/^\d{6,9}$/.test(target ?? '') && +target >= MIN_SUM && +target <= MAX_SUM) state.target = +target;
   if (/^\d{1,2}$/.test(year ?? '')) state.years = +year;
@@ -313,7 +316,21 @@ function selectControl(type, value, focusSelector) {
   route();
   $(focusSelector)?.focus({preventScroll:true});
 }
+function langSetup() {
+  const a = $('#lang'); if (!a) return;
+  const other = LANG === 'en' ? 'ru' : 'en';
+  a.textContent = other.toUpperCase(); a.setAttribute('lang', other);
+  a.setAttribute('aria-label', other === 'en' ? 'English version' : 'Русская версия');
+  const go = () => { a.href = `?lang=${other}${location.hash}`; };
+  go(); addEventListener('hashchange', go);
+  if (LANG === 'en') {
+    document.documentElement.lang = 'en'; document.title = 'QIM — Savings plan';
+    const m = document.querySelector('.method-copy'); if (m) m.innerHTML = METHOD_EN;
+    translate(document.body);
+  }
+}
 async function start() {
+  langSetup();
   themeSetup();
   addEventListener('hashchange', () => { route(); window.scrollTo(0,0); });
   $('#dashboard-body').onchange = ({target}) => {

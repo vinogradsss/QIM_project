@@ -1,5 +1,7 @@
 const byId = id => document.getElementById(id);
-const money = value => new Intl.NumberFormat('ru-RU').format(value);
+import { LOCALE, LANG } from './lang.js';
+import { translate } from './i18n.js';
+const money = value => new Intl.NumberFormat(LOCALE).format(value);
 const query = new URLSearchParams(location.search);
 const years = byId('years'), portfolio = byId('portfolio'), level = byId('level');
 let cells = [], shownCell;
@@ -54,3 +56,4 @@ async function init() {
   new ResizeObserver(()=>{if(shownCell)draw(shownCell)}).observe(byId('chart'));
 }
 init().catch(()=>{byId('status').textContent='Не удалось загрузить значения. Обновите страницу.'});
+if (LANG === 'en') { document.documentElement.lang = 'en'; document.title = 'Check the calculation · QIM'; translate(document.body); new MutationObserver(() => translate(document.body)).observe(document.body, { childList: true, subtree: true }); }
