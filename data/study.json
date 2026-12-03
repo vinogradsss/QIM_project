@@ -1,0 +1,37 @@
+{
+  "checks": {
+    "menuCells": 60,
+    "maxDifference": 0,
+    "windowTests": 72,
+    "months": 106
+  },
+  "deposit": [
+    {
+      "label": "Падение ставки по вкладу в первый год",
+      "lo": 2.6,
+      "hi": 3.4
+    }
+  ],
+  "risky": [
+    {
+      "label": "Последний год · с переводом во вклад",
+      "lo": -0.3,
+      "hi": 0.2
+    },
+    {
+      "label": "Последний год · без перевода",
+      "lo": 8.9,
+      "hi": 23.9
+    },
+    {
+      "label": "За 1–2 года до цели · с переводом",
+      "lo": 1.3,
+      "hi": 16.9
+    }
+  ],
+  "sources": [
+    "docs/v5/experiments/2026-12-01_recalc_exp.md §2, §3, §3а",
+    "docs/v5/freeze/v5_freeze_manifest.md, дополнение 1",
+    "docs/v5/experiments/2026-12-01_recalc_rule.md §1"
+  ]
+}

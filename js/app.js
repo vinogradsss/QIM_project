@@ -45,7 +45,7 @@ function hasUsablePortfolio(p) {
   return LEVELS.every(level => {
     const available = p.available?.[level];
     if (p.contribution_kzt === null) return available === false;
-    if (typeof available !== 'boolean' || !Number.isInteger(p.contribution_kzt?.[level]?.shown)) return false;
+    if (typeof available !== 'boolean' || (!Number.isInteger(p.contribution_kzt?.[level]?.shown) || !Number.isInteger(p.contribution_kzt?.[level]?.raw))) return false;
     if (!available) {
       const reason = p.unavailable_reason?.[level];
       return ['etf', 'kase'].includes(reason?.block) && Number.isInteger(reason.block_kzt) &&
@@ -75,131 +75,178 @@ function hasUsableMenu(index, data) {
   });
 }
 
-function show(route) {
-  for (const r of ROUTES) {
-    const el = document.getElementById(r);
-    el.classList.toggle('on', r === route);
-  }
-  document.querySelectorAll('.top nav a').forEach(a => {
-    const on = (a.dataset.route === 'calc' && ['calc', 'result', 'risk'].includes(route)) || a.dataset.route === route;
-    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-  });
-  if (route === 'calc') renderCalc();
-  if (route === 'result') renderResult();
-  if (route === 'risk') renderRisk();
+const portfolioName = id => id.replace('M', 'М');
+const link = (page, port = state.port) => `#${page}/${state.years}/${port}/${state.level}`;
+
+function themeSetup() {
+  const prefersDark = matchMedia('(prefers-color-scheme: dark)');
+  let preference;
+  try { preference = localStorage.getItem('qim-theme'); } catch {}
+  const apply = () => {
+    const dark = preference ? preference === 'dark' : prefersDark.matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    $('#theme').setAttribute('aria-pressed', String(dark));
+    $('#theme').title = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
+  };
+  $('#theme').onclick = () => {
+    preference = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('qim-theme', preference); } catch {}
+    apply();
+  };
+  prefersDark.addEventListener('change', apply);
+  apply();
 }
 
+function controls(h) {
+  return `<div class="controls"><div class="goal"><span>Цель накоплений</span><strong>${money(state.data.target_kzt)}</strong></div>
+    <fieldset><legend>Срок, лет</legend><div class="switch">${state.index.horizon_field_years.active.map(y =>
+      `<label><input type="radio" name="term" value="${y}" ${y === state.years ? 'checked' : ''}><span>${y}</span></label>`).join('')}</div></fieldset>
+    <fieldset><legend>Уровень сценариев</legend><div class="switch">${LEVELS.map(k =>
+      `<label><input type="radio" name="level" value="${k}" ${k === state.level ? 'checked' : ''}><span>${levelPct(k)} %</span></label>`).join('')}</div></fieldset></div>`;
+}
+
+function chart(portfolio) {
+  const contributions = portfolio.contribution_kzt;
+  if (!contributions) return '<div class="chart"><p>Для этого портфеля взносы на выбранный срок отсутствуют в меню.</p></div>';
+  const peak = Math.max(...LEVELS.map(k => contributions[k].shown));
+  const interval = 10 ** Math.max(0, Math.floor(Math.log10(peak)) - 1);
+  const mid = Math.ceil(peak / (2 * interval)) * interval;
+  return `<figure class="chart"><figcaption>Взнос по уровням</figcaption><div class="axis-label">тыс. ₸ в месяц</div>
+    <div class="plot"><div class="ticks">${[2*mid,mid,0].map(v => `<span>${(v/1000).toLocaleString('ru-RU')}</span>`).join('')}</div>
+    <div class="bars">${LEVELS.map(k => {
+      if (!portfolio.available[k]) {
+        return `<button class="column off-column" data-level="${k}" aria-pressed="${k === state.level}" aria-label="Уровень ${levelPct(k)} %, недоступен"><span class="off-marker">×</span><span class="x-label">${levelPct(k)} %</span></button>`;
+      }
+      const value = contributions[k].shown;
+      return `<button class="column" data-level="${k}" aria-pressed="${k === state.level}" aria-label="Уровень ${levelPct(k)} %, взнос ${money(value)}"><span class="bar" style="--height:${value / (2 * mid) * 100}%"><span class="bar-num">${(value/1000).toLocaleString('ru-RU')}</span></span><span class="x-label">${levelPct(k)} %</span></button>`;
+    }).join('')}</div></div><div class="x-axis">Доля сценариев модели${LEVELS.some(k => !portfolio.available[k]) ? ' · × недоступно' : ''}</div></figure>`;
+}
+
+const assets = [['deposit','Вклад'],['etf','ETF'],['kase','KASE']];
+function allocation(p) {
+  return `<div class="allocation" aria-hidden="true">${assets.map(([id]) => `<i class="${id}" style="flex:${p.weights_pct[id]}"></i>`).join('')}</div>`;
+}
+function evidenceURL(port) {
+  const params = new URLSearchParams({years: state.years, portfolio: port, level: levelPct(state.level)});
+  return './research.html?' + params.toString();
+}
+function proof(c, port) {
+  return `<details class="proof"><summary>Как получена сумма</summary><div><span>Исходный взнос <b>${money(c.raw)}</b></span><span>После округления <b>${money(c.shown)}</b></span></div><p>Округление вверх до трёх значащих цифр с шагом не меньше 10 ₸.</p><a href="${evidenceURL(port)}">Исходные данные по прогонам</a></details>`;
+}
+function unavailableReason(p) {
+  if (!p.contribution_kzt) return T.greyReason;
+  const r = p.unavailable_reason[state.level];
+  return T.reason(r.block,money(r.block_kzt),money(r.cheapest_kzt),r.price_date);
+}
+function portfolioRow(p) {
+  const k = state.level, available = p.available[k], c = p.contribution_kzt?.[k];
+  const why = available ? '' : unavailableReason(p);
+  const selected = p.id === state.port;
+  return `<tr class="${selected ? 'chosen-row' : ''}" ${available ? `data-result="${link('result',p.id)}"` : ''}><th scope="row">${available ? `<a href="${link('result',p.id)}" ${selected ? 'aria-current="true"' : ''} aria-label="Показать расчёт портфеля ${portfolioName(p.id)}">${portfolioName(p.id)}</a>` : portfolioName(p.id)}${selected ? '<small>Выбран</small>' : ''}</th><td>${allocation(p)}<span class="mix">${safe(T.composition(p.weights_pct))}</span></td>
+    <td class="payment">${available ? money(c.shown) : 'Недоступен'}${why ? `<small>${safe(why)}</small>` : ''}</td>
+    <td>${available ? `<a class="row-link" href="${link('risk',p.id)}" aria-label="Риски портфеля ${portfolioName(p.id)}">Риски</a>` : '—'}</td></tr>`;
+}
+export function dashboard(h) {
+  const p = h.portfolios.find(p => p.id === state.port) ?? h.portfolios[0];
+  const k = state.level, available = p.available[k], name = portfolioName(p.id);
+  const c = p.contribution_kzt?.[k];
+  const edge = p.id === 'M0' && h.horizon_years === 10 && k === '0.90' ? h.range_kzt[k].M0 : null;
+  const amount = available
+    ? `<h2><span class="context">При уровне ${levelPct(k)} % расчётный взнос —</span><span class="amount">${money(c.shown).slice(0,-2)} <em>₸</em></span><span class="monthly">в месяц</span></h2>`
+    : `<h2><span class="context">При уровне ${levelPct(k)} %</span><span class="closed-title">Портфель недоступен</span></h2><p class="closed-reason">${safe(unavailableReason(p))}</p>`;
+  return controls(h) + `<section class="hero"><div class="answer"><div class="hero-meta"><span class="indicator"></span>${h.deposit_only ? T.depositOnly : T.badge[h.horizon_label]}<span> / </span>${name} · ${safe(T.composition(p.weights_pct))}</div>
+    ${amount}${c ? `<a class="hero-proof" href="${evidenceURL(p.id)}">Проверить расчёт</a>` : ''}</div>${chart(p)}</section>
+    ${edge ? `<p class="aside-note">${safe(T.range(money(edge.shown)))}</p>` : ''}
+    <div class="under-hero">${available ? proof(c,p.id) : ''}<span>${name} · ${years(state.years)} · ${levelPct(k)} %</span></div>
+    <section id="comparison"><div class="section-title"><h2>Портфели</h2><span>${years(state.years)} · уровень ${levelPct(state.level)} %</span></div>
+    <div class="paper">${h.deposit_only ? `<div class="single"><h3>М0 · Только вклад</h3><p>${safe(T.depositOnlyNote)}</p><a href="${link('risk','M0')}">Риски вклада</a></div>` :
+    `<table><thead><tr><th>Портфель</th><th>Состав</th><th>Взнос в месяц</th><th><span class="sr">Подробности</span></th></tr></thead><tbody>${h.portfolios.map(portfolioRow).join('')}</tbody></table>`}</div></section>${checksView()}`;
+}
+
+function checksView() {
+  const checks = state.study?.checks;
+  if (!checks) return '';
+  return `<section class="checks"><div class="section-title"><h2>Что проверили</h2><a href="./research.html">Открыть исследование</a></div><div class="check-grid">
+    <div><strong>${checks.menuCells} ячеек</strong><p>Повторный расчёт меню. Максимальное расхождение — ${money(checks.maxDifference)}.</p></div>
+    <div><strong>${checks.windowTests} проверки</strong><p>Положение кризисных окон в сценариях.</p></div>
+    <div><strong>${checks.months} месяцев</strong><p>История модели с марта 2016 по декабрь 2024 года.</p></div></div></section>`;
+}
+
+function stressFigure(h,p) {
+  if (!h.stress_applicable) return `<p>${T.stressNA}</p>`;
+  const rows = p.id === 'M0' ? state.study?.deposit : state.study?.risky;
+  if (!rows) return `<p>${T.loadError}</p>`;
+  const axis = value => ((value + 5) / 30) * 100;
+  const pct = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString('ru-RU');
+  return `<figure class="stress-figure"><figcaption>Изменение взноса при уровне 90 %, %</figcaption>
+    ${rows.map(({label,lo,hi}) => `<div class="range-row"><div><span>${safe(label)}</span><b>${pct(lo)}…${pct(hi)} %</b></div><div class="track" aria-hidden="true"><i style="left:${axis(lo)}%;width:${axis(hi)-axis(lo)}%"></i></div></div>`).join('')}
+    <div class="risk-axis" aria-hidden="true">${[-5,0,5,10,15,20,25].map(n=>`<span style="left:${axis(n)}%">${pct(n)}</span>`).join('')}</div>
+    <p>${p.id === 'M0' ? 'Диапазон для вклада М0' : 'Диапазоны по проверенным портфелям с бумагами'} на сроках 3, 5 и 10 лет. Каждый сценарий сравнивается со своей базой без кризиса.</p></figure>`;
+}
+function riskView(h) {
+  const available = h.portfolios.filter(p => p.available[state.level]);
+  const p = h.portfolios.find(p => p.id === state.port);
+  if (!p.available[state.level]) return `<p class="paper single">${portfolioName(p.id)} · Недоступен. ${safe(unavailableReason(p))} <a href="${link('result')}">К выбору уровня и портфеля</a></p>`;
+  const name = portfolioName(p.id), buy = p.buy_every_months?.[state.level];
+  return `<p><a href="${link('result')}">К расчёту</a> · ${years(state.years)} · уровень ${levelPct(state.level)} %</p>
+    <nav class="picks" aria-label="Портфель">${available.map(row => `<a href="${link('risk',row.id)}" ${row.id === p.id ? 'aria-current="page"' : ''}>${portfolioName(row.id)}</a>`).join('')}</nav>
+    <div class="risk-layout"><article class="paper"><h2>${name} · Состав</h2>${allocation(p)}<p>${safe(T.composition(p.weights_pct))}</p>${proof(p.contribution_kzt[state.level],p.id)}</article>
+    <article class="paper stress-card"><h2>${T.stressTitle}</h2>${stressFigure(h,p)}</article>
+    <article class="paper"><h2>${T.buyTitle}</h2><p>${safe(buy ? T.buy(name,years(state.years),buy.basket,buy.VTI,levelPct(state.level)) : T.buyDeposit)}</p></article></div>`;
+}
 function route() {
-  // Адрес вида #result/10/M2 — срок и портфель (для ссылок и проверок).
-  const [r, y, p, l] = location.hash.replace('#', '').split('/');
-  if (/^\d{1,2}$/.test(y ?? '')) state.years = Number(y);
-  if (/^M[0-5]$/.test(p ?? '')) state.port = p;
-  if (LEVELS.includes(l)) state.level = l;
-  show(ROUTES.includes(r) ? r : 'home');
-  window.scrollTo(0, 0);
+  const [key, year, port, level] = location.hash.slice(1).split('/');
+  if (/^\d{1,2}$/.test(year ?? '')) state.years = +year;
+  if (/^M[0-5]$/.test(port ?? '')) state.port = port;
+  if (LEVELS.includes(level)) state.level = level;
+  const page = ['method','risk'].includes(key) ? key : 'dashboard';
+  for (const id of ['dashboard','risk','method']) document.getElementById(id).hidden = id !== page;
+  document.querySelectorAll('header nav a').forEach(a => {
+    const selected = a.hash === '#' + (page === 'dashboard' ? 'calc' : page);
+    if (selected) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+  });
+  if (page === 'method') return;
+  const box = document.getElementById(page + '-body');
+  const h = state.data && horizonFor(state.index,state.data,state.years);
+  if (h && !h.portfolios.some(p => p.id === state.port)) {
+    state.port = 'M0';
+    history.replaceState(null,'',link(page === 'risk' ? 'risk' : 'result'));
+  }
+  box.setAttribute('aria-busy', String(!state.data && !state.error));
+  if (state.error) box.innerHTML = `<p role="alert">${safe(T.loadError)}</p>`;
+  else if (!state.data) box.innerHTML = '<p role="status">Загрузка расчёта…</p>';
+  else if (!h) box.innerHTML = `<p>${safe(T.noData)}</p><a href="#calc/5/M0/0.90">К расчёту</a>`;
+  else box.innerHTML = page === 'risk' ? riskView(h) : dashboard(h);
 }
-
-function renderCalc() {
-  const f = state.index?.horizon_field_years ?? { active: [2, 3, 5, 10] };
-  if (!f.active.includes(state.years)) state.years = 5;
-  const chips = f.active.map(y => `<label><input type="radio" name="yrs" value="${y}" ${y === state.years ? 'checked' : ''} aria-label="${safe(years(y))}"><span>${y}</span></label>`);
-  $('#yrs').innerHTML = '<legend class="label">За сколько лет</legend>' + chips.join('');
-  $('#yrs-hint').textContent = T.hint;
-  $('#yrs').onchange = e => { state.years = Number(e.target.value); };
+function selectControl(type, value, focusSelector) {
+  if (type === 'term') state.years = Number(value);
+  else state.level = value;
+  history.replaceState(null,'',link('result'));
+  route();
+  $(focusSelector)?.focus({preventScroll:true});
 }
-
-function msg(text) {
-  return `<div class="msg" role="status"><p>${safe(text)}</p><a class="btn-2" href="#calc">${safe(T.change)}</a></div>`;
-}
-
-function head(h) {
-  const label = h ? (h.deposit_only ? `<span class="badge">${safe(T.depositOnly)}</span>` : '')
-    + `<span class="badge">${safe(T.badge[h.horizon_label] ?? h.horizon_label)}</span>` : '';
-  return `<div class="res-head"><p class="what">${safe(money(state.data?.target_kzt ?? 10000000))} за ${safe(years(state.years))}</p><a class="btn-2" href="#calc">${safe(T.change)}</a>${label}</div>`;
-}
-
-function caption() {
-  const b = state.data.basis;
-  return `<p class="caption">Оценено на окне ${safe(b.window)}, по ${b.scenarios.toLocaleString('ru-RU')} сценариев в каждом из ${b.seeds} прогонов. Данные до декабря 2024 года. Не прогноз и не обещание доходности.</p>`;
-}
-
-function renderResult() {
-  const box = $('#result-body');
-  if (state.error) { box.innerHTML = msg(T.loadError); return; }
-  if (!state.data) { box.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>'; return; }
-  const h = horizonFor(state.index, state.data, state.years);
-  if (!h) { box.innerHTML = head(null) + msg(T.noData); return; }
-  if (!h.portfolios.some(p => p.id === state.port)) state.port = 'M0';
-  const m0 = h.portfolios.find(p => p.id === 'M0');
-  const pct = levelPct(state.level);
-  const steps = LEVELS.map(k => `<label class="step"><input type="radio" name="lvl" value="${k}" ${k === state.level ? 'checked' : ''}><span class="box"><b>${levelPct(k)} %</b><span class="v">${safe(money(m0.contribution_kzt[k].shown))}</span><em>${safe(T.chosen)}</em></span></label>`).join('');
-  const rows = h.portfolios.map(p => {
-    if (!p.contribution_kzt) return `<tr class="unavail"><td><b>${p.id.replace('M', 'М')}</b></td><td>${safe(T.composition(p.weights_pct))}</td><td class="num"></td><td>${safe(T.greyReason)}</td></tr>`;
-    const ok = p.available[state.level];
-    const pay = ok ? safe(money(p.contribution_kzt[state.level].shown)) : safe(T.unavailable);
-    const r = p.unavailable_reason?.[state.level];
-    const last = ok ? `<a class="btn-2" href="#risk" data-port="${p.id}">${safe(T.more)}<span class="vh"> о портфеле ${p.id.replace('M', 'М')}</span></a>`
-      : safe(T.reason(r.block, money(r.block_kzt), money(r.cheapest_kzt), r.price_date));
-    return `<tr class="${ok ? '' : 'unavail'}"><td><b>${p.id.replace('M', 'М')}</b></td><td>${safe(T.composition(p.weights_pct))}</td><td class="num">${pay}</td><td>${last}</td></tr>`;
-  }).join('');
-  const notes = (h.horizon_label === 'проекция' ? `<p class="caption">${safe(T.projection)}</p>` : '')
-    + `<p class="caption">${safe(T.priceFrozen)}</p>`;
-  const edge = h.horizon_years === 10 && state.level === '0.90' ? h.range_kzt[state.level].M0 : null;
-  const range = edge ? `<p class="quiet">${safe(T.range(money(edge.shown)))}</p>` : '';
-  const table = h.deposit_only ? `<div class="panel"><p class="body">${safe(T.depositOnlyNote)}</p>${caption()}</div>`
-    : `<div class="panel"><h3>${safe(T.tableTitle(pct))}</h3>
-      <table class="ports"><thead><tr><th>${safe(T.colPort)}</th><th></th><th class="num">${safe(T.colPay)}</th><th><span class="vh">${safe(T.more)}</span></th></tr></thead><tbody>${rows}</tbody></table>
-      ${notes}${caption()}</div>`;
-  box.innerHTML = head(h) + `
-    <div class="panel"><p class="phrase" aria-live="polite">${T.phrase(safe(money(m0.contribution_kzt[state.level].shown)), pct)}</p>
-      ${range}<p class="quiet">${safe(T.notAdvice)}</p></div>
-    <div class="panel"><h3 id="steps-t">${safe(T.stepsTitle)}</h3>
-      <fieldset class="steps" aria-labelledby="steps-t">${steps}</fieldset>
-      <p class="caption">${safe(T.stepsNote)} ${safe(T.stepsFor)}</p></div>
-    ${table}`;
-  box.querySelector('.steps').onchange = e => { state.level = e.target.value; renderResult(); box.querySelector(`input[value="${state.level}"]`)?.focus(); };
-  box.querySelectorAll('a[data-port]').forEach(a => a.onclick = () => { state.port = a.dataset.port; });
-}
-
-function renderRisk() {
-  const box = $('#risk-body');
-  if (state.error) { box.innerHTML = msg(T.loadError); return; }
-  if (!state.data) { box.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>'; return; }
-  const h = horizonFor(state.index, state.data, state.years);
-  if (!h) { box.innerHTML = head(null) + msg(T.noData); return; }
-  const avail = h.portfolios.filter(p => p.available[state.level]);
-  if (!avail.some(p => p.id === state.port)) state.port = 'M0';
-  const p = h.portfolios.find(x => x.id === state.port);
-  const name = p.id.replace('M', 'М');
-  const pick = avail.map(x => `<label><input type="radio" name="port" value="${x.id}" ${x.id === state.port ? 'checked' : ''}><span>${x.id.replace('M', 'М')}</span></label>`).join('');
-  const buyEvery = p.buy_every_months?.[state.level];
-  const buy = buyEvery ? T.buy(name, years(state.years), buyEvery.basket, buyEvery.VTI, levelPct(state.level)) : T.buyDeposit;
-  const stress = !h.stress_applicable ? [T.stressNA]
-    : p.id === 'M0' ? [T.stressDeposit] : T.stressRisky;
-  box.innerHTML = head(h) + `
-    <p><a class="btn-2" href="#result">${safe(T.back)}</a></p>
-    <fieldset class="pick"><legend class="label">${safe(T.pickLabel)}</legend>${pick}</fieldset>
-    <div class="panel"><h3>${safe(T.buyTitle)}</h3><p class="body">${safe(buy)}</p></div>
-    <div class="panel stress"><h3>${safe(T.stressTitle)}</h3>${stress.map(s => `<p class="body">${safe(s)}</p>`).join('')}${caption()}</div>`;
-  box.querySelector('.pick').onchange = e => { state.port = e.target.value; renderRisk(); box.querySelector(`input[value="${state.port}"]`)?.focus(); };
-}
-
 async function start() {
-  document.documentElement.classList.replace('no-js', 'js');
-  addEventListener('hashchange', route);
+  themeSetup();
+  addEventListener('hashchange', () => { route(); window.scrollTo(0,0); });
+  $('#dashboard-body').onchange = ({target}) => {
+    if (['term','level'].includes(target.name)) selectControl(target.name,target.value,`input[name="${target.name}"][value="${target.value}"]`);
+  };
+  $('#dashboard-body').onclick = ({target}) => {
+    const row = target.closest('tr[data-result]');
+    if (row && !target.closest('a')) { location.hash = row.dataset.result; return; }
+    const button = target.closest('button[data-level]');
+    if (button) selectControl('level',button.dataset.level,`button[data-level="${button.dataset.level}"]`);
+  };
   route();
   try {
     const index = await loadJson('data/index.json');
     const file = index?.targets?.[0]?.file;
-    if (typeof file !== 'string' || !/^target_\d+\.json$/.test(file)) throw new Error('Invalid menu index');
+    if (!/^target_\d+\.json$/.test(file)) throw new Error('Invalid menu');
     const data = await loadJson('data/' + file);
-    if (!hasUsableMenu(index, data)) throw new Error('Incomplete menu data');
-    state.index = index;
-    state.data = data;
-  } catch (e) {
-    state.error = true;
-  }
+    if (!hasUsableMenu(index,data)) throw new Error('Incomplete menu');
+    const study = await loadJson('data/study.json').catch(() => null);
+    Object.assign(state,{index,data,study});
+  } catch { state.error = true; }
   route();
 }
-
 if (typeof document !== 'undefined') start();

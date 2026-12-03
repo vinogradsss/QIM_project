@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проверить расчёт · QIM</title>
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="css/proof.css">
+<script type="module" src="js/proof.js"></script>
+</head>
+<body>
+<header><a class="brand" href="index.html"><i class="mark" aria-hidden="true"><b></b><b></b><b></b></i>QIM<span> / </span>Исследование</a><a id="back" href="index.html#calc">К расчёту ↗</a></header>
+<main>
+<p class="eyebrow">Методика · v5-freeze-5</p>
+<h1>Откуда берётся взнос</h1>
+<p class="intro">Выберите результат и проследите его от десяти отдельных прогонов до суммы, которую показывает калькулятор.</p>
+<section class="card" aria-labelledby="repeat-title">
+<div class="toolbar"><h2 id="repeat-title">Десять повторов</h2><div class="selectors">
+<label>Срок<select id="years"><option value="2">2 года</option><option value="3">3 года</option><option value="5" selected>5 лет</option><option value="10">10 лет</option></select></label>
+<label>Портфель<select id="portfolio"><option value="M0">М0</option></select></label>
+<label>Уровень<select id="level"><option>50 %</option><option>80 %</option><option selected>90 %</option><option>95 %</option></select></label></div></div>
+<div id="inspect" hidden>
+<div class="summary" aria-live="polite"><div><span>Средний взнос</span><strong id="mean"></strong></div><div><span>Округлённый порог</span><strong id="shown"></strong></div></div>
+<p id="availability"></p>
+<div class="plot-top"><b>Взнос в отдельном прогоне, ₸</b><span><i></i> Среднее</span></div>
+<div id="chart"></div>
+<p class="caption">Каждая точка — отдельная выборка из 40 000 сценариев. Пунктир показывает среднее десяти взносов.</p>
+<details><summary>Посмотреть значения и округление</summary><div id="values"></div><p id="rounding"></p></details>
+</div><p id="status" role="status">Загружаем проверенные значения…</p>
+</section>
+<section class="validation"><h2>Что проверено</h2><div class="facts">
+<article><strong>64 из 64</strong><h3>Суммы на экране</h3><p>Для каждой рассчитанной ячейки мы сверили среднее десяти повторов и округление вверх с опубликованной таблицей.</p></article>
+<article><strong>5 из 5</strong><h3>Независимый пересчёт</h3><p>В исследовании повторили пять контрольных результатов отдельным кодом. Расхождение — 0 ₸. Оба расчёта использовали общий генератор сценариев.</p></article>
+<article><strong>106 месяцев</strong><h3>История модели</h3><p>Выборка охватывает март 2016 — декабрь 2024 года. Срок в десять лет выходит за длину этой истории, поэтому результат обозначен как проекция.</p></article>
+</div></section>
+<section class="source window"><h2>Границы проверки</h2><div class="timeline">
+<article><b>Март 2016 — декабрь 2024</b><h3>Данные для модели</h3><p>Из этой истории взяты ставки, цены и курсы. По ней построены сценарии накопления.</p></article>
+<article><b>Восстановление версии v5</b><h3>Повторяемость</h3><p>В чистой копии сверили 564 файла. Все 60 ячеек основного меню совпали до тенге. Ещё 72 проверки подтвердили выбор временных окон для стресс-сценариев.</p></article>
+<article><b>С ноября 2026</b><h3>Проверка на новых данных</h3><p>Для проверки одномесячного прогноза нужны как минимум 18 месячных наблюдений. Первый итог возможен в мае 2028 года. Для сроков 3–10 лет точность на независимой истории пока не установлена.</p></article></div></section>
+<section class="source"><h2>Исходные значения</h2><p>В каждом прогоне модель подбирает взнос для выбранной доли сценариев. После усреднения долю успешных сценариев для показанной суммы отдельно не измеряли.</p>
+<p>В файле проверки доступны 640 значений, их группировка по срокам и портфелям, а также контрольные суммы исходных файлов. Они позволяют повторить усреднение и проверить округление.</p>
+<div class="links"><a href="data/verification.json" download>Скачать данные проверки · JSON</a><a href="data/target_10000000.json" download>Скачать таблицу сайта · JSON</a></div></section>
+</main><footer>QIM · Учебный проект KBTU. Не является инвестиционной рекомендацией.</footer>
+</body></html>
