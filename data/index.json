@@ -1,0 +1,37 @@
+{
+ "schema": "qim-v5-site/1",
+ "targets": [
+  {
+   "target_kzt": 10000000,
+   "file": "target_10000000.json"
+  }
+ ],
+ "horizon_field_years": {
+  "min": 1,
+  "max": 20,
+  "active": [
+   2,
+   3,
+   5,
+   10
+  ]
+ },
+ "computed": [
+  {
+   "target_kzt": 10000000,
+   "horizon_years": 2
+  },
+  {
+   "target_kzt": 10000000,
+   "horizon_years": 3
+  },
+  {
+   "target_kzt": 10000000,
+   "horizon_years": 5
+  },
+  {
+   "target_kzt": 10000000,
+   "horizon_years": 10
+  }
+ ]
+}

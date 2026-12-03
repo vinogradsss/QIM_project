@@ -1,0 +1,976 @@
+{
+ "schema": "qim-v5-site/1",
+ "target_kzt": 10000000,
+ "default_level": "0.90",
+ "basis": {
+  "freeze_tag": "v5-freeze-5",
+  "menu_sha256": "1098b832f57655df0a022c58f5526f2827cf9073c653b5ee13215fd2fdc6e0f5",
+  "scenarios": 40000,
+  "seeds": 10,
+  "data_to": "2024-12",
+  "window": "2016-03 — 2024-12 (106 месяцев)"
+ },
+ "horizons": [
+  {
+   "horizon_years": 2,
+   "horizon_months": 24,
+   "horizon_label": "оценка",
+   "stress_applicable": false,
+   "deposit_only": true,
+   "range_kzt": null,
+   "not_in_menu": [],
+   "portfolios": [
+    {
+     "id": "M0",
+     "weights_pct": {
+      "deposit": 100,
+      "etf": 0,
+      "kase": 0
+     },
+     "contribution_kzt": {
+      "0.50": {
+       "raw": 375121,
+       "shown": 376000
+      },
+      "0.80": {
+       "raw": 380507,
+       "shown": 381000
+      },
+      "0.90": {
+       "raw": 383045,
+       "shown": 384000
+      },
+      "0.95": {
+       "raw": 385224,
+       "shown": 386000
+      }
+     },
+     "available": {
+      "0.50": true,
+      "0.80": true,
+      "0.90": true,
+      "0.95": true
+     },
+     "unavailable_reason": {},
+     "buy_every_months": null,
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    }
+   ]
+  },
+  {
+   "horizon_years": 3,
+   "horizon_months": 36,
+   "horizon_label": "оценка",
+   "stress_applicable": true,
+   "portfolios": [
+    {
+     "id": "M0",
+     "weights_pct": {
+      "deposit": 100,
+      "etf": 0,
+      "kase": 0
+     },
+     "etf_share": 0.0,
+     "contribution_kzt": {
+      "0.50": {
+       "raw": 240209,
+       "shown": 241000
+      },
+      "0.80": {
+       "raw": 245857,
+       "shown": 246000
+      },
+      "0.90": {
+       "raw": 248623,
+       "shown": 249000
+      },
+      "0.95": {
+       "raw": 250820,
+       "shown": 251000
+      }
+     },
+     "available": {
+      "0.50": true,
+      "0.80": true,
+      "0.90": true,
+      "0.95": true
+     },
+     "unavailable_reason": {},
+     "buy_every_months": null,
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    },
+    {
+     "id": "M1",
+     "weights_pct": {
+      "deposit": 80,
+      "etf": 20,
+      "kase": 0
+     },
+     "etf_share": 0.2,
+     "contribution_kzt": {
+      "0.50": {
+       "raw": 238980,
+       "shown": 239000
+      },
+      "0.80": {
+       "raw": 244267,
+       "shown": 245000
+      },
+      "0.90": {
+       "raw": 247124,
+       "shown": 248000
+      },
+      "0.95": {
+       "raw": 249541,
+       "shown": 250000
+      }
+     },
+     "available": {
+      "0.50": true,
+      "0.80": true,
+      "0.90": true,
+      "0.95": true
+     },
+     "unavailable_reason": {},
+     "buy_every_months": {
+      "0.50": {
+       "basket": "1,4",
+       "VTI": "10,7"
+      },
+      "0.80": {
+       "basket": "1,4",
+       "VTI": "10,5"
+      },
+      "0.90": {
+       "basket": "1,4",
+       "VTI": "10,4"
+      },
+      "0.95": {
+       "basket": "1,4",
+       "VTI": "10,3"
+      }
+     },
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    },
+    {
+     "id": "M2",
+     "weights_pct": {
+      "deposit": 60,
+      "etf": 40,
+      "kase": 0
+     },
+     "etf_share": 0.4,
+     "contribution_kzt": {
+      "0.50": {
+       "raw": 238775,
+       "shown": 239000
+      },
+      "0.80": {
+       "raw": 244974,
+       "shown": 245000
+      },
+      "0.90": {
+       "raw": 248195,
+       "shown": 249000
+      },
+      "0.95": {
+       "raw": 250844,
+       "shown": 251000
+      }
+     },
+     "available": {
+      "0.50": true,
+      "0.80": true,
+      "0.90": true,
+      "0.95": true
+     },
+     "unavailable_reason": {},
+     "buy_every_months": {
+      "0.50": {
+       "basket": "1,3",
+       "VTI": "5,3"
+      },
+      "0.80": {
+       "basket": "1,3",
+       "VTI": "5,2"
+      },
+      "0.90": {
+       "basket": "1,3",
+       "VTI": "5,1"
+      },
+      "0.95": {
+       "basket": "1,3",
+       "VTI": "5,1"
+      }
+     },
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    },
+    {
+     "id": "M3",
+     "weights_pct": {
+      "deposit": 50,
+      "etf": 50,
+      "kase": 0
+     },
+     "etf_share": 0.5,
+     "contribution_kzt": {
+      "0.50": {
+       "raw": 238788,
+       "shown": 239000
+      },
+      "0.80": {
+       "raw": 245933,
+       "shown": 246000
+      },
+      "0.90": {
+       "raw": 249554,
+       "shown": 250000
+      },
+      "0.95": {
+       "raw": 252473,
+       "shown": 253000
+      }
+     },
+     "available": {
+      "0.50": true,
+      "0.80": true,
+      "0.90": true,
+      "0.95": true
+     },
+     "unavailable_reason": {},
+     "buy_every_months": {
+      "0.50": {
+       "basket": "1,3",
+       "VTI": "4,3"
+      },
+      "0.80": {
+       "basket": "1,3",
+       "VTI": "4,2"
+      },
+      "0.90": {
+       "basket": "1,3",
+       "VTI": "4,1"
+      },
+      "0.95": {
+       "basket": "1,3",
+       "VTI": "4,1"
+      }
+     },
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    },
+    {
+     "id": "M4",
+     "weights_pct": {
+      "deposit": 34,
+      "etf": 33,
+      "kase": 33
+     },
+     "etf_share": 0.3333333333333333,
+     "contribution_kzt": {
+      "0.50": {
+       "raw": 238345,
+       "shown": 239000
+      },
+      "0.80": {
+       "raw": 246991,
+       "shown": 247000
+      },
+      "0.90": {
+       "raw": 251369,
+       "shown": 252000
+      },
+      "0.95": {
+       "raw": 254891,
+       "shown": 255000
+      }
+     },
+     "available": {
+      "0.50": true,
+      "0.80": true,
+      "0.90": true,
+      "0.95": true
+     },
+     "unavailable_reason": {},
+     "buy_every_months": {
+      "0.50": {
+       "basket": "1,3",
+       "VTI": "6,4"
+      },
+      "0.80": {
+       "basket": "1,3",
+       "VTI": "6,1"
+      },
+      "0.90": {
+       "basket": "1,3",
+       "VTI": "6,0"
+      },
+      "0.95": {
+       "basket": "1,3",
+       "VTI": "5,9"
+      }
+     },
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    },
+    {
+     "id": "M5",
+     "weights_pct": {
+      "deposit": 60,
+      "etf": 20,
+      "kase": 20
+     },
+     "etf_share": 0.2,
+     "contribution_kzt": {
+      "0.50": {
+       "raw": 238918,
+       "shown": 239000
+      },
+      "0.80": {
+       "raw": 244229,
+       "shown": 245000
+      },
+      "0.90": {
+       "raw": 246877,
+       "shown": 247000
+      },
+      "0.95": {
+       "raw": 249001,
+       "shown": 250000
+      }
+     },
+     "available": {
+      "0.50": true,
+      "0.80": true,
+      "0.90": true,
+      "0.95": true
+     },
+     "unavailable_reason": {},
+     "buy_every_months": {
+      "0.50": {
+       "basket": "1,4",
+       "VTI": "10,7"
+      },
+      "0.80": {
+       "basket": "1,4",
+       "VTI": "10,5"
+      },
+      "0.90": {
+       "basket": "1,4",
+       "VTI": "10,4"
+      },
+      "0.95": {
+       "basket": "1,4",
+       "VTI": "10,3"
+      }
+     },
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    }
+   ],
+   "not_in_menu": [],
+   "deposit_only": false,
+   "range_kzt": null
+  },
+  {
+   "horizon_years": 5,
+   "horizon_months": 60,
+   "horizon_label": "оценка",
+   "stress_applicable": true,
+   "portfolios": [
+    {
+     "id": "M0",
+     "weights_pct": {
+      "deposit": 100,
+      "etf": 0,
+      "kase": 0
+     },
+     "etf_share": 0.0,
+     "contribution_kzt": {
+      "0.50": {
+       "raw": 134001,
+       "shown": 135000
+      },
+      "0.80": {
+       "raw": 139517,
+       "shown": 140000
+      },
+      "0.90": {
+       "raw": 142232,
+       "shown": 143000
+      },
+      "0.95": {
+       "raw": 144427,
+       "shown": 145000
+      }
+     },
+     "available": {
+      "0.50": true,
+      "0.80": true,
+      "0.90": true,
+      "0.95": true
+     },
+     "unavailable_reason": {},
+     "buy_every_months": null,
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    },
+    {
+     "id": "M1",
+     "weights_pct": {
+      "deposit": 80,
+      "etf": 20,
+      "kase": 0
+     },
+     "etf_share": 0.2,
+     "contribution_kzt": {
+      "0.50": {
+       "raw": 132150,
+       "shown": 133000
+      },
+      "0.80": {
+       "raw": 137123,
+       "shown": 138000
+      },
+      "0.90": {
+       "raw": 139828,
+       "shown": 140000
+      },
+      "0.95": {
+       "raw": 142090,
+       "shown": 143000
+      }
+     },
+     "available": {
+      "0.50": true,
+      "0.80": true,
+      "0.90": true,
+      "0.95": true
+     },
+     "unavailable_reason": {},
+     "buy_every_months": {
+      "0.50": {
+       "basket": "1,8",
+       "VTI": "20,9"
+      },
+      "0.80": {
+       "basket": "1,8",
+       "VTI": "20,2"
+      },
+      "0.90": {
+       "basket": "1,7",
+       "VTI": "19,8"
+      },
+      "0.95": {
+       "basket": "1,7",
+       "VTI": "19,5"
+      }
+     },
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    },
+    {
+     "id": "M2",
+     "weights_pct": {
+      "deposit": 60,
+      "etf": 40,
+      "kase": 0
+     },
+     "etf_share": 0.4,
+     "contribution_kzt": {
+      "0.50": {
+       "raw": 131341,
+       "shown": 132000
+      },
+      "0.80": {
+       "raw": 137821,
+       "shown": 138000
+      },
+      "0.90": {
+       "raw": 141114,
+       "shown": 142000
+      },
+      "0.95": {
+       "raw": 143827,
+       "shown": 144000
+      }
+     },
+     "available": {
+      "0.50": true,
+      "0.80": true,
+      "0.90": true,
+      "0.95": true
+     },
+     "unavailable_reason": {},
+     "buy_every_months": {
+      "0.50": {
+       "basket": "1,5",
+       "VTI": "10,6"
+      },
+      "0.80": {
+       "basket": "1,5",
+       "VTI": "10,1"
+      },
+      "0.90": {
+       "basket": "1,5",
+       "VTI": "9,8"
+      },
+      "0.95": {
+       "basket": "1,5",
+       "VTI": "9,6"
+      }
+     },
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    },
+    {
+     "id": "M3",
+     "weights_pct": {
+      "deposit": 50,
+      "etf": 50,
+      "kase": 0
+     },
+     "etf_share": 0.5,
+     "contribution_kzt": {
+      "0.50": {
+       "raw": 130963,
+       "shown": 131000
+      },
+      "0.80": {
+       "raw": 138842,
+       "shown": 139000
+      },
+      "0.90": {
+       "raw": 142729,
+       "shown": 143000
+      },
+      "0.95": {
+       "raw": 145879,
+       "shown": 146000
+      }
+     },
+     "available": {
+      "0.50": true,
+      "0.80": true,
+      "0.90": true,
+      "0.95": true
+     },
+     "unavailable_reason": {},
+     "buy_every_months": {
+      "0.50": {
+       "basket": "1,4",
+       "VTI": "8,5"
+      },
+      "0.80": {
+       "basket": "1,4",
+       "VTI": "8,0"
+      },
+      "0.90": {
+       "basket": "1,4",
+       "VTI": "7,8"
+      },
+      "0.95": {
+       "basket": "1,4",
+       "VTI": "7,6"
+      }
+     },
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    },
+    {
+     "id": "M4",
+     "weights_pct": {
+      "deposit": 34,
+      "etf": 33,
+      "kase": 33
+     },
+     "etf_share": 0.3333333333333333,
+     "contribution_kzt": {
+      "0.50": {
+       "raw": 129709,
+       "shown": 130000
+      },
+      "0.80": {
+       "raw": 138850,
+       "shown": 139000
+      },
+      "0.90": {
+       "raw": 143527,
+       "shown": 144000
+      },
+      "0.95": {
+       "raw": 147320,
+       "shown": 148000
+      }
+     },
+     "available": {
+      "0.50": true,
+      "0.80": true,
+      "0.90": true,
+      "0.95": true
+     },
+     "unavailable_reason": {},
+     "buy_every_months": {
+      "0.50": {
+       "basket": "1,5",
+       "VTI": "12,8"
+      },
+      "0.80": {
+       "basket": "1,5",
+       "VTI": "12,0"
+      },
+      "0.90": {
+       "basket": "1,5",
+       "VTI": "11,6"
+      },
+      "0.95": {
+       "basket": "1,5",
+       "VTI": "11,3"
+      }
+     },
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    },
+    {
+     "id": "M5",
+     "weights_pct": {
+      "deposit": 60,
+      "etf": 20,
+      "kase": 20
+     },
+     "etf_share": 0.2,
+     "contribution_kzt": {
+      "0.50": {
+       "raw": 131094,
+       "shown": 132000
+      },
+      "0.80": {
+       "raw": 136351,
+       "shown": 137000
+      },
+      "0.90": {
+       "raw": 139025,
+       "shown": 140000
+      },
+      "0.95": {
+       "raw": 141184,
+       "shown": 142000
+      }
+     },
+     "available": {
+      "0.50": true,
+      "0.80": true,
+      "0.90": true,
+      "0.95": true
+     },
+     "unavailable_reason": {},
+     "buy_every_months": {
+      "0.50": {
+       "basket": "1,8",
+       "VTI": "21,0"
+      },
+      "0.80": {
+       "basket": "1,8",
+       "VTI": "20,3"
+      },
+      "0.90": {
+       "basket": "1,7",
+       "VTI": "19,9"
+      },
+      "0.95": {
+       "basket": "1,7",
+       "VTI": "19,6"
+      }
+     },
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    }
+   ],
+   "not_in_menu": [],
+   "deposit_only": false,
+   "range_kzt": null
+  },
+  {
+   "horizon_years": 10,
+   "horizon_months": 120,
+   "horizon_label": "проекция",
+   "stress_applicable": true,
+   "portfolios": [
+    {
+     "id": "M0",
+     "weights_pct": {
+      "deposit": 100,
+      "etf": 0,
+      "kase": 0
+     },
+     "etf_share": 0.0,
+     "contribution_kzt": {
+      "0.50": {
+       "raw": 55914,
+       "shown": 56000
+      },
+      "0.80": {
+       "raw": 60097,
+       "shown": 60100
+      },
+      "0.90": {
+       "raw": 62250,
+       "shown": 62300
+      },
+      "0.95": {
+       "raw": 64036,
+       "shown": 64100
+      }
+     },
+     "available": {
+      "0.50": true,
+      "0.80": true,
+      "0.90": true,
+      "0.95": true
+     },
+     "unavailable_reason": {},
+     "buy_every_months": null,
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    },
+    {
+     "id": "M1",
+     "weights_pct": {
+      "deposit": 80,
+      "etf": 20,
+      "kase": 0
+     },
+     "contribution_kzt": null,
+     "available": {
+      "0.50": false,
+      "0.80": false,
+      "0.90": false,
+      "0.95": false
+     },
+     "unavailable_reason": {
+      "0.50": {
+       "block": "etf_not_in_menu"
+      },
+      "0.80": {
+       "block": "etf_not_in_menu"
+      },
+      "0.90": {
+       "block": "etf_not_in_menu"
+      },
+      "0.95": {
+       "block": "etf_not_in_menu"
+      }
+     },
+     "buy_every_months": null,
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    },
+    {
+     "id": "M2",
+     "weights_pct": {
+      "deposit": 60,
+      "etf": 40,
+      "kase": 0
+     },
+     "etf_share": 0.4,
+     "contribution_kzt": {
+      "0.50": {
+       "raw": 52147,
+       "shown": 52200
+      },
+      "0.80": {
+       "raw": 58032,
+       "shown": 58100
+      },
+      "0.90": {
+       "raw": 60983,
+       "shown": 61000
+      },
+      "0.95": {
+       "raw": 63361,
+       "shown": 63400
+      }
+     },
+     "available": {
+      "0.50": false,
+      "0.80": true,
+      "0.90": true,
+      "0.95": true
+     },
+     "unavailable_reason": {
+      "0.50": {
+       "block": "etf",
+       "block_kzt": 20859,
+       "cheapest_kzt": 22339,
+       "price_date": "31.12.2024"
+      }
+     },
+     "buy_every_months": {
+      "0.50": {
+       "basket": "2,7",
+       "VTI": "32,7"
+      },
+      "0.80": {
+       "basket": "2,5",
+       "VTI": "29,3"
+      },
+      "0.90": {
+       "basket": "2,4",
+       "VTI": "27,9"
+      },
+      "0.95": {
+       "basket": "2,3",
+       "VTI": "26,8"
+      }
+     },
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    },
+    {
+     "id": "M3",
+     "weights_pct": {
+      "deposit": 50,
+      "etf": 50,
+      "kase": 0
+     },
+     "etf_share": 0.5,
+     "contribution_kzt": {
+      "0.50": {
+       "raw": 51477,
+       "shown": 51500
+      },
+      "0.80": {
+       "raw": 58822,
+       "shown": 58900
+      },
+      "0.90": {
+       "raw": 62427,
+       "shown": 62500
+      },
+      "0.95": {
+       "raw": 65284,
+       "shown": 65300
+      }
+     },
+     "available": {
+      "0.50": true,
+      "0.80": true,
+      "0.90": true,
+      "0.95": true
+     },
+     "unavailable_reason": {},
+     "buy_every_months": {
+      "0.50": {
+       "basket": "2,3",
+       "VTI": "26,4"
+      },
+      "0.80": {
+       "basket": "2,1",
+       "VTI": "23,1"
+      },
+      "0.90": {
+       "basket": "2,0",
+       "VTI": "21,7"
+      },
+      "0.95": {
+       "basket": "2,0",
+       "VTI": "20,8"
+      }
+     },
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    },
+    {
+     "id": "M4",
+     "weights_pct": {
+      "deposit": 34,
+      "etf": 33,
+      "kase": 33
+     },
+     "contribution_kzt": null,
+     "available": {
+      "0.50": false,
+      "0.80": false,
+      "0.90": false,
+      "0.95": false
+     },
+     "unavailable_reason": {
+      "0.50": {
+       "block": "etf_not_in_menu"
+      },
+      "0.80": {
+       "block": "etf_not_in_menu"
+      },
+      "0.90": {
+       "block": "etf_not_in_menu"
+      },
+      "0.95": {
+       "block": "etf_not_in_menu"
+      }
+     },
+     "buy_every_months": null,
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    },
+    {
+     "id": "M5",
+     "weights_pct": {
+      "deposit": 60,
+      "etf": 20,
+      "kase": 20
+     },
+     "contribution_kzt": null,
+     "available": {
+      "0.50": false,
+      "0.80": false,
+      "0.90": false,
+      "0.95": false
+     },
+     "unavailable_reason": {
+      "0.50": {
+       "block": "etf_not_in_menu"
+      },
+      "0.80": {
+       "block": "etf_not_in_menu"
+      },
+      "0.90": {
+       "block": "etf_not_in_menu"
+      },
+      "0.95": {
+       "block": "etf_not_in_menu"
+      }
+     },
+     "buy_every_months": null,
+     "shortfall_cvar_kzt": null,
+     "fan": null
+    }
+   ],
+   "not_in_menu": [
+    "M1",
+    "M4",
+    "M5"
+   ],
+   "deposit_only": false,
+   "range_kzt": {
+    "0.90": {
+     "M0": {
+      "raw": 49647,
+      "shown": 49700
+     },
+     "M2": {
+      "raw": 48806,
+      "shown": 48900
+     },
+     "M3": {
+      "raw": 50050,
+      "shown": 50100
+     }
+    }
+   }
+  }
+ ]
+}

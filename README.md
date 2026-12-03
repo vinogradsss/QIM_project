@@ -1,1 +1,0 @@
-# QIM_project

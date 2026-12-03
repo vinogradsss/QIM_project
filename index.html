@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>QIM — взнос до цели</title>
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home">QIM</a>
+  <nav aria-label="Разделы"><a href="#calc" data-route="calc" class="js-only">Расчёт</a><a href="#method" data-route="method">Методика</a></nav>
+</div></header>
+
+<div id="main">
+<section id="home" class="screen static hero" aria-labelledby="home-t">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <h1 id="home-t">Сколько откладывать в месяц, чтобы дойти до цели?</h1>
+      <p class="lead">Модель покажет ежемесячный взнос и долю сценариев, в которых цель достигается.</p>
+      <a class="btn js-only" href="#calc">Рассчитать взнос</a>
+      <noscript><p class="lead"><b>Для расчёта включите JavaScript.</b></p></noscript>
+      <p class="links"><a href="#method">Как устроен расчёт</a></p>
+    </div>
+    <div class="card" aria-hidden="true"><svg viewBox="0 0 640 380"><g style="fill:none;stroke:var(--fan-home);stroke-width:1.1;opacity:.9"><path d="M40 320Q320 226 610 50"/><path class="more" d="M40 320Q379 229 610 61"/><path d="M40 320Q305 223 610 43"/><path class="more" d="M40 320Q264 230 610 64"/><path class="more" d="M40 320Q350 230 610 62"/><path d="M40 320Q368 226 610 52"/><path class="more" d="M40 320Q278 235 610 76"/><path d="M40 320Q283 230 610 62"/><path class="more" d="M40 320Q372 230 610 64"/><path class="more" d="M40 320Q344 237 610 83"/><path d="M40 320Q262 230 610 64"/><path class="more" d="M40 320Q311 236 610 79"/><path d="M40 320Q380 238 610 87"/><path class="more" d="M40 320Q313 232 610 70"/><path class="more" d="M40 320Q262 240 610 92"/><path d="M40 320Q342 238 610 87"/><path class="more" d="M40 320Q373 236 610 79"/><path d="M40 320Q285 244 610 103"/><path class="more" d="M40 320Q276 239 610 87"/><path class="more" d="M40 320Q366 240 610 93"/><path d="M40 320Q352 246 610 109"/><path class="more" d="M40 320Q265 239 610 90"/><path d="M40 320Q302 246 610 107"/><path class="more" d="M40 320Q379 247 610 112"/><path class="more" d="M40 320Q322 242 610 96"/><path d="M40 320Q260 250 610 120"/><path class="more" d="M40 320Q333 247 610 112"/><path d="M40 320Q376 246 610 107"/><path class="more" d="M40 320Q293 253 610 130"/><path class="more" d="M40 320Q271 247 610 112"/><path d="M40 320Q360 250 610 121"/><path class="more" d="M40 320Q359 255 610 135"/><path d="M40 320Q270 249 610 116"/><path class="more" d="M40 320Q294 256 610 136"/><path class="more" d="M40 320Q377 256 610 136"/><path d="M40 320Q331 251 610 124"/><path class="more" d="M40 320Q260 260 610 148"/><path d="M40 320Q324 256 610 136"/><path class="more" d="M40 320Q379 255 610 136"/><path class="more" d="M40 320Q301 263 610 156"/><path d="M40 320Q266 256 610 138"/><path class="more" d="M40 320Q353 261 610 150"/><path d="M40 320Q365 264 610 160"/><path class="more" d="M40 320Q275 258 610 142"/><path class="more" d="M40 320Q286 265 610 164"/><path d="M40 320Q374 264 610 161"/><path class="more" d="M40 320Q340 261 610 151"/><path d="M40 320Q261 269 610 175"/><path class="more" d="M40 320Q315 264 610 161"/><path class="more" d="M40 320Q380 265 610 164"/><path d="M40 320Q309 272 610 183"/><path class="more" d="M40 320Q263 265 610 163"/><path d="M40 320Q345 271 610 179"/><path class="more" d="M40 320Q371 273 610 185"/><path class="more" d="M40 320Q282 267 610 169"/><path d="M40 320Q279 275 610 192"/><path class="more" d="M40 320Q369 273 610 186"/><path d="M40 320Q348 271 610 179"/><path class="more" d="M40 320Q264 279 610 203"/><path class="more" d="M40 320Q306 273 610 186"/><path d="M40 320Q380 275 610 193"/><path class="more" d="M40 320Q318 281 610 208"/><path d="M40 320Q261 274 610 189"/><path class="more" d="M40 320Q337 281 610 207"/><path class="more" d="M40 320Q375 282 610 210"/><path d="M40 320Q289 277 610 196"/><path class="more" d="M40 320Q273 285 610 220"/><path d="M40 320Q363 282 610 210"/><path class="more" d="M40 320Q356 281 610 207"/><path class="more" d="M40 320Q268 288 610 229"/><path d="M40 320Q298 282 610 211"/><path class="more" d="M40 320Q378 285 610 221"/><path d="M40 320Q327 290 610 234"/><path class="more" d="M40 320Q260 283 610 215"/><path class="more" d="M40 320Q328 290 610 236"/><path d="M40 320Q378 290 610 235"/><path class="more" d="M40 320Q297 286 610 223"/><path d="M40 320Q268 295 610 248"/><path class="more" d="M40 320Q356 290 610 235"/><path class="more" d="M40 320Q363 290 610 236"/><path d="M40 320Q273 297 610 256"/><path class="more" d="M40 320Q290 291 610 237"/><path d="M40 320Q375 296 610 250"/><path class="more" d="M40 320Q336 299 610 259"/><path class="more" d="M40 320Q261 293 610 242"/><path d="M40 320Q319 300 610 264"/><path class="more" d="M40 320Q380 299 610 260"/><path d="M40 320Q305 296 610 251"/><path class="more" d="M40 320Q264 304 610 275"/><path class="more" d="M40 320Q349 299 610 260"/><path d="M40 320Q368 300 610 264"/><path class="more" d="M40 320Q279 307 610 282"/><path d="M40 320Q282 300 610 262"/><path class="more" d="M40 320Q371 306 610 279"/><path class="more" d="M40 320Q345 308 610 284"/><path d="M40 320Q263 302 610 268"/><path class="more" d="M40 320Q310 310 610 292"/><path d="M40 320Q380 308 610 285"/><path class="more" d="M40 320Q314 306 610 279"/><path class="more" d="M40 320Q262 314 610 302"/></g><line x1="40" y1="130" x2="610" y2="130" style="stroke:var(--goal);stroke-width:1.5"/><text x="610" y="120" text-anchor="end" class="axis">цель</text></svg></div>
+  </div>
+</section>
+
+<main class="wrap">
+<section id="calc" class="screen" aria-labelledby="calc-t">
+  <h2 id="calc-t">Цель и срок</h2>
+  <div class="panel">
+    <p class="label">Сколько нужно накопить</p>
+    <p class="fixed">10&nbsp;000&nbsp;000&nbsp;₸</p>
+    <p class="hint">В этой версии расчёт сделан для цели 10 млн ₸.</p>
+  </div>
+  <div class="panel">
+    <fieldset class="years" id="yrs" aria-describedby="yrs-hint"><legend class="label">За сколько лет</legend></fieldset>
+    <p class="hint" id="yrs-hint"></p>
+      </div>
+  <p><a class="btn" href="#result">Посчитать взнос</a></p>
+  <p class="hint">Ответ — взнос и доля сценариев модели, в которых цель достигается. Это не обещание доходности.</p>
+</section>
+
+<section id="result" class="screen" aria-labelledby="result-t">
+  <h2 id="result-t" class="vh">Результат</h2>
+  <div id="result-body" aria-live="polite"></div>
+</section>
+
+<section id="risk" class="screen" aria-labelledby="risk-t">
+  <h2 id="risk-t">Риски и подробности</h2>
+  <div id="risk-body"></div>
+</section>
+
+<section id="method" class="screen static" aria-labelledby="method-t">
+  <h2 id="method-t">Как считается ответ</h2>
+  <div class="panel body">
+    <p>В каждом из 10 прогонов — 40&nbsp;000 сценариев. Сценарии собраны из 12-месячных отрезков истории с марта 2016 по декабрь 2024 года. В них меняются ставки вкладов, цены бумаг и курс.</p>
+    <p>Для выбранного уровня порог проверяем в каждом прогоне. При уровне 90&nbsp;% в каждом прогоне модель подбирает один взнос, с которым цель достигается как минимум в 90&nbsp;% сценариев этого прогона. Для выбранных срока, портфеля и уровня усредняем десять рассчитанных взносов. Среднее округляем для показа.</p>
+    <p>Взнос округляется вверх до трёх значащих цифр с шагом не меньше 10&nbsp;₸. 2 года — только вклад. 3 и 5 лет — оценка. 10 лет — проекция. Стресс проверяется для сроков от 3 лет.</p>
+    <p>Более мягкое допущение для вклада (Я2). Для долгосрочной ставки по вкладу модель берёт среднюю фактическую инфляцию Казахстана с марта 2016 по декабрь 2024 года и добавляет базовую ставку сверх инфляции.</p>
+    <p>Допущение для ETF (Т1). В сценарии с зарубежными фондами модель опирается на среднюю доходность за март 2016 — декабрь 2024 года.</p>
+    <p>Портфели (доли — вклад, фонды ETF, акции KASE):</p>
+    <ul>
+      <li>М0 — только вклад;</li>
+      <li>М1 — вклад 80&nbsp;%, фонды ETF 20&nbsp;%;</li>
+      <li>М2 — вклад 60&nbsp;%, фонды ETF 40&nbsp;%;</li>
+      <li>М3 — вклад 50&nbsp;%, фонды ETF 50&nbsp;%;</li>
+      <li>М4 — по трети: вклад, фонды ETF, акции KASE;</li>
+      <li>М5 — вклад 60&nbsp;%, фонды ETF 20&nbsp;%, акции KASE 20&nbsp;%.</li>
+    </ul>
+    <p>Фонды ETF — VTI (США), VEA (развитые рынки без США) и VWO (развивающиеся рынки), поровну.</p>
+    <p>Для расчёта взяли отдельные акции, которые торговались на KASE на момент отбора («выжившие»). Бумаги, уже исключённые из листинга, в выборку не вошли.</p>
+    <p>На 10 лет ежемесячный взнос мал, около 60&nbsp;000&nbsp;₸. У М1, М4 и М5 доля для зарубежных фондов меньше цены самой дешёвой бумаги (VWO, 22&nbsp;339&nbsp;₸ на 31.12.2024 по данным расчёта), и купить её нельзя ни при каком уровне. Поэтому на 10 лет в расчёте три портфеля: М0, М2, М3.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<footer><div class="wrap">
+  <p class="plaque">Не является инвестиционной рекомендацией</p>
+  <p>Оценено на окне 2016-03 — 2024-12 (106 месяцев), по 40&nbsp;000 сценариев в каждом из 10 прогонов. Данные до декабря 2024 года. Результат модели не гарантирует доходность.</p>
+  <p>Версия расчёта v5-freeze-5</p>
+</div></footer>
+</body>
+</html>
