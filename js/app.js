@@ -5,6 +5,7 @@ import { LANG, LOCALE } from './lang.js';
 import { translate, METHOD_EN } from './i18n.js';
 import { MIN_SUM, MAX_SUM, loadGrid, loadTerm, loadExtras, termCached, gridIndex, parseSum, m0Portfolio, historyTable, rateFigure, PORT_YEARS, PORT_MIN, PORT_MAX, loadPort, portCached, horizonAnySum, historyData, loadAllTerms } from './m0.js';
 import { loadStudies, study } from './studies.js';
+import { howTo } from './howto.js';
 import { fanChart, termCurve, growthChart, drawdownChart, scatterChart } from './charts.js';
 
 const LEVELS = ['0.50', '0.80', '0.90', '0.95'];
@@ -183,11 +184,18 @@ function unavailableReason(p) {
   const r = p.unavailable_reason[state.level];
   return T.reason(r.block,money(r.block_kzt),money(r.cheapest_kzt),r.price_date);
 }
+function tickers(w) {
+  if (!w) return '';
+  const parts = [];
+  if (w.etf > 0) parts.push('ETF: VTI, VEA, VWO');
+  if (w.kase > 0) parts.push(LANG === 'en' ? 'KASE: HSBK, CCBN, KSPI, KCEL, KEGC, KZAP, KZTO, KMGZ' : 'KASE: HSBK, CCBN, KSPI, KCEL, KEGC, KZAP, KZTO, KMGZ');
+  return parts.length ? `<span class="tick">${parts.join(' · ')}</span>` : '';
+}
 function portfolioRow(p) {
   const k = state.level, available = p.available[k], c = p.contribution_kzt?.[k];
   const why = available ? '' : unavailableReason(p);
   const selected = p.id === state.port;
-  return `<tr class="${selected ? 'chosen-row' : ''}" ${available ? `data-result="${link('result',p.id)}"` : ''}><th scope="row">${available ? `<a href="${link('result',p.id)}" ${selected ? 'aria-current="true"' : ''} aria-label="Показать расчёт портфеля ${portfolioName(p.id)}">${portfolioName(p.id)}</a>` : portfolioName(p.id)}${selected ? '<small>Выбран</small>' : ''}</th><td>${allocation(p)}<span class="mix">${safe(T.composition(p.weights_pct))}</span></td>
+  return `<tr class="${selected ? 'chosen-row' : ''}" ${available ? `data-result="${link('result',p.id)}"` : ''}><th scope="row">${available ? `<a href="${link('result',p.id)}" ${selected ? 'aria-current="true"' : ''} aria-label="Показать расчёт портфеля ${portfolioName(p.id)}">${portfolioName(p.id)}</a>` : portfolioName(p.id)}${selected ? '<small>Выбран</small>' : ''}</th><td>${allocation(p)}<span class="mix">${safe(T.composition(p.weights_pct))}</span>${tickers(p.weights_pct)}</td>
     <td class="payment">${available ? money(c.shown) : 'Недоступен'}${why ? `<small>${safe(why)}</small>${availLinks(p)}` : ''}</td>
     <td>${available ? `<a class="row-link" href="${link('risk',p.id)}" aria-label="Риски портфеля ${portfolioName(p.id)}">Риски</a>` : '—'}</td></tr>`;
 }
@@ -206,7 +214,7 @@ export function dashboard(h) {
     <div class="under-hero">${available ? proof(c,p.id) : ''}<span>${name} · ${years(state.years)} · ${levelPct(k)} %</span></div>
     <section id="comparison"><div class="section-title"><h2>Портфели</h2><span>${years(state.years)} · уровень ${levelPct(state.level)} %</span></div>
     <div class="paper">${h.deposit_only ? `<div class="single"><h3>${portfolioName('M0')} · ${safe(T.depositOnly)}</h3><p>${safe(T.depositOnlyNote)}</p><a href="${link('risk','M0')}">Риски вклада</a></div>` :
-    `<table><thead><tr><th>Портфель</th><th>Состав</th><th>Взнос в месяц</th><th><span class="sr">Подробности</span></th></tr></thead><tbody>${h.portfolios.map(portfolioRow).join('')}</tbody></table>`}</div></section>${checksView()}`;
+    `<table><thead><tr><th>Портфель</th><th>Состав</th><th>Взнос в месяц</th><th><span class="sr">Подробности</span></th></tr></thead><tbody>${h.portfolios.map(portfolioRow).join('')}</tbody></table>`}</div></section>${available && c ? howTo(p.id, c.shown, name, p.buy_every_months?.[k]) : ''}${checksView()}`;
 }
 
 function checksView() {
@@ -261,7 +269,7 @@ function m0Dashboard(term) {
     ${m0Notes(term)}
     ${dashCharts(p, c, term.horizon_years)}
     <section id="comparison"><div class="section-title"><h2>Портфели</h2><span>${years(state.years)} · уровень ${levelPct(k)} %</span></div>
-    <div class="paper single"><p>${safe(T.m0.onlyDeposit)}</p><a href="${toMenu}">${safe(T.m0.toMenu)}</a></div></section>${checksView()}`;
+    <div class="paper single"><p>${safe(T.m0.onlyDeposit)}</p><a href="${toMenu}">${safe(T.m0.toMenu)}</a></div></section>${howTo('M0', c.shown, portfolioName('M0'), null)}${checksView()}`;
 }
 function m0RiskView(term) {
   const stress = MENU_YEARS.includes(state.years) && state.years >= 3 ? stressFigure({stress_applicable: true}, {id: 'M0'}) : `<p>${safe(state.years < 3 ? T.stressNA : 'Для этого срока стресс не рассчитывался.')}</p>`;
