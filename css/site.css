@@ -70,3 +70,4 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible+s
 .controls{gap:8px}.term-slider output{font-size:17px;margin-bottom:2px}}
 @media(min-width:1100px){.charts-grid:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}}
 .avail-hint{display:block;margin-top:6px;font-size:13px;color:var(--dim)}.avail-hint a{font-weight:650}.hero .avail-hint{color:#d7e4d9;margin-top:14px}.hero .avail-hint a{color:#e6f5d7}
+.ch.heat{max-width:460px}.ch.heat .hv{font-size:9px}

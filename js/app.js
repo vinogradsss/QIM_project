@@ -13,7 +13,12 @@ const TIMEOUT_MS = 10000;
 const FRESH_DAYS = 7; // ЖДЁТ решения владельца: сколько дней живая цена считается свежей
 const MENU_TARGET = 10000000, MENU_YEARS = [2, 3, 5, 10], ALL_YEARS = Array.from({length: 20}, (_, i) => i + 1);
 const state = { years: 5, level: '0.90', port: 'M0', target: MENU_TARGET, typed: null, rangeError: false, grid: null, index: null, data: null, error: false };
-let FAN = null, STUDIES = null, AVAIL = null;
+let FAN = null, STUDIES = null, AVAIL = null, ANALYSIS = null;
+function renderAnalysis() {
+  const box = document.getElementById('analysis-body');
+  if (!ANALYSIS) { loadJson(`data/analysis/${LANG === 'en' ? 'en' : 'ru'}.json`).then(d => { ANALYSIS = d; route(); }, () => { box.innerHTML = `<p role="alert">${safe(T.loadError)}</p>`; }); return; }
+  if (!box.dataset.done) { box.innerHTML = ANALYSIS.map((d, i) => study(d, i < 2, 'v5')).join(''); box.dataset.done = '1'; }
+}
 function renderStudies() {
   const box = document.getElementById('studies-body');
   if (!STUDIES) { loadStudies(loadJson).then(d => { STUDIES = d; route(); }, () => { box.innerHTML = `<p role="alert">${safe(T.loadError)}</p>`; }); return; }
@@ -319,14 +324,15 @@ function routeInner() {
   if (/^\d{1,2}$/.test(year ?? '')) state.years = +year;
   if (/^M[0-5]$/.test(port ?? '')) state.port = port;
   if (LEVELS.includes(level)) state.level = level;
-  const page = ['method','risk','studies'].includes(key) ? key : 'dashboard';
-  for (const id of ['dashboard','risk','method','studies']) document.getElementById(id).hidden = id !== page;
+  const page = ['method','risk','studies','analysis'].includes(key) ? key : 'dashboard';
+  for (const id of ['dashboard','risk','method','studies','analysis']) document.getElementById(id).hidden = id !== page;
   document.querySelectorAll('header nav a').forEach(a => {
     const selected = a.hash === '#' + (page === 'dashboard' ? 'calc' : page);
     if (selected) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
   });
   if (page === 'method') return;
   if (page === 'studies') { renderStudies(); return; }
+  if (page === 'analysis') { renderAnalysis(); return; }
   const box = document.getElementById(page + '-body');
   if (!ALL_YEARS.includes(state.years)) state.years = 5;
   state.synthetic = false;
