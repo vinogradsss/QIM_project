@@ -109,3 +109,4 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible+s
 .howto-note{font-size:14px;color:var(--dim);margin:8px 0 0;line-height:1.55}
 @media(max-width:720px){.howto-card{padding:18px 16px}.howto-block h3{font-size:18px}.howto-table th,.howto-table td{font-size:14px;padding:8px 10px}}
 .tick{display:block;font-size:13px;color:var(--dim);margin-top:4px;letter-spacing:.01em}
+.howto-block h4{font-size:17px;margin:22px 0 6px}.plan-sum{font-weight:600}.plan-table td:nth-child(2){text-align:left!important}.plan-table td:last-child{text-align:right!important}.plan-table td:first-child{width:70px}.plan-table .wait{color:var(--dim)}.plan-more{margin-top:8px}.plan-more>summary{cursor:pointer;font-weight:650;color:var(--accent);padding:6px 0}
