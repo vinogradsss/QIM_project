@@ -38,18 +38,35 @@ function schedule(amount, rows, months = 36) {
   return out;
 }
 const kzt = v => money(Math.round(v));
-function planTable(amount, rows) {
-  const sc = schedule(amount, rows), first = 12;
-  const row = x => `<tr><td>${x.m}</td><td>${x.n > 0 ? `<b>${x.n} × ${rows[x.j][0]}</b> ${EN ? 'for' : 'за'} ${kzt(x.n * rows[x.j][3])}` : `<span class="wait">${EN ? `nothing — saving for ${rows[x.j][0]} (${kzt(rows[x.j][3])})` : `ничего — копим на ${rows[x.j][0]} (${kzt(rows[x.j][3])})`}</span>`}</td><td>${kzt(x.cash)}</td></tr>`;
-  const head = `<thead><tr><th>${EN ? 'Month' : 'Месяц'}</th><th>${EN ? `Top up by ${kzt(amount)}, then buy` : `Пополнили на ${kzt(amount)} — покупаем`}</th><th>${EN ? 'Left in the account' : 'Осталось на счёте'}</th></tr></thead>`;
-  const last = sc[sc.length - 1];
-  const total = rows.map((r, i) => `${r[0]} — ${last.sh[i].toLocaleString(EN ? 'en-US' : 'ru-RU').replace(/\u00a0/g, ' ')} ${EN ? 'pcs' : 'шт.'}`).join(', ');
-  return `<p class="plan-sum">${EN ? `After 3 years at 31.12.2024 prices: ${total}; ${kzt(last.cash)} waits in the account.` : `За 3 года при ценах на 31.12.2024: ${total}; на счёте ждёт ${kzt(last.cash)}.`}</p>
-    <div class="scroll"><table class="howto-table plan-table">${head}<tbody>${sc.slice(0, first).map(row).join('')}</tbody></table></div>
-    <details class="plan-more"><summary>${EN ? 'Show months 13–36' : 'Показать месяцы 13–36'}</summary><div class="scroll"><table class="howto-table plan-table">${head}<tbody>${sc.slice(first).map(row).join('')}</tbody></table></div></details>`;
+const TCOL = [0, 1, 2, 3, 4, 5, 6, 7].map(i => `var(--t${i})`);
+const chip = (rows, j, n) => `<span class="tk" style="--tk:${TCOL[j % TCOL.length]}">${n ? `${n} × ` : ''}${rows[j][0]}</span>`;
+function monthCard(x, rows, amount) {
+  const r = rows[x.j], buy = x.n > 0;
+  const before = buy ? x.cash + x.n * r[3] : x.cash;
+  const prog = Math.min(100, before / r[3] * 100);
+  const mid = buy
+    ? `<div class="mc-act"><span class="mc-tag buy">${EN ? 'Buy' : 'Покупаем'}</span>${chip(rows, x.j, x.n)}</div><p class="mc-sum">${EN ? 'spend' : 'тратим'} <b>${kzt(x.n * r[3])}</b></p>`
+    : `<div class="mc-act"><span class="mc-tag wait">${EN ? 'Save' : 'Копим'}</span><span class="mc-for">${EN ? 'for' : 'на'} ${chip(rows, x.j, 0)}</span></div>
+       <div class="mc-bar" role="img" aria-label="${EN ? 'saved' : 'накоплено'} ${Math.round(prog)} %"><i style="width:${prog.toFixed(1)}%;background:${TCOL[x.j % TCOL.length]}"></i></div>
+       <p class="mc-sum">${kzt(before)} ${EN ? 'of' : 'из'} ${kzt(r[3])}</p>`;
+  const hold = rows.length <= 3 ? `<p class="mc-hold">${EN ? 'In portfolio' : 'В портфеле'}: ${rows.map((q, i) => `${q[0]} ${x.sh[i]}`).join(' · ')}</p>` : '';
+  return `<li class="mc ${buy ? 'is-buy' : 'is-wait'}"><div class="mc-top"><span class="mc-m">${EN ? 'Month' : 'Месяц'} ${x.m}</span><span class="mc-in">+${kzt(amount)}</span></div>
+    ${mid}<p class="mc-left">${EN ? 'Left in the account' : 'Остаток на счёте'}: <b>${kzt(x.cash)}</b></p>${hold}</li>`;
 }
-const RULE = EN ? 'How to decide each month: add the money, then look at which security has the least money in it compared with an equal share. If there is enough in the account for at least one unit of it, buy as many units as you can afford; if not, buy nothing and keep saving. Other securities are not bought out of turn — this is exactly how the model counted.'
-  : 'Как решать каждый месяц: пополните счёт и посмотрите, в какой бумаге меньше всего денег по сравнению с равной долей. Если на счёте хватает хотя бы на одну её штуку — купите столько штук, сколько хватает; если нет — ничего не покупайте и копите дальше. Другие бумаги вне очереди не покупаются — именно так считала модель.';
+function planTable(amount, rows) {
+  const sc = schedule(amount, rows), first = 12, last = sc[sc.length - 1];
+  const val = rows.map((r, i) => last.sh[i] * r[3]), tot = val.reduce((a, b) => a + b, 0) || 1;
+  const nf = v => v.toLocaleString(EN ? 'en-US' : 'ru-RU').replace(/ /g, ' ');
+  const steps = EN ? [['1', 'Top up', `Add ${kzt(amount)} to the brokerage account.`], ['2', 'Find the laggard', 'Pick the security with the least money compared with its equal share.'], ['3', 'Buy or wait', 'Enough for at least one unit — buy as many as you can. Not enough — buy nothing and wait.']]
+    : [['1', 'Пополнить', `Положите ${kzt(amount)} на брокерский счёт.`], ['2', 'Найти отстающую', 'Выберите бумагу, в которой меньше всего денег по сравнению с её равной долей.'], ['3', 'Купить или ждать', 'Хватает хотя бы на одну штуку — купите, сколько хватает. Не хватает — ничего не покупайте и копите.']];
+  return `<div class="rule-flow">${steps.map(t => `<div><span class="rf-n">${t[0]}</span><b>${t[1]}</b><p>${safe(t[2])}</p></div>`).join('<span class="rf-arrow" aria-hidden="true">→</span>')}</div>
+    <ol class="months">${sc.slice(0, first).map(x => monthCard(x, rows, amount)).join('')}</ol>
+    <details class="plan-more"><summary>${EN ? 'Show months 13–36' : 'Показать месяцы 13–36'}</summary><ol class="months">${sc.slice(first).map(x => monthCard(x, rows, amount)).join('')}</ol></details>
+    <div class="plan-total"><h5>${EN ? 'After 3 years (at 31.12.2024 prices)' : 'Через 3 года (при ценах на 31.12.2024)'}</h5>
+      <div class="pt-bar">${rows.map((r, i) => `<i style="width:${(val[i] / tot * 100).toFixed(2)}%;background:${TCOL[i % TCOL.length]}" title="${r[0]}"></i>`).join('')}</div>
+      <div class="pt-chips">${rows.map((r, i) => `<span class="tk" style="--tk:${TCOL[i % TCOL.length]}">${r[0]} · ${nf(last.sh[i])} ${EN ? 'pcs' : 'шт.'}</span>`).join('')}<span class="pt-cash">${EN ? 'in the account' : 'на счёте'}: ${kzt(last.cash)}</span></div>
+      <p class="mc-note">${EN ? 'The bar shows how the money is split between securities: the shares come out almost equal, as the rule intends.' : 'Полоса показывает, как деньги разошлись по бумагам: доли получаются почти равными — так и задумано правилом.'}</p></div>`;
+}
 const price = v => EN ? v.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ₸' : v.toLocaleString('ru-RU', { maximumFractionDigits: 2 }).replace(/ /g, ' ') + ' ₸';
 
 function list(rows, share) {
@@ -66,10 +83,10 @@ export function howTo(pid, shown, name, buy) {
       : 'Сберегательный вклад в тенге с пополнением в банке — участнике Казахстанского фонда гарантирования депозитов (КФГД). В модели вклад приносит ставку TONIA. Гарантия КФГД по сберегательному вкладу в тенге — до 20 млн ₸ в одном банке; если накопления больше, их делят между банками.'}</p></div>`);
   if (w[1] > 0) blocks.push(`<div class="howto-block"><h3><span class="sw" style="background:#b4cc73"></span>${EN ? 'ETF funds' : 'Фонды ETF'} — ${money(part(1))} ${EN ? 'per month' : 'в месяц'}</h3>
     <p>${EN ? 'Three US-listed funds in equal parts, bought through a broker with access to US exchanges. Prices are in dollars, so the tenge rate is part of the return.' : 'Три фонда с биржи США поровну; покупаются через брокера с доступом к биржам США. Цены в долларах, поэтому курс тенге входит в доходность.'}</p>${list(ETF, EN ? '1/3' : '1/3')}
-    <h4>${EN ? 'Month-by-month purchase plan' : 'План покупок по месяцам'}</h4><p>${safe(RULE)}</p>${planTable(part(1), ETF)}</div>`);
+    <h4>${EN ? 'Month-by-month purchase plan' : 'План покупок по месяцам'}</h4>${planTable(part(1), ETF)}</div>`);
   if (w[2] > 0) blocks.push(`<div class="howto-block"><h3><span class="sw" style="background:#b391c5"></span>${EN ? 'KASE stocks' : 'Акции KASE'} — ${money(part(2))} ${EN ? 'per month' : 'в месяц'}</h3>
     <p>${EN ? 'Eight liquid Kazakhstan stocks in equal parts, bought on the Kazakhstan Stock Exchange (KASE) through a Kazakhstan broker.' : 'Восемь ликвидных казахстанских акций поровну; покупаются на Казахстанской фондовой бирже (KASE) через казахстанского брокера.'}</p>${list(KASE, '1/8')}
-    <h4>${EN ? 'Month-by-month purchase plan' : 'План покупок по месяцам'}</h4><p>${safe(RULE)}</p>${planTable(part(2), KASE)}</div>`);
+    <h4>${EN ? 'Month-by-month purchase plan' : 'План покупок по месяцам'}</h4>${planTable(part(2), KASE)}</div>`);
   const freq = buy ? (EN ? ` In the model for this horizon and level a purchase happens about every ${String(buy.basket).replace(',', '.')} months; VTI, the most expensive unit, about every ${String(buy.VTI).replace(',', '.')} months.` : ` В модели для этого срока и уровня покупка случается примерно раз в ${buy.basket} мес.; самая дорогая бумага, VTI, — раз в ${buy.VTI} мес.`) : '';
   const steps = pid === 'M0'
     ? (EN ? ['Open a savings deposit in tenge with top-ups at a KDIF member bank.', `Top it up every month by ${money(shown)}.`, 'Keep the balance within the KDIF guarantee: above 20 million ₸ open a deposit at a second bank.']
