@@ -193,14 +193,14 @@ export function dashboard(h) {
   const edge = p.id === 'M0' && h.horizon_years === 10 && k === '0.90' ? h.range_kzt?.[k]?.M0 ?? null : null;
   const amount = available
     ? `<h2><span class="context">При уровне ${levelPct(k)} % расчётный взнос —</span><span class="amount">${money(c.shown).slice(0,-2)} <em>₸</em></span><span class="monthly">в месяц</span></h2>`
-    : `<h2><span class="context">При уровне ${levelPct(k)} %</span><span class="closed-title">Портфель недоступен</span></h2><p class="closed-reason">${safe(unavailableReason(p))}</p>${availLinks(p).replace('avail-hint','avail-hint hero-proof')}`;
+    : `<h2><span class="context">${LANG === 'en' ? `At the ${levelPct(k)}% level` : `При уровне ${levelPct(k)} %`}</span><span class="closed-title">Портфель недоступен</span></h2><p class="closed-reason">${safe(unavailableReason(p))}</p>${availLinks(p).replace('avail-hint','avail-hint hero-proof')}`;
   return controls(h) + `<section class="hero"><div class="answer"><div class="hero-meta"><span class="indicator"></span>${h.deposit_only ? T.depositOnly : T.badge[h.horizon_label]}<span> / </span>${name} · ${safe(T.composition(p.weights_pct))}</div>
     ${amount}${c && !h.synthetic ? `<a class="hero-proof" href="${evidenceURL(p.id)}">Проверить расчёт</a>` : ''}</div>${chart(p)}</section>
     ${edge ? `<p class="aside-note">${safe(T.range(money(edge.shown)))}</p>` : ''}${h.synthetic ? synthNotes(h) : ''}
     ${dashCharts(p, c, h.horizon_years)}
     <div class="under-hero">${available ? proof(c,p.id) : ''}<span>${name} · ${years(state.years)} · ${levelPct(k)} %</span></div>
     <section id="comparison"><div class="section-title"><h2>Портфели</h2><span>${years(state.years)} · уровень ${levelPct(state.level)} %</span></div>
-    <div class="paper">${h.deposit_only ? `<div class="single"><h3>М0 · Только вклад</h3><p>${safe(T.depositOnlyNote)}</p><a href="${link('risk','M0')}">Риски вклада</a></div>` :
+    <div class="paper">${h.deposit_only ? `<div class="single"><h3>${portfolioName('M0')} · ${safe(T.depositOnly)}</h3><p>${safe(T.depositOnlyNote)}</p><a href="${link('risk','M0')}">Риски вклада</a></div>` :
     `<table><thead><tr><th>Портфель</th><th>Состав</th><th>Взнос в месяц</th><th><span class="sr">Подробности</span></th></tr></thead><tbody>${h.portfolios.map(portfolioRow).join('')}</tbody></table>`}</div></section>${checksView()}`;
 }
 

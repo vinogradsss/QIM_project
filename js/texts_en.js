@@ -30,7 +30,7 @@ export const T_EN = {
   loadError: 'Could not load the calculation data. Please reload the page.',
   buyTitle: 'How securities are bought',
   buyDeposit: 'Contributions go to the deposit every month.',
-  buy: (port, term, basket, vti, pct) => `Securities are bought only as whole units. Contributions first accumulate on the deposit and go to a purchase once there is enough for one unit. In ${port} over ${term} at ${pct}% reliability this happens about every ${basket} months; the VTI fund is bought less often — about every ${vti} months.`,
+  buy: (port, term, basket, vti, pct) => { basket = String(basket).replace(',', '.'); vti = String(vti).replace(',', '.'); return `Securities are bought only as whole units. Contributions first accumulate on the deposit and go to a purchase once there is enough for one unit. In ${port} over ${term} at ${pct}% reliability this happens about every ${basket} months; the VTI fund is bought less often — about every ${vti} months.` },
   stressTitle: 'Crisis before the goal',
   stressRisky: [
     'Crisis in the last year before the goal: with the switch to deposit −0.3…+0.2%, without it +8.9…+23.9%.',

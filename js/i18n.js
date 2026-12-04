@@ -36,7 +36,7 @@ const D = {
   'Выберите результат и проследите его от десяти отдельных прогонов до суммы, которую показывает калькулятор.': 'Pick a result and trace it from ten separate runs to the amount shown by the calculator.',
   'Десять повторов': 'Ten runs', 'Срок': 'Horizon', '2 года': '2 years', '3 года': '3 years', '5 лет': '5 years', '10 лет': '10 years',
   'Средний взнос': 'Average contribution', 'Округлённый порог': 'Rounded threshold', 'Взнос в отдельном прогоне, ₸': 'Contribution in a single run, ₸', 'Среднее': 'Average',
-  'Каждая точка — отдельная выборка из 40 000 сценариев. Пунктир показывает среднее десяти взносов.': 'Each dot is a separate sample of 40,000 scenarios. The dashed line shows the average of ten contributions.',
+  'Каждая точка — отдельная выборка из 40 000 сценариев. Пунктир показывает среднее десяти взносов.': 'Each dot is a separate sample of 40,000 scenarios. The dashed line shows the average of ten contributions.', 'Каждая точка — отдельная выборка из 40 000 сценариев. Пунктир показывает среднее десяти взносов.': 'Each dot is a separate sample of 40,000 scenarios. The dashed line shows the average of ten contributions.',
   'Посмотреть значения и округление': 'See values and rounding', 'Загружаем проверенные значения…': 'Loading verified values…', 'Что проверено': 'What was verified',
   ' из ': ' of ', 'Суммы на экране': 'Amounts on screen',
   'Для каждой рассчитанной ячейки мы сверили среднее десяти повторов и округление вверх с опубликованной таблицей.': 'For each calculated cell we checked the average of ten runs and the upward rounding against the published table.',
