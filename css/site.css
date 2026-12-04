@@ -71,3 +71,30 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible+s
 @media(min-width:1100px){.charts-grid:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}}
 .avail-hint{display:block;margin-top:6px;font-size:13px;color:var(--dim)}.avail-hint a{font-weight:650}.hero .avail-hint{color:#d7e4d9;margin-top:14px}.hero .avail-hint a{color:#e6f5d7}
 .ch.heat{max-width:460px}.ch.heat .hv{font-size:9px}
+/* читаемость: исследования и анализ */
+.studies-intro{font-size:17px;line-height:1.6;color:var(--text);max-width:900px}
+.study{padding:26px 32px;margin-bottom:18px}
+.study>summary h2{font-size:26px;line-height:1.25}
+.study .wk{font-size:13px;letter-spacing:.02em;text-transform:uppercase}
+.study .q{font-size:17px;line-height:1.6;margin-top:16px}
+.study .verdict{font-size:17px;line-height:1.65;padding:16px 20px;border-left:4px solid var(--accent);border-radius:0 12px 12px 0;margin-top:12px}
+.study-charts{grid-template-columns:1fr;gap:28px;margin:24px 0}
+.study-chart{max-width:860px}
+.study-chart figcaption{font-size:17px;margin-bottom:10px}
+.study-chart .ch .ax text{font-size:12px}.study-chart .ch .pt{font-size:12px;font-weight:600}
+.study-chart .ch .line{stroke-width:2.6}
+.study-chart .legend{font-size:15px;gap:8px 18px;margin-top:10px}.study-chart .legend .lg{width:18px;height:6px;border-radius:3px}
+.study-chart .caption{font-size:15px;padding:0;color:var(--dim)}
+.study-table{margin:24px 0}
+.study-table .t-title{font-size:17px;margin-bottom:10px}
+.study-table table th,.study-table table td{font-size:15px;padding:10px 14px}
+.study-table thead th{font-size:14px;white-space:normal;vertical-align:bottom}
+.study-table td:first-child,.study-table thead th:first-child{text-align:left;font-weight:600}
+.study-table tbody tr:nth-child(even) td{background:var(--row)}
+.study .proof>summary{font-size:16px}.study .proof p{font-size:15px;line-height:1.6}
+.ch.heat{max-width:520px}.ch.heat .hv{font-size:8px}
+@media(max-width:720px){.study{padding:18px 16px}.study>summary h2{font-size:21px}.study .q,.study .verdict{font-size:16px}.study-table table th,.study-table table td{font-size:14px;padding:8px 10px}}
+.ch.heat text{font-size:9px;fill:var(--text)}
+@media(max-width:720px){.study-chart .ch .ax text,.study-chart .ch .pt{font-size:22px}.study-chart .ch .ax text[text-anchor="end"]{font-size:20px}.study-table thead th{white-space:nowrap}.study-chart .ch .line{stroke-width:4}}
+.study-table thead tr{display:table-row}.study-table thead th{display:table-cell;padding:10px 14px}
+.study-table thead{display:table-header-group}.study-table tbody{display:table-row-group}

@@ -4,7 +4,7 @@ import { LANG, LOCALE } from './lang.js';
 
 const PAL = ['#4b9376', '#d9a441', '#6c8fd1', '#b391c5', '#b4cc73', '#8fb3a0'];
 const W = 640, H = 250, L = 56, R = 14, TOP = 14, B = 46;
-const num = v => typeof v === 'number' ? v.toLocaleString(LOCALE, { maximumFractionDigits: 3 }) : safe(v ?? '—');
+const num = v => typeof v === 'number' ? v.toLocaleString(LOCALE, { maximumFractionDigits: 3 }).replace('-', '−') : safe(v ?? '—');
 function scale(min, max) { if (min === max) { min -= 1; max += 1; } return { min, max }; }
 function axisY(min, max, y) {
   const out = []; for (let i = 0; i <= 4; i++) { const v = min + (max - min) * i / 4; out.push(`<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${num(+v.toPrecision(3))}</text>`); }
