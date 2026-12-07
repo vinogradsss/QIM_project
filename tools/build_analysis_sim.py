@@ -11,9 +11,9 @@ TERMS = ((36, "3 года", "3 years"), (60, "5 лет", "5 years"), (120, "10 �
 PORTS = ("M0", "M1", "M2", "M3", "M4", "M5")
 QS = ("0.500000", "0.800000", "0.900000", "0.950000")
 GOAL, GOAL_SMALL = 100_000_000, 10_000_000
-# Подпись к сравнению с вкладом — утверждена владельцем 07.12 (правка формулировки владельца).
+# Подпись к сравнению с вкладом — RU и EN утверждены владельцем 07.12.
 CAPTION = {"ru": "Для сравнения портфелей взяты цель 100 млн ₸ и срок 20 лет. На главной странице срока 20 лет нет.",
-           "en": "The 100 million ₸ goal and the 20-year horizon are used to compare portfolios. The main page has no 20-year horizon."}
+           "en": "Portfolios are compared for a ₸100 million goal over 20 years. The main page does not offer a 20-year horizon."}
 
 
 def r(x, nd=0):
