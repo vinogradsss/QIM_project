@@ -1,0 +1,815 @@
+{
+  "as_of": "2026-12-06",
+  "source": "сайты банков, ручная сверка ИИ-агентом, требует проверки человеком",
+  "model_version": "v6.0-draft",
+  "kdif_limits_kzt": {
+    "nesrochny": 10000000,
+    "srochny": 10000000,
+    "sberegatelny": 20000000,
+    "foreign_currency": 5000000,
+    "total_per_bank": 20000000
+  },
+  "products": [
+    {
+      "id": "kaspi_deposit",
+      "bank": "Kaspi Bank",
+      "name": "Kaspi Депозит",
+      "goal_types": [
+        "any"
+      ],
+      "terms": [
+        {
+          "months": 12,
+          "gesv": 0.15,
+          "nominal": 0.141
+        }
+      ],
+      "capitalization": null,
+      "top_up": true,
+      "withdrawal": true,
+      "withdrawal_fee": {
+        "pct": 0.0095,
+        "if_days_since_topup_lt": 15,
+        "text": "0% через 15 дней после пополнения; 0,95% при снятии ранее 15 дней"
+      },
+      "early_rate": null,
+      "min_amount_kzt": 1000,
+      "prolongation": "auto",
+      "max_prolongations": null,
+      "kdif_type": null,
+      "spread_vs_tonia": {
+        "12": -0.006262
+      },
+      "source": "bank",
+      "source_url": "https://guide.kaspi.kz/client/ru/deposit/conditions/q574",
+      "verified_at": "2026-12-06",
+      "not_found": [
+        "capitalization",
+        "early_rate",
+        "max_prolongations",
+        "kdif_type"
+      ],
+      "prev_2026_10_unconfirmed": {
+        "kdif_type": "nesrochny"
+      },
+      "changes_vs_2026_10": "ставки те же; дата страницы 03.11.2026 вместо 02.10.2026"
+    },
+    {
+      "id": "kaspi_savings",
+      "bank": "Kaspi Bank",
+      "name": "Накопительный Kaspi Депозит",
+      "goal_types": [
+        "any"
+      ],
+      "terms": [
+        {
+          "months": 3,
+          "gesv": 0.18,
+          "nominal": 0.1667
+        }
+      ],
+      "capitalization": null,
+      "top_up": true,
+      "withdrawal": false,
+      "withdrawal_fee": {
+        "pct": 0.0095,
+        "if_days_since_topup_lt": 15,
+        "text": "0% через 15 дней после пополнения; 0,95% ранее 15 дней; в день продления снятие с вознаграждением без комиссии, в другой день — с потерей вознаграждения, начисленного после последнего продления"
+      },
+      "early_rate": 0.0,
+      "min_amount_kzt": 100000,
+      "prolongation": "auto",
+      "max_prolongations": null,
+      "kdif_type": null,
+      "spread_vs_tonia": {
+        "3": 0.023738
+      },
+      "source": "bank",
+      "source_url": "https://guide.kaspi.kz/client/ru/cumulative_deposit/conditions/q19622",
+      "verified_at": "2026-12-06",
+      "not_found": [
+        "capitalization",
+        "max_prolongations",
+        "kdif_type"
+      ],
+      "prev_2026_10_unconfirmed": {
+        "kdif_type": "srochny"
+      },
+      "changes_vs_2026_10": "без изменений"
+    },
+    {
+      "id": "halyk_universal",
+      "bank": "Halyk Bank",
+      "name": "Универсальный",
+      "goal_types": [
+        "any"
+      ],
+      "terms": [
+        {
+          "months": 6,
+          "gesv": 0.153,
+          "nominal": 0.1432
+        },
+        {
+          "months": 12,
+          "gesv": 0.15,
+          "nominal": 0.1406
+        }
+      ],
+      "capitalization": "monthly",
+      "top_up": true,
+      "withdrawal": true,
+      "withdrawal_fee": {
+        "pct": 0.0,
+        "if_days_since_topup_lt": null,
+        "text": null,
+        "model_note": "не нашли в условиях банка — в модели 0 %, запись в лог"
+      },
+      "early_rate": null,
+      "min_amount_kzt": 1000,
+      "prolongation": "auto",
+      "max_prolongations": 3,
+      "kdif_type": null,
+      "spread_vs_tonia": {
+        "6": -0.003262,
+        "12": -0.006262
+      },
+      "source": "bank",
+      "source_url": "https://halykbank.kz/deposit/srochnye-vklady",
+      "verified_at": "2026-12-06",
+      "not_found": [
+        "withdrawal_fee",
+        "early_rate",
+        "kdif_type"
+      ],
+      "prev_2026_10_unconfirmed": {
+        "kdif_type": "nesrochny"
+      },
+      "changes_vs_2026_10": "ставки те же"
+    },
+    {
+      "id": "halyk_maximal",
+      "bank": "Halyk Bank",
+      "name": "Максимальный",
+      "goal_types": [
+        "any"
+      ],
+      "terms": [
+        {
+          "months": 6,
+          "gesv": 0.17,
+          "nominal": 0.158
+        },
+        {
+          "months": 12,
+          "gesv": 0.16,
+          "nominal": 0.1493
+        },
+        {
+          "months": 24,
+          "gesv": 0.1285,
+          "nominal": 0.1215
+        }
+      ],
+      "capitalization": "monthly",
+      "top_up": false,
+      "withdrawal": false,
+      "withdrawal_fee": null,
+      "early_rate": null,
+      "min_amount_kzt": 15000,
+      "prolongation": "none",
+      "max_prolongations": 0,
+      "kdif_type": null,
+      "spread_vs_tonia": {
+        "6": 0.013738,
+        "12": 0.003738,
+        "24": -0.027762
+      },
+      "source": "bank",
+      "source_url": "https://halykbank.kz/deposit/srochnye-vklady",
+      "verified_at": "2026-12-06",
+      "not_found": [
+        "withdrawal_fee",
+        "early_rate",
+        "kdif_type"
+      ],
+      "prev_2026_10_unconfirmed": {
+        "early_rate": 0.0,
+        "kdif_type": "sberegatelny"
+      },
+      "changes_vs_2026_10": "ставки те же"
+    },
+    {
+      "id": "halyk_qorjin",
+      "bank": "Halyk Bank",
+      "name": "QORJIN",
+      "goal_types": [
+        "any"
+      ],
+      "terms": [
+        {
+          "months": 3,
+          "gesv": 0.1775,
+          "nominal": 0.1645
+        },
+        {
+          "months": 6,
+          "gesv": 0.165,
+          "nominal": 0.1537
+        },
+        {
+          "months": 12,
+          "gesv": 0.155,
+          "nominal": 0.145
+        }
+      ],
+      "capitalization": "monthly",
+      "top_up": true,
+      "withdrawal": false,
+      "withdrawal_fee": null,
+      "early_rate": null,
+      "min_amount_kzt": 50000,
+      "prolongation": "auto",
+      "max_prolongations": 3,
+      "kdif_type": null,
+      "spread_vs_tonia": {
+        "3": 0.021238,
+        "6": 0.008738,
+        "12": -0.001262
+      },
+      "source": "bank",
+      "source_url": "https://halykbank.kz/deposit/srochnye-vklady",
+      "verified_at": "2026-12-06",
+      "not_found": [
+        "withdrawal_fee",
+        "early_rate",
+        "kdif_type"
+      ],
+      "prev_2026_10_unconfirmed": {
+        "early_rate": 0.001,
+        "kdif_type": "srochny"
+      },
+      "changes_vs_2026_10": "ставки те же"
+    },
+    {
+      "id": "freedom_strategy",
+      "bank": "Freedom Bank",
+      "name": "Стратегия",
+      "goal_types": [
+        "any"
+      ],
+      "terms": [
+        {
+          "months": 3,
+          "gesv": 0.192,
+          "nominal": 0.1745
+        },
+        {
+          "months": 6,
+          "gesv": 0.1773,
+          "nominal": 0.164
+        },
+        {
+          "months": 12,
+          "gesv": 0.1447,
+          "nominal": 0.136
+        },
+        {
+          "months": 24,
+          "gesv": 0.0823,
+          "nominal": 0.0795
+        }
+      ],
+      "capitalization": "monthly",
+      "top_up": true,
+      "withdrawal": false,
+      "withdrawal_fee": null,
+      "early_rate": null,
+      "min_amount_kzt": 15000,
+      "prolongation": "auto",
+      "max_prolongations": 2,
+      "kdif_type": null,
+      "spread_vs_tonia": {
+        "3": 0.035738,
+        "6": 0.021038,
+        "12": -0.011562,
+        "24": -0.073962
+      },
+      "source": "bank",
+      "source_url": "https://bankffin.kz/ru/deposits/physical/strategy",
+      "verified_at": "2026-12-06",
+      "not_found": [
+        "withdrawal_fee",
+        "early_rate",
+        "kdif_type"
+      ],
+      "prev_2026_10_unconfirmed": {
+        "early_rate": 0.001,
+        "kdif_type": "sberegatelny"
+      },
+      "changes_vs_2026_10": "3 мес.: ГЭСВ 19,5%→19,2%, номинальная 18,09%→17,45% (ALM № 256, с 09.11.2026); 6 и 12 мес. отличаются на 0,01 п.п. (вероятно округление); 24 мес. то же"
+    },
+    {
+      "id": "freedom_moneybox",
+      "bank": "Freedom Bank",
+      "name": "Копилка",
+      "goal_types": [
+        "any"
+      ],
+      "terms": [
+        {
+          "months": 6,
+          "gesv": 0.1474,
+          "nominal": 0.138
+        },
+        {
+          "months": 12,
+          "gesv": 0.1545,
+          "nominal": 0.1446
+        },
+        {
+          "months": 13,
+          "gesv": 0.163,
+          "nominal": 0.1523
+        },
+        {
+          "months": 24,
+          "gesv": 0.1022,
+          "nominal": 0.0979
+        },
+        {
+          "months": 36,
+          "gesv": 0.1024,
+          "nominal": 0.098
+        }
+      ],
+      "capitalization": "monthly",
+      "top_up": true,
+      "withdrawal": true,
+      "withdrawal_fee": {
+        "pct": 0.02,
+        "if_days_since_topup_lt": 15,
+        "text": "нет, если сумма на депозите не менее 15 дней (VIP — 7 дней); иначе до 2% в зависимости от суммы",
+        "model_note": "«до 2 % в зависимости от суммы» — берём 2 % (худший случай); VIP (7 дней) не моделируем"
+      },
+      "early_rate": null,
+      "min_amount_kzt": 500,
+      "prolongation": "auto",
+      "max_prolongations": null,
+      "kdif_type": null,
+      "spread_vs_tonia": {
+        "6": -0.008862,
+        "12": -0.001762,
+        "13": 0.006738,
+        "24": -0.054062,
+        "36": -0.053862
+      },
+      "source": "bank",
+      "source_url": "https://bankffin.kz/ru/deposits/physical/moneybox",
+      "verified_at": "2026-12-06",
+      "not_found": [
+        "early_rate",
+        "max_prolongations",
+        "kdif_type"
+      ],
+      "prev_2026_10_unconfirmed": {
+        "kdif_type": "nesrochny"
+      },
+      "changes_vs_2026_10": "12 мес.: ГЭСВ 15,95%→15,45%, номинальная 14,9%→14,46% (с 09.11.2026); 13 мес.: 16,31→16,30; 6 мес.: 14,75→14,74"
+    },
+    {
+      "id": "freedom_capital",
+      "bank": "Freedom Bank",
+      "name": "Капитал",
+      "goal_types": [
+        "any"
+      ],
+      "terms": [
+        {
+          "months": 1,
+          "gesv": 0.18,
+          "nominal": 0.1699
+        },
+        {
+          "months": 3,
+          "gesv": 0.175,
+          "nominal": 0.1602
+        },
+        {
+          "months": 6,
+          "gesv": 0.18,
+          "nominal": 0.1663
+        },
+        {
+          "months": 12,
+          "gesv": 0.1687,
+          "nominal": 0.157
+        },
+        {
+          "months": 24,
+          "gesv": 0.1238,
+          "nominal": 0.1175
+        },
+        {
+          "months": 36,
+          "gesv": 0.0743,
+          "nominal": 0.072
+        }
+      ],
+      "capitalization": "monthly",
+      "top_up": false,
+      "withdrawal": false,
+      "withdrawal_fee": null,
+      "early_rate": null,
+      "min_amount_kzt": 100000,
+      "prolongation": "auto",
+      "max_prolongations": 2,
+      "kdif_type": null,
+      "spread_vs_tonia": {
+        "1": 0.023738,
+        "3": 0.018738,
+        "6": 0.023738,
+        "12": 0.012438,
+        "24": -0.032462,
+        "36": -0.081962
+      },
+      "source": "bank",
+      "source_url": "https://bankffin.kz/ru/deposits/physical/capital",
+      "verified_at": "2026-12-06",
+      "not_found": [
+        "withdrawal_fee",
+        "early_rate",
+        "kdif_type"
+      ],
+      "prev_2026_10_unconfirmed": {
+        "early_rate": 0.001,
+        "kdif_type": "sberegatelny"
+      },
+      "changes_vs_2026_10": "3 мес.: ГЭСВ 18%→17,5%, номинальная 16,8%→16,02% (с 09.11.2026); 1 мес. номинальная 16,94%→16,99%; 6 мес. 16,62→16,63"
+    },
+    {
+      "id": "forte_savings",
+      "bank": "ForteBank",
+      "name": "Сберегательный",
+      "goal_types": [
+        "any"
+      ],
+      "terms": null,
+      "capitalization": null,
+      "top_up": true,
+      "withdrawal": false,
+      "withdrawal_fee": null,
+      "early_rate": null,
+      "min_amount_kzt": 100000,
+      "prolongation": null,
+      "max_prolongations": null,
+      "kdif_type": "sberegatelny",
+      "kdif_source": "страница продукта: «Сберегательный депозит без снятия»; лимит 20 млн ₸ для сберегательных — kdif.kz/ru, раздел «Максимальный размер гарантии»",
+      "kdif_verified_at": "2026-12-08",
+      "spread_vs_tonia": null,
+      "source": "bank",
+      "source_url": "https://bank.forte.kz/ru/sberegatelnyi",
+      "verified_at": "2026-12-06",
+      "not_found": [
+        "terms",
+        "capitalization",
+        "withdrawal_fee",
+        "early_rate",
+        "prolongation",
+        "max_prolongations"
+      ],
+      "prev_2026_10_unconfirmed": {
+        "terms": [
+          {
+            "months": 3,
+            "gesv": 0.19,
+            "nominal": 0.1752
+          },
+          {
+            "months": 6,
+            "gesv": 0.168,
+            "nominal": 0.1563
+          },
+          {
+            "months": 12,
+            "gesv": 0.159,
+            "nominal": 0.1485
+          },
+          {
+            "months": 24,
+            "gesv": 0.0575,
+            "nominal": 0.056
+          }
+        ],
+        "early_rate": 0.001,
+        "prolongation": "auto",
+        "kdif_type": "sberegatelny"
+      },
+      "changes_vs_2026_10": "ставки по срокам не подтверждены (диапазон ГЭСВ до 19,50% против 19,0% на 3 мес. в 10.2026)"
+    },
+    {
+      "id": "forte_withdrawable",
+      "bank": "ForteBank",
+      "name": "Со снятием",
+      "goal_types": [
+        "any"
+      ],
+      "terms": [
+        {
+          "months": 13,
+          "gesv": 0.153,
+          "nominal": 0.1424
+        }
+      ],
+      "capitalization": null,
+      "top_up": true,
+      "withdrawal": true,
+      "withdrawal_fee": {
+        "pct": 0.0,
+        "if_days_since_topup_lt": null,
+        "text": null,
+        "model_note": "не нашли в условиях банка — в модели 0 %, запись в лог"
+      },
+      "early_rate": null,
+      "min_amount_kzt": 1000,
+      "prolongation": null,
+      "max_prolongations": null,
+      "kdif_type": null,
+      "spread_vs_tonia": {
+        "13": -0.003262
+      },
+      "source": "bank",
+      "source_url": "https://bank.forte.kz/ru/so-snyatiem",
+      "verified_at": "2026-12-06",
+      "not_found": [
+        "capitalization",
+        "withdrawal_fee",
+        "early_rate",
+        "prolongation",
+        "max_prolongations",
+        "kdif_type"
+      ],
+      "prev_2026_10_unconfirmed": {
+        "prolongation": "auto",
+        "kdif_type": "nesrochny"
+      },
+      "changes_vs_2026_10": "ставки те же; внутреннее расхождение с метаданными страницы"
+    },
+    {
+      "id": "eurasian_turbo_savings",
+      "bank": "Евразийский банк",
+      "name": "TURBO Deposit Накопительный",
+      "goal_types": [
+        "any"
+      ],
+      "terms": null,
+      "capitalization": "monthly",
+      "top_up": true,
+      "withdrawal": false,
+      "withdrawal_fee": null,
+      "early_rate": null,
+      "min_amount_kzt": 1000,
+      "prolongation": "auto",
+      "max_prolongations": 2,
+      "kdif_type": null,
+      "spread_vs_tonia": null,
+      "source": "bank",
+      "source_url": "https://eubank.kz/kk/turbo-deposit-cumulative",
+      "verified_at": "2026-12-06",
+      "not_found": [
+        "terms",
+        "withdrawal_fee",
+        "early_rate",
+        "kdif_type"
+      ],
+      "prev_2026_10_unconfirmed": {
+        "terms": [
+          {
+            "months": 3,
+            "gesv": 0.1885,
+            "nominal": 0.1752
+          },
+          {
+            "months": 6,
+            "gesv": 0.1801,
+            "nominal": 0.1662
+          },
+          {
+            "months": 12,
+            "gesv": 0.1451,
+            "nominal": 0.1362
+          },
+          {
+            "months": 24,
+            "gesv": 0.079,
+            "nominal": 0.0764
+          },
+          {
+            "months": 36,
+            "gesv": 0.079,
+            "nominal": 0.0763
+          }
+        ],
+        "early_rate": 0.001,
+        "kdif_type": "sberegatelny"
+      },
+      "changes_vs_2026_10": "ставки по срокам не подтверждены"
+    },
+    {
+      "id": "rbk_dream",
+      "bank": "Bank RBK",
+      "name": "Детский депозит DREAM",
+      "goal_types": [
+        "education"
+      ],
+      "in_default_variants": false,
+      "owner_decision": "07.12.2026: оставить; только для целей «дети/образование»; в вариантах по умолчанию не участвует",
+      "terms": [
+        {
+          "months": 3,
+          "gesv": 0.19,
+          "nominal": 0.1752
+        },
+        {
+          "months": 6,
+          "gesv": 0.18,
+          "nominal": 0.1667
+        },
+        {
+          "months": 12,
+          "gesv": 0.135,
+          "nominal": 0.1273
+        },
+        {
+          "months": 24,
+          "gesv": 0.045,
+          "nominal": 0.0441
+        },
+        {
+          "months": 36,
+          "gesv": 0.045,
+          "nominal": 0.0441
+        }
+      ],
+      "capitalization": "monthly",
+      "top_up": true,
+      "withdrawal": false,
+      "withdrawal_fee": null,
+      "early_rate": null,
+      "min_amount_kzt": 15000,
+      "prolongation": "auto",
+      "max_prolongations": null,
+      "kdif_type": null,
+      "spread_vs_tonia": {
+        "3": 0.033738,
+        "6": 0.023738,
+        "12": -0.021262,
+        "24": -0.111262,
+        "36": -0.111262
+      },
+      "source": "bank",
+      "source_url": "https://bankrbk.kz/ru/individuals/deposits/depozit-dream",
+      "verified_at": "2026-12-06",
+      "not_found": [
+        "withdrawal_fee",
+        "early_rate",
+        "max_prolongations",
+        "kdif_type"
+      ],
+      "prev_2026_10_unconfirmed": {
+        "early_rate": 0.0,
+        "kdif_type": "srochny"
+      },
+      "changes_vs_2026_10": "ставки те же"
+    },
+    {
+      "id": "halyk_aqyl",
+      "bank": "Halyk Bank",
+      "name": "AQYL (образовательный)",
+      "goal_types": [
+        "education"
+      ],
+      "terms": [
+        {
+          "months": 36,
+          "gesv": 0.155,
+          "nominal": 0.143
+        },
+        {
+          "months": 60,
+          "gesv": 0.1504,
+          "nominal": 0.139
+        }
+      ],
+      "capitalization": null,
+      "top_up": true,
+      "withdrawal": true,
+      "withdrawal_fee": {
+        "pct": null,
+        "if_days_since_topup_lt": null,
+        "text": "частичное снятие только переводом на счёт учебного заведения; комиссия не указана",
+        "model_note": "снятие только на счёт учебного заведения — для ребалансировки и перехода в модели снятия нет (как withdrawal = false)"
+      },
+      "early_rate": null,
+      "min_amount_kzt": null,
+      "prolongation": null,
+      "max_prolongations": 6,
+      "kdif_type": null,
+      "spread_vs_tonia": {
+        "36": -0.001262,
+        "60": -0.005862
+      },
+      "source": "bank",
+      "source_url": "https://halykbank.kz/en/deposit/obrazovatelnyj",
+      "verified_at": "2026-12-06",
+      "not_found": [
+        "capitalization",
+        "early_rate",
+        "min_amount_kzt",
+        "prolongation",
+        "kdif_type"
+      ],
+      "changes_vs_2026_10": "новый продукт (в 10.2026 был в excluded)",
+      "state_premium": "5% (7% приоритетная категория)"
+    },
+    {
+      "id": "otbasy_baspana",
+      "bank": "Отбасы банк",
+      "name": "Депозит «Баспана» (накопительный, с премией государства)",
+      "goal_types": [
+        "housing"
+      ],
+      "terms": [
+        {
+          "months": 36,
+          "gesv": null,
+          "nominal": 0.02
+        }
+      ],
+      "capitalization": null,
+      "top_up": true,
+      "withdrawal": null,
+      "withdrawal_fee": null,
+      "early_rate": null,
+      "min_amount_kzt": null,
+      "prolongation": null,
+      "max_prolongations": null,
+      "kdif_type": null,
+      "spread_vs_tonia": null,
+      "source": "bank",
+      "source_url": "https://hcsbk.kz/ru/save/deposit-baspana/",
+      "verified_at": "2026-12-06",
+      "not_found": [
+        "capitalization",
+        "withdrawal",
+        "withdrawal_fee",
+        "early_rate",
+        "min_amount_kzt",
+        "prolongation",
+        "max_prolongations",
+        "kdif_type"
+      ],
+      "changes_vs_2026_10": "новый продукт (в 10.2026 в excluded был «Жилищные сбережения»)",
+      "state_premium": "20% в год до 200 МРП"
+    }
+  ],
+  "tonia_today": {
+    "value": 0.156262,
+    "method": "D57: среднее трёх месячных уровней TONIA (месячный уровень = среднее дневных значений месяца), 2026-09…2026-11: 15,9986 / 15,7314 / 15,1486 %",
+    "source": "KASE, архив индикатора TONIA (xlsx), 2026-09-01…2026-12-07",
+    "source_url": "https://kase.kz/ru/indexes-and-indicators/repo/tonia",
+    "downloaded_at": "2026-12-07",
+    "raw_file": "v6_team/data_raw/kase_tonia_2026-09-01_2026-12-07.xls (не в репозитории)",
+    "last_daily": {
+      "date": "2026-12-07",
+      "value": 0.1565
+    }
+  },
+  "withdrawal_fee_schema": "{pct: доля суммы снятия, if_days_since_topup_lt: дней с пополнения, раньше которых берётся pct; text: условие банка дословно}; правило применения — spec/2.3 §6 (LIFO, месячный шаг: «меньше 15 дней» = деньги этого месяца). М, 08.12.2026",
+  "goal_types_dict": {
+    "housing": {
+      "ru": "Жильё",
+      "en": "Housing"
+    },
+    "education": {
+      "ru": "Дети, образование",
+      "en": "Children, education"
+    },
+    "any": {
+      "ru": "Любая цель",
+      "en": "Any goal"
+    },
+    "_rule": "Единый словарь (М, 08.12.2026): у продукта goal_types — подмножество {housing, education, any}; 'any' подходит к любой цели. rbk_dream: «дети/образование» → education (решение владельца 07.12 по смыслу не меняется). На экране цель «Другое» → только продукты с 'any'."
+  },
+  "kdif_source": {
+    "urls": [
+      "https://kdif.kz/ru/guarantee",
+      "https://kdif.kz/ru/savings-deposit",
+      "https://kdif.kz/ru/cards-and-accounts"
+    ],
+    "verified_at": "2026-12-08",
+    "verified_by": "М (ИИ-агент), чтение страниц КФГД",
+    "facts": "сберегательные в тенге — 20 млн; прочие вклады и счета в тенге — 10 млн; в валюте — 5 млн (эквивалент); лимит на вкладчика в каждом банке отдельно; по нескольким видам в одном банке — всего не более 20 млн",
+    "not_found": "дата вступления в силу на страницах не указана"
+  }
+}

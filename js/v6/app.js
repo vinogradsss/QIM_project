@@ -1,0 +1,333 @@
+// QIM v6 — экраны калькулятора цели (4.2–4.7). Все тексты — из data/v6/texts/calc_{ru,en}.json (М);
+// все числа — из движка (js/v6/engine, расчёт в Web Worker). Здесь только ввод, показ и план.
+import { LANG, LOCALE } from "../lang.js";
+import { calculate, localPool, checkInput } from "./engine/calc.js";
+import { workerPool } from "./engine/pool.js";
+import { SERIES_FILES } from "./engine/data.js";
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const S_PATHS = 10000;
+const CAPS = { 1: [0.1, 0.4, 0.6, 0.8], 2: [0.3, 0.6, 0.8], 3: [0.5, 0.7, 0.8], 4: [0.3, 0.8] };   // 3.2, утверждено владельцем
+const GOAL = { housing: "housing", education: "education", other: "any" };
+let T = {}, RAW = null, state = load();
+
+// ---------- оформление ----------
+const t = (key, vars = {}) => String(T[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? `{${k}}`));
+const sep = LANG === "en" ? "," : " ";
+const int = (v) => (Number.isFinite(v) ? String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, sep) : "—");
+const kzt = (v) => (Number.isFinite(v) ? `${int(v)} ₸` : "—");
+const pct = (x, d = 0) => (Number.isFinite(x) ? (x * 100).toFixed(d).replace(".", LANG === "en" ? "." : ",") : "—");
+const monthName = (m) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + m); return d.toLocaleDateString(LOCALE, { month: "long", year: "numeric" }); };
+const dateStr = (iso) => { if (!iso) return "—"; const [y, m, d] = iso.split("-"); return d ? `${d}.${m}.${y}` : `${m}.${y}`; };
+const parseNum = (s) => { const x = String(s ?? "").replace(/[\s ,₸]/g, ""); return x === "" ? null : Number(x); };
+
+function load() { try { return JSON.parse(localStorage.getItem("qim-v6-input")) || {}; } catch { return {}; } }
+function save() { try { localStorage.setItem("qim-v6-input", JSON.stringify(state)); } catch {} }
+
+// ---------- старт ----------
+init().catch((e) => { document.querySelector("main").insertAdjacentHTML("beforeend", `<p class="v6-err">${esc(String(e.message || e))}</p>`); });
+
+async function init() {
+  theme();
+  T = await (await fetch(`data/v6/texts/calc_${LANG}.json`)).json();
+  document.documentElement.lang = LANG;
+  document.title = `QIM — ${t("app.title")}`;
+  const ln = $("#lang"); ln.textContent = LANG === "en" ? "RU" : "EN"; ln.href = LANG === "en" ? "?lang=ru" : "?lang=en";
+  const v5 = $("[data-v5]"); if (v5 && LANG === "en") v5.textContent = "Plan v5";
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
+  RAW = await loadRaw();
+  banner();
+  renderStep1();
+  showStep(1);
+  $("nav a[href='#method']").onclick = (e) => { e.preventDefault(); const m = $("#method"); m.hidden = !m.hidden; if (!m.hidden) m.scrollIntoView({ behavior: "smooth" }); };
+  $("#method").innerHTML = `<h2>${esc(t("nav.method"))}</h2><p>${esc(t("disclaimer.full"))}</p><p class="v6-help">${esc(t("gesv.help"))}</p>`;
+}
+
+async function loadRaw() {
+  const j = async (f) => (await fetch(`data/v6/${f}`)).json();
+  const series = {};
+  await Promise.all(SERIES_FILES.map(async (k) => { series[k] = await j(`series/${k}.json`); }));
+  const [deposits, etfs, stocks] = await Promise.all([j("deposits.json"), j("etfs.json"), j("stocks.json")]);
+  return { series, deposits, etfs, stocks };
+}
+
+function theme() {
+  let pref = null;
+  try { pref = localStorage.getItem("qim-theme"); } catch {}
+  const apply = () => {
+    const dark = pref ? pref === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    $("#theme").setAttribute("aria-pressed", String(dark));
+  };
+  apply();
+  $("#theme").onclick = () => { pref = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem("qim-theme", pref); } catch {} apply(); };
+}
+
+// ---------- 4.7: даты и свежесть данных ----------
+function banner() {
+  const s = RAW.series, d = RAW.deposits;
+  const fxMonth = s.fx_usdkzt.fx0_month || s.fx_usdkzt.as_of;
+  const endOf = (ym) => { const [y, m] = ym.split("-").map(Number); return new Date(y, m, 0); };
+  const age = (dt) => (Date.now() - dt.getTime()) / 864e5;
+  const msgs = [];
+  if (age(endOf(fxMonth)) > 3) msgs.push(t("stale.fx", { date: dateStr(fxMonth) }));
+  if (age(endOf(s.etf_usd.as_of)) > 45) msgs.push(t("stale.series", { date: dateStr(s.etf_usd.as_of) }));
+  if (d.as_of && age(new Date(d.as_of)) > 30) msgs.push(t("stale.rates", { date: dateStr(d.as_of) }));
+  const b = $("#banner");
+  b.innerHTML = msgs.map((m) => `<p>${esc(m)}</p>`).join("");
+  b.hidden = !msgs.length;
+  $("#stamp").innerHTML = esc(t("data.date", { date: dateStr(fxMonth) }));
+  $("#foot-date").textContent = `${t("data.checked", { date: dateStr(d.as_of) })} · ${t("data.source", { source: LANG === "en" ? "NBK, KASE, BNS, Vanguard, Kazakhstan banks, Freedom" : "НБК, KASE, БНС, Vanguard, банки РК, Freedom" })}`;
+}
+
+// ---------- шаги ----------
+function showStep(n) {
+  for (const k of [1, 2, 3]) $(`#step${k}`).hidden = k !== n;
+  for (const li of document.querySelectorAll("#steps li")) li.toggleAttribute("aria-current", Number(li.dataset.step) === n);
+  if (n <= 3) { $("#result").hidden = true; $("#plan").hidden = true; $("#progress").hidden = true; }
+}
+
+const radio = (name, value, label, help, checked) =>
+  `<label class="v6-choice"><input type="radio" name="${name}" value="${esc(value)}"${checked ? " checked" : ""}><span><b>${esc(label)}</b>${help ? `<span>${esc(help)}</span>` : ""}</span></label>`;
+
+function renderStep1() {
+  const s = state;
+  $("#step1").innerHTML = `<h2 id="s1h">${esc(t("s1.title"))}</h2>
+  <div class="v6-grid">
+    <div class="v6-field"><label for="g">${esc(t("s1.goal"))}</label><input id="g" class="v6-input" inputmode="numeric" autocomplete="off" value="${s.G ? int(s.G) : ""}"><small data-help="s1.goal.help">${esc(t("s1.goal.help"))}</small></div>
+    <div class="v6-field"><label for="ty">${esc(t("s1.term"))}</label><div class="v6-term"><input id="ty" class="v6-input" inputmode="numeric" value="${s.years ?? ""}" aria-label="${esc(t("s1.term.years"))}"><span>${esc(t("s1.term.years"))}</span><input id="tm" class="v6-input" inputmode="numeric" value="${s.months ?? ""}" aria-label="${esc(t("s1.term.months"))}"><span>${esc(t("s1.term.months"))}</span></div><small id="term-help">${esc(t("s1.term.help"))}</small></div>
+    <div class="v6-field"><label for="a0">${esc(t("s1.start"))}</label><input id="a0" class="v6-input" inputmode="numeric" value="${s.A0 != null ? int(s.A0) : "0"}"><small>${esc(t("s1.start.help"))}</small></div>
+    <div class="v6-field"><label for="cu">${esc(t("s1.contrib"))}</label><input id="cu" class="v6-input" inputmode="numeric" value="${s.cUser != null ? int(s.cUser) : ""}"><small>${esc(t("s1.contrib.help"))}</small></div>
+    <fieldset class="v6-field"><legend>${esc(t("s1.type"))}</legend><div class="v6-row">${["housing", "education", "other"].map((k) => radio("type", k, t(`s1.type.${k}`), "", (s.type || "other") === k)).join("")}</div><small>${esc(t("s1.type.help"))}</small></fieldset>
+    <fieldset class="v6-field"><legend>${esc(t("s1.q"))}</legend><div class="v6-row">${[0.9, 0.85, 0.8].map((q) => radio("q", q, t("s1.q.opt", { q: Math.round(q * 100) }), "", (s.q || 0.9) === q)).join("")}</div><small>${esc(t("s1.q.help", { q: Math.round((s.q || 0.9) * 100) }))}</small></fieldset>
+    <fieldset class="v6-field" style="grid-column:1/-1"><legend>${esc(t("s1.crit"))}</legend><div class="v6-choices">${["k1", "k2", "k3"].map((k) => radio("crit", k.toUpperCase(), t(`s1.crit.${k}`), t(`s1.crit.${k}.help`), (s.crit || "K1") === k.toUpperCase())).join("")}</div></fieldset>
+  </div>
+  <p id="s1-msg" class="v6-note" hidden></p>
+  <div class="v6-actions"><span></span><button class="v6-btn" id="s1-next">${esc(t("nav.next"))}</button></div>`;
+  for (const id of ["g", "a0", "cu"]) $(`#${id}`).addEventListener("blur", (e) => { const v = parseNum(e.target.value); if (v !== null && Number.isFinite(v)) e.target.value = int(v); });
+  $("#step1").addEventListener("change", (e) => { if (e.target.name === "q") $("#step1 fieldset:nth-of-type(2) small").textContent = t("s1.q.help", { q: Math.round(Number(e.target.value) * 100) }); });
+  $("#s1-next").onclick = () => { if (readStep1()) { save(); if (H() < 13) { renderStep3(); showStep(3); } else { renderStep2(); showStep(2); } } };
+}
+
+const H = () => (state.years || 0) * 12 + (state.months || 0);
+function readStep1() {
+  const s = state;
+  s.G = parseNum($("#g").value); s.A0 = parseNum($("#a0").value) ?? 0; s.cUser = parseNum($("#cu").value);
+  s.years = parseNum($("#ty").value) ?? 0; s.months = parseNum($("#tm").value) ?? 0;
+  s.type = $("input[name=type]:checked").value; s.q = Number($("input[name=q]:checked").value); s.crit = $("input[name=crit]:checked").value;
+  const msg = $("#s1-msg");
+  const termOk = Number.isInteger(s.years) && Number.isInteger(s.months) && s.years >= 0 && s.months >= 0;
+  const err = !termOk ? "s1.err.term" : checkInput({ G: s.G ?? 0, H: H(), A0: s.A0, cUser: s.cUser, criterion: s.crit });
+  for (const id of ["g", "ty", "tm", "a0", "cu"]) $(`#${id}`).removeAttribute("aria-invalid");
+  $("#term-help").classList.toggle("err", err === "s1.err.term");
+  if (err) {
+    const field = { "s1.err.term": ["ty", "tm"], "s1.err.goal": ["g"], "s1.err.negative": ["a0", "cu"], "s1.err.contrib_needed": ["cu"] }[err] || [];
+    for (const id of field) $(`#${id}`).setAttribute("aria-invalid", "true");
+    msg.textContent = t(err); msg.hidden = false;
+    return false;
+  }
+  msg.hidden = true;
+  return true;
+}
+
+function renderStep2() {
+  const s = state, a = s.answers || {};
+  const qs = [[1, ["a", "b", "c", "d"]], [2, ["a", "b", "c"]], [3, ["a", "b", "c"]], [4, ["a", "b"]]];
+  $("#step2").innerHTML = `<h2 id="s2h">${esc(t("s2.title"))}</h2><p class="v6-help" style="margin:-8px 0 16px">${esc(t("s2.intro"))}</p>
+  ${qs.map(([n, opts]) => `<fieldset class="v6-q"><legend>${esc(t(`s2.q${n}`))}</legend><div class="v6-choices">${opts.map((o, i) => radio(`q${n}`, i, t(`s2.q${n}.${o}`), "", a[n] === i)).join("")}</div></fieldset>`).join("")}
+  <p class="v6-help">${esc(t("s2.caption"))}</p>${H() <= 36 ? `<p class="v6-note">${esc(t("s2.mid"))}</p>` : ""}<p class="v6-cap" id="cap"></p>
+  <div class="v6-actions"><button class="v6-btn ghost" id="s2-back">${esc(t("nav.back"))}</button><button class="v6-btn" id="s2-next" disabled>${esc(t("nav.next"))}</button></div>`;
+  const upd = () => {
+    for (const [n] of qs) { const x = $(`input[name=q${n}]:checked`); if (x) a[n] = Number(x.value); }
+    s.answers = a;
+    const all = qs.every(([n]) => a[n] !== undefined);
+    $("#s2-next").disabled = !all;
+    $("#cap").textContent = all ? t("s2.cap", { cap: Math.round(cap() * 100) }) : "";
+  };
+  $("#step2").addEventListener("change", upd); upd();
+  $("#s2-back").onclick = () => showStep(1);
+  $("#s2-next").onclick = () => { save(); renderStep3(); showStep(3); };
+}
+
+/** Потолок доли рынка (3.2): H < 13 → 0; иначе самый осторожный ответ; H ≤ 36 → не больше 0,3. */
+function cap() {
+  if (H() < 13) return 0;
+  const a = state.answers || {};
+  let c = Math.min(...[1, 2, 3, 4].map((n) => CAPS[n][a[n]] ?? 0));
+  if (H() <= 36) c = Math.min(c, 0.3);
+  return c;
+}
+
+function renderStep3() {
+  const mode = state.mode || "auto";
+  $("#step3").innerHTML = `<h2 id="s3h">${esc(t("s3.title"))}</h2>${H() < 13 ? `<p class="v6-note">${esc(t("s2.short"))}</p>` : ""}
+  <div class="v6-cards">
+    <button class="v6-card" data-mode="auto" aria-pressed="${mode === "auto"}"><b>${esc(t("s3.auto"))}</b><span>${esc(t("s3.auto.help"))}</span></button>
+    <button class="v6-card" data-mode="self" aria-pressed="${mode === "self"}"><b>${esc(t("s3.self"))}</b><span>${esc(t("s3.self.help"))}</span></button>
+  </div>
+  <div id="self-box"></div>
+  <div class="v6-actions"><button class="v6-btn ghost" id="s3-back">${esc(t("nav.back"))}</button><button class="v6-btn" id="s3-go">${esc(t("nav.calc"))}</button></div>`;
+  for (const b of document.querySelectorAll("#step3 .v6-card")) b.onclick = () => {
+    state.mode = b.dataset.mode; save();
+    for (const x of document.querySelectorAll("#step3 .v6-card")) x.setAttribute("aria-pressed", String(x === b));
+    renderSelf();
+  };
+  renderSelf();
+  $("#s3-back").onclick = () => showStep(H() < 13 ? 1 : 2);
+  $("#s3-go").onclick = () => run();
+}
+
+// «Выберу сам» (3.5) — подключается модулем self.js; без него — только расчёт модели
+let selfModule = null;
+async function renderSelf() {
+  const box = $("#self-box");
+  if (state.mode !== "self") { box.innerHTML = ""; return; }
+  try { selfModule ||= await import("./self.js"); selfModule.render(box, { t, esc, RAW, state, save, kzt, pct }); }
+  catch { box.innerHTML = ""; }
+}
+
+// ---------- расчёт ----------
+async function run() {
+  const s = state;
+  const input = { G: s.G, H: H(), A0: s.A0 || 0, cUser: s.cUser ?? null, goalType: GOAL[s.type || "other"], q: s.q || 0.9, criterion: s.crit || "K1", cap: cap() };
+  if (s.mode === "self" && selfModule && selfModule.portfolio) input.self = selfModule.portfolio(state);
+  for (const k of [1, 2, 3]) $(`#step${k}`).hidden = true;
+  for (const li of document.querySelectorAll("#steps li")) li.toggleAttribute("aria-current", li.dataset.step === "4");
+  const pr = $("#progress"); pr.hidden = false; $("#result").hidden = true; $("#plan").hidden = true;
+  $("#progress-text").textContent = t("progress", { i: 1, n: "…" });
+  let pool;
+  try { pool = typeof Worker !== "undefined" ? workerPool(RAW, input, { S: S_PATHS }) : localPool(RAW, input, { S: S_PATHS }); }
+  catch { pool = localPool(RAW, input, { S: S_PATHS }); }
+  try {
+    const res = await calculate(pool, input, {
+      onProgress: (p) => {
+        const i = Math.min(p.n, Math.max(1, Math.ceil((p.done / p.total) * p.n)));
+        $("#progress-text").textContent = t("progress", { i, n: p.n });
+        $("#progress-bar").style.width = `${Math.min(100, (100 * p.done) / p.total)}%`;
+      },
+      onPartial: (r) => { render(r, input); },
+    });
+    if (!res.ok) throw new Error(res.error ? t(res.error) : res.reason);
+    pr.hidden = true;
+    render(res, input);
+  } catch (e) {
+    pr.hidden = false;
+    $("#progress-text").textContent = t("error.generic", { reason: e.message || String(e) });
+  } finally { pool.close(); }
+}
+
+// ---------- 4.5 результат ----------
+const prodOf = (id) => RAW.deposits.products.find((p) => p.id === id) || { name: id };
+const mixText = (w) => (w.kase > 0 ? t("r.mix.kase", { dep: Math.round(w.dep * 100), etf: Math.round(w.etf * 100), kase: Math.round(w.kase * 100) })
+                                   : t("r.mix", { dep: Math.round(w.dep * 100), etf: Math.round(w.etf * 100), stk: Math.round(w.stk * 100) }));
+const nameOf = (c) => (c.candidate_id === "D100" ? t("r.alt.deposit") : c.kind === "v5" ? `${c.candidate_id} · ${t("r.alt.v5")}` : mixText(c.weights).replace(/^[^:]*:\s*/, ""));
+
+function render(res, input) {
+  const w = res.winner, q = input.q, qk = q.toFixed(2), cq = w.c_q[qk] || {};
+  const crit = res.criterion_used;
+  const portfolio = nameOf(w);
+  let lead;
+  if (crit === "K2") lead = t("r.card.k2", { portfolio, cu: int(input.cUser), share: pct(w.share_success) });
+  else if (crit === "K3") lead = t("r.card.k3", { portfolio, cu: int(input.cUser), q: Math.round(q * 100), mdd: pct(-w.mdd_median) });
+  else lead = t("r.card.k1", { portfolio, c: int(cq.r3), q: Math.round(q * 100) });
+  const big = crit === "K2" ? `${pct(w.share_success)}<em>&nbsp;%</em>` : `${int(crit === "K1" ? cq.r3 : input.cUser)}<em>&nbsp;₸</em>`;
+  const W = w.weights, seg = [["dep", "#4b9376"], ["etf", "#b4cc73"], ["stk", "#e7a940"], ["kase", "#b391c5"]];
+  const r = $("#result");
+  r.hidden = false;
+  r.innerHTML = `<div class="page-title"><h1 style="font-size:clamp(28px,3.5vw,44px)">${esc(t("r.title"))}</h1><button class="v6-btn ghost" id="edit">${esc(t("nav.edit"))}</button></div>
+  ${res.k3_none ? `<p class="v6-note">${esc(t("r.k3.none", { q: Math.round(q * 100) }))}</p>` : ""}
+  <div class="hero v6-hero"><p class="lead">${esc(lead)}</p><span class="amount">${big}</span>
+    <div class="mixbar" aria-hidden="true">${seg.map(([k, c]) => (W[k] > 0 ? `<i style="width:${W[k] * 100}%;background:${c}"></i>` : "")).join("")}</div>
+    <ul><li>${esc(mixText(W))}</li><li>${esc(t("r.bad", { p10: int(w.wealth_p10) }))}</li><li>${esc(t("r.mid", { p50: int(w.wealth_p50) }))}</li>
+    <li>${esc(t("r.worst", { w: pct(w.worst10_goal_share) }))}</li><li>${esc(t("r.band", { p10: int(w.wealth_p10), p90: int(w.wealth_p90) }))}</li>
+    <li>${esc(t("r.real", { real: int(w.wealth_p50_today) }))}</li><li>${esc(t("taxes"))}</li></ul>
+    ${res.tie ? `<p class="tie">${esc(t("r.tie"))}</p>` : ""}${res.partial ? `<p class="partial">${esc(t("progress", { i: "…", n: "…" }))}</p>` : ""}
+  </div>
+  <div class="v6-meta">${depositCard(w)}${secsCard(w)}</div>
+  <div class="section-title"><h2>${esc(t("r.alt.title"))}</h2></div>
+  <div class="paper"><table class="v6-table"><thead><tr><th>${esc(t("r.alt.option"))}</th><th>${esc(t("r.alt.c"))}</th><th>${esc(t("r.alt.share"))}</th><th>${esc(t("r.alt.mdd"))}</th><th>${esc(t("r.alt.fees"))}</th><th>${esc(t("r.alt.real"))}</th></tr></thead>
+  <tbody>${[w, ...res.alternatives, ...(res.d100 && res.d100.candidate_id !== w.candidate_id ? [res.d100] : [])].map((c) => altRow(c, qk, c === w)).join("")}</tbody></table></div>`;
+  $("#edit").onclick = () => { renderStep1(); showStep(1); };
+  renderPlan(res, input);
+}
+
+function depositCard(w) {
+  if (!w.deposit) return "";
+  const p = prodOf(w.deposit.product), chain = w.kdif_chain || [], lim = RAW.deposits.kdif_limits_kzt || {};
+  const limit = p.kdif_type && lim[p.kdif_type] ? lim[p.kdif_type] : Math.min(lim.nesrochny ?? Infinity, lim.srochny ?? Infinity);
+  const fee = p.withdrawal_fee && p.withdrawal_fee.pct ? t("card.dep.fee", { pct: pct(p.withdrawal_fee.pct, 2), days: p.withdrawal_fee.if_days_since_topup_lt ?? "—" }) : null;
+  const line = (s) => `<p class="v6-help" style="color:var(--text)">${esc(s)}</p>`;
+  return `<article class="paper"><h3>${esc(p.name || p.id)} · ${esc(p.bank || "")}</h3><dl>
+    <dt>${esc(t("card.dep.bank"))}</dt><dd>${esc(p.bank || "—")}</dd>
+    <dt>${esc(t("card.dep.name"))}</dt><dd>${esc(p.name || p.id)}</dd>
+    <dt>${esc(t("card.dep.topup"))}</dt><dd>${esc(t(p.top_up ? "card.yes" : "card.no"))}</dd>
+    <dt>${esc(t("card.dep.withdraw"))}</dt><dd>${esc(t(p.withdrawal ? "card.yes" : "card.no"))}</dd></dl>
+    ${line(t("card.dep.rate", { term: w.deposit.term, rate: pct(w.deposit.rate, 2), date: dateStr(p.verified_at) }))}
+    ${p.min_amount_kzt ? line(t("card.dep.min", { amount: int(p.min_amount_kzt) })) : ""}${fee ? line(fee) : ""}
+    ${line(t(p.kdif_type ? "card.dep.kdif" : "card.dep.kdif.unknown", { limit: int(limit) }))}${chain.length > 1 ? line(chain.map((x) => x.bank).join(" → ")) : ""}
+    <p class="v6-help">${esc(t("card.dep.prolong.model"))}</p><p class="v6-help">${esc(t("gesv.help"))}</p>
+    ${p.source_url ? `<p class="v6-help"><a href="${esc(p.source_url)}" rel="noopener" target="_blank">${esc(t("data.checked", { date: dateStr(p.verified_at) }))}</a></p>` : ""}</article>`;
+}
+
+function secsCard(w) {
+  if (!w.secs || !w.secs.length) return "";
+  return `<article class="paper"><h3>Freedom · Investor</h3><div class="v6-secs">${w.secs.map((s) => `<span title="${esc(s.note || "")}">${esc(s.id)} · ${pct(s.share * (s.cls === "etf" ? w.weights.etf : w.weights.stk))} %</span>`).join("")}</div>
+  ${w.secs.some((s) => s.note) ? `<p class="v6-help">${esc(t("card.stk.freedom.unconfirmed"))}</p>` : ""}</article>`;
+}
+
+const mddTxt = (x) => (Math.round(-x * 100) === 0 ? "0 %" : `−${pct(-x)} %`);
+function altRow(c, qk, win) {
+  const x = c.c_q[qk] || {};
+  const cShow = x.approx ? x.r3 : x.r3;
+  return `<tr class="${win ? "win" : ""}"><th>${esc(nameOf(c))}${win ? `<small>${esc(t("r.title"))}</small>` : ""}</th><td class="payment">${kzt(cShow)}${x.approx ? "<small>≈</small>" : ""}</td>
+  <td>${pct(c.share_success)} %</td><td>${mddTxt(c.mdd_median)}</td><td>${kzt(c.fees_median_kzt)}</td><td>${kzt(c.wealth_p50_today)}</td></tr>`;
+}
+
+// ---------- 4.6 план ----------
+function renderPlan(res, input) {
+  const w = res.winner, rows = [], c = w.c_shown || 0, Hm = input.H;
+  const dep = w.deposit ? prodOf(w.deposit.product) : null;
+  const src = (p) => (p ? `${esc(p.bank || "")}, ${esc(t("data.checked", { date: dateStr(p.verified_at) }))}` : `Freedom, ${esc(t("data.checked", { date: dateStr(RAW.etfs.as_of) }))}`);
+  const ev = (res.plan && res.plan.events) || [];
+  const market = w.weights.dep < 1 && w.secs && w.secs.length;
+  if (input.A0 > 0 && dep) rows.push([t("p.m0"), t("p.m0.dep", { product: dep.name, bank: dep.bank, term: w.deposit.term, amount: int(input.A0 * w.weights.dep) }), src(dep), 0]);
+  for (const e of ev.filter((e) => e.kind === "buy" && e.m === 0)) rows.push([t("p.m0"), t("p.m0.broker", { n: e.n, ticker: e.id }), src(null), 0]);
+  if (c > 0 && dep) {
+    rows.push([t("p.monthly"), t("p.monthly.dep", { product: dep.name, amount: int(market ? c * w.weights.dep : c) }), src(dep), 1, "monthly"]);
+    if (market) rows.push([t("p.monthly"), t("p.monthly.save", { product: prodOf("kaspi_deposit").name, amount: int(c * (1 - w.weights.dep)), ticker: w.secs.map((s) => s.id).join(", ") }), src(prodOf("kaspi_deposit")), 1, "monthly"]);
+  }
+  const buys = ev.filter((e) => e.kind === "buy" && e.m > 0).slice(0, 6);
+  for (const e of buys) rows.push([t("p.buy", { m: `${e.m} (${monthName(e.m)})` }), t("p.buy.do", { n: e.n, ticker: e.id, amount: int(e.kzt) }), src(null), e.m]);
+  for (const e of ev.filter((e) => e.kind === "plan" && e.text === "продление").slice(0, 4))
+    rows.push([t("p.term_end", { product: dep ? dep.name : "", month: monthName(e.m) }), t("p.term_end.do", { rate: pct(w.deposit.rate, 2) }), src(dep), e.m]);
+  for (const e of ev.filter((e) => e.kind === "kdif")) rows.push([t("p.kdif", { bank: e.bank }), t("p.kdif.do", { bank2: e.bank2, product2: e.product2 }), src(dep), e.m]);
+  for (const x of (w.warnings || []).filter((x) => x.key === "p.kdif.short")) rows.push([t("p.m0"), t("p.kdif.short", { amount: int(x.amount) }), "kdif.kz", 0]);
+  if (market && Hm - 13 > 12) rows.push([t("p.rebal", { month: monthName(12) }), t("p.rebal.do"), "", 12, "yearly"]);
+  rows.push([t("p.nbk"), t("p.nbk.do"), "nationalbank.kz", 1]);
+  if (market && Hm >= 14) rows.push([t("p.switch", { month: monthName(Hm - 13) }), t("p.switch.do", { product: prodOf("freedom_moneybox").name }), src(prodOf("freedom_moneybox")), Hm - 13]);
+  rows.push([t("p.goal", { month: monthName(Hm) }), t("p.goal.do"), "", Hm]);
+  rows.sort((a, b) => a[3] - b[3]);
+  const p = $("#plan");
+  p.hidden = false;
+  p.innerHTML = `<div class="section-title"><h2>${esc(t("p.title"))}</h2></div><p class="aside-note">${esc(t("p.basis"))}</p>
+  <div class="paper"><table class="v6-table v6-plan"><thead><tr><th>${esc(t("p.when"))}</th><th>${esc(t("p.action"))}</th><th>${esc(t("p.src"))}</th></tr></thead>
+  <tbody>${rows.map(([a, b, s]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td><td>${s}</td></tr>`).join("")}</tbody></table></div>
+  <div class="v6-dl"><button class="v6-btn ghost" id="pdf">${esc(t("p.download.pdf"))}</button><button class="v6-btn ghost" id="ics">${esc(t("p.download.ics"))}</button></div><p class="v6-help">${esc(t("p.saved"))}</p>`;
+  $("#pdf").onclick = () => window.print();
+  $("#ics").onclick = () => ics(rows, Hm);
+  try { localStorage.setItem("qim-v6-plan", JSON.stringify({ at: new Date().toISOString(), input, rows: rows.map(([a, b]) => [a, b]) })); } catch {}
+}
+
+/** Напоминания (.ics): одна запись на строку плана; «каждый месяц» — повтор на срок цели. Файл собирается в браузере. */
+function ics(rows, Hm) {
+  const d0 = new Date(); d0.setDate(1);
+  const day = (m) => { const d = new Date(d0); d.setMonth(d.getMonth() + m); return d.toISOString().slice(0, 10).replace(/-/g, ""); };
+  const clean = (s) => String(s).replace(/[\\;,]/g, (c) => "\\" + c).replace(/\n/g, " ");
+  const ev = rows.map(([a, b, , m, rep], i) => ["BEGIN:VEVENT", `UID:qim-v6-${Date.now()}-${i}@local`, `DTSTAMP:${day(0)}T090000Z`, `DTSTART;VALUE=DATE:${day(m)}`,
+    rep === "monthly" ? `RRULE:FREQ=MONTHLY;COUNT=${Math.max(1, Hm - 1)}` : rep === "yearly" ? `RRULE:FREQ=YEARLY;COUNT=${Math.max(1, Math.floor((Hm - 13) / 12))}` : null,
+    `SUMMARY:${clean(b).slice(0, 180)}`, `DESCRIPTION:${clean(a)}`, "END:VEVENT"].filter(Boolean).join("\r\n"));
+  const blob = new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//QIM//v6//RU", ...ev, "END:VCALENDAR"].join("\r\n")], { type: "text/calendar" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "qim-plan.ics"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}

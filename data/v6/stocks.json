@@ -1,0 +1,2307 @@
+{
+ "as_of": "2026-12-08",
+ "source": "companiesmarketcap.com (США, по капитализации, стр. 1-3, копии от 2026-12-05/06); kase.kz/en/shares/",
+ "model_version": "v6.0",
+ "status": "51 бумага ждёт проверки владельцем в приложении Freedom; список 50 — предварительный (все 51 условно доступны)",
+ "rule_to_50": {
+  "text": "Сначала убираем бумаги, недоступные у Freedom; если доступны все 51 — убираем AMD, если сектор «Information Technology» самый большой, иначе бумагу самого крупного сектора из тройки AMD / MS / AMGN (решение владельца, раздел 5 «Общего»). Затем — бумаги с историей < 36 мес. (spec 2.2) уходят из расчёта, но остаются в поиске с пометкой.",
+  "tie_note": "Сейчас IT, Financials и Health Care — по 6 бумаг (ничья). М применяет первую ветку: IT среди самых больших → убираем AMD. Ждёт подтверждения владельца.",
+  "removed_provisional": "AMD"
+ },
+ "freedom_check_field": "freedom_checked_at — дата проверки владельцем в приложении Freedom; freedom_available — true/false; null = не проверено",
+ "notes": [
+  "Сектор GICS присвоен вручную по знанию модели, в источнике сектора нет — проверить.",
+  "rank_in_sector — место среди бумаг сектора в топ-300 США на дату; считалось вручную по списку, не взято из источника.",
+  "history_start (год IPO/начала торгов) — по знанию модели, не проверено по источнику; null где не уверен.",
+  "on_kase_global: список KASE Global не найден (страница kase.kz/en/shares не выделяет такой раздел); для всех американских акций null.",
+  "Сектор Education: крупной публичной компании в топ-300 не найдено.",
+  "Часть строк источника (SpaceX, Anthropic, Vivmark, Vylor и др.) не использована: нет подтверждения.",
+  "history_start обнулён у всех бумаг 06.12: значения были без источника (правило 9). Заполнит скрипт fetch_prices.py по первой цене."
+ ],
+ "stocks": [
+  {
+   "ticker": "AAPL",
+   "name": "Apple",
+   "sector": "Information Technology",
+   "country": "US",
+   "exchange": "NASDAQ",
+   "rank_in_sector": 1,
+   "market_cap_usd_b": 5026,
+   "rank_us_overall": 1,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "NVDA",
+   "name": "NVIDIA",
+   "sector": "Information Technology",
+   "country": "US",
+   "exchange": "NASDAQ",
+   "rank_in_sector": 2,
+   "market_cap_usd_b": 3351,
+   "rank_us_overall": 3,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "MSFT",
+   "name": "Microsoft",
+   "sector": "Information Technology",
+   "country": "US",
+   "exchange": "NASDAQ",
+   "rank_in_sector": 3,
+   "market_cap_usd_b": 3341,
+   "rank_us_overall": 4,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "AVGO",
+   "name": "Broadcom",
+   "sector": "Information Technology",
+   "country": "US",
+   "exchange": "NASDAQ",
+   "rank_in_sector": 4,
+   "market_cap_usd_b": 1514,
+   "rank_us_overall": 10,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "MU",
+   "name": "Micron Technology",
+   "sector": "Information Technology",
+   "country": "US",
+   "exchange": "NASDAQ",
+   "rank_in_sector": 5,
+   "market_cap_usd_b": 825.18,
+   "rank_us_overall": 15,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "AMD",
+   "name": "AMD",
+   "sector": "Information Technology",
+   "country": "US",
+   "exchange": "NASDAQ",
+   "rank_in_sector": 6,
+   "market_cap_usd_b": 746.66,
+   "rank_us_overall": 17,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": false
+  },
+  {
+   "ticker": "GOOG",
+   "name": "Alphabet (Google)",
+   "sector": "Communication Services",
+   "country": "US",
+   "exchange": "NASDAQ",
+   "rank_in_sector": 1,
+   "market_cap_usd_b": 3463,
+   "rank_us_overall": 2,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "META",
+   "name": "Meta Platforms",
+   "sector": "Communication Services",
+   "country": "US",
+   "exchange": "NASDAQ",
+   "rank_in_sector": 2,
+   "market_cap_usd_b": 1599,
+   "rank_us_overall": 9,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "NFLX",
+   "name": "Netflix",
+   "sector": "Communication Services",
+   "country": "US",
+   "exchange": "NASDAQ",
+   "rank_in_sector": 3,
+   "market_cap_usd_b": 238.08,
+   "rank_us_overall": 49,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "DIS",
+   "name": "Walt Disney",
+   "sector": "Communication Services",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 4,
+   "market_cap_usd_b": 222.09,
+   "rank_us_overall": 52,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "VZ",
+   "name": "Verizon",
+   "sector": "Communication Services",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 5,
+   "market_cap_usd_b": 200.8,
+   "rank_us_overall": 57,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "AMZN",
+   "name": "Amazon",
+   "sector": "Consumer Discretionary",
+   "country": "US",
+   "exchange": "NASDAQ",
+   "rank_in_sector": 1,
+   "market_cap_usd_b": 2752,
+   "rank_us_overall": 5,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "TSLA",
+   "name": "Tesla",
+   "sector": "Consumer Discretionary",
+   "country": "US",
+   "exchange": "NASDAQ",
+   "rank_in_sector": 2,
+   "market_cap_usd_b": 1623,
+   "rank_us_overall": 8,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "HD",
+   "name": "Home Depot",
+   "sector": "Consumer Discretionary",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 3,
+   "market_cap_usd_b": 356.02,
+   "rank_us_overall": 30,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "MCD",
+   "name": "McDonald's",
+   "sector": "Consumer Discretionary",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 4,
+   "market_cap_usd_b": 200.89,
+   "rank_us_overall": 56,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "TJX",
+   "name": "TJX Companies",
+   "sector": "Consumer Discretionary",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 5,
+   "market_cap_usd_b": 151.89,
+   "rank_us_overall": 76,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "WMT",
+   "name": "Walmart",
+   "sector": "Consumer Staples",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 1,
+   "market_cap_usd_b": 1003,
+   "rank_us_overall": 13,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "COST",
+   "name": "Costco",
+   "sector": "Consumer Staples",
+   "country": "US",
+   "exchange": "NASDAQ",
+   "rank_in_sector": 2,
+   "market_cap_usd_b": 489.67,
+   "rank_us_overall": 22,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "KO",
+   "name": "Coca-Cola",
+   "sector": "Consumer Staples",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 3,
+   "market_cap_usd_b": 411.77,
+   "rank_us_overall": 26,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "PG",
+   "name": "Procter & Gamble",
+   "sector": "Consumer Staples",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 4,
+   "market_cap_usd_b": 407.65,
+   "rank_us_overall": 27,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "PM",
+   "name": "Philip Morris International",
+   "sector": "Consumer Staples",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 5,
+   "market_cap_usd_b": 297.11,
+   "rank_us_overall": 36,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "XOM",
+   "name": "Exxon Mobil",
+   "sector": "Energy",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 1,
+   "market_cap_usd_b": 662.05,
+   "rank_us_overall": 18,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "CVX",
+   "name": "Chevron",
+   "sector": "Energy",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 2,
+   "market_cap_usd_b": 414.27,
+   "rank_us_overall": 25,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "COP",
+   "name": "ConocoPhillips",
+   "sector": "Energy",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 3,
+   "market_cap_usd_b": 162.37,
+   "rank_us_overall": 73,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "WMB",
+   "name": "Williams Companies",
+   "sector": "Energy",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 4,
+   "market_cap_usd_b": 91.38,
+   "rank_us_overall": 133,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "BRK-B",
+   "name": "Berkshire Hathaway",
+   "sector": "Financials",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 1,
+   "market_cap_usd_b": 1236,
+   "rank_us_overall": 12,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "JPM",
+   "name": "JPMorgan Chase",
+   "sector": "Financials",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 2,
+   "market_cap_usd_b": 844.08,
+   "rank_us_overall": 14,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "V",
+   "name": "Visa",
+   "sector": "Financials",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 3,
+   "market_cap_usd_b": 804.1,
+   "rank_us_overall": 16,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "MA",
+   "name": "Mastercard",
+   "sector": "Financials",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 4,
+   "market_cap_usd_b": 581.99,
+   "rank_us_overall": 20,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "BAC",
+   "name": "Bank of America",
+   "sector": "Financials",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 5,
+   "market_cap_usd_b": 322.92,
+   "rank_us_overall": 33,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "MS",
+   "name": "Morgan Stanley",
+   "sector": "Financials",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 6,
+   "market_cap_usd_b": 265.56,
+   "rank_us_overall": 40,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "LLY",
+   "name": "Eli Lilly",
+   "sector": "Health Care",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 1,
+   "market_cap_usd_b": 1268,
+   "rank_us_overall": 11,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "JNJ",
+   "name": "Johnson & Johnson",
+   "sector": "Health Care",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 2,
+   "market_cap_usd_b": 645.85,
+   "rank_us_overall": 19,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "ABBV",
+   "name": "AbbVie",
+   "sector": "Health Care",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 3,
+   "market_cap_usd_b": 511.81,
+   "rank_us_overall": 21,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "MRK",
+   "name": "Merck",
+   "sector": "Health Care",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 4,
+   "market_cap_usd_b": 356.37,
+   "rank_us_overall": 29,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "UNH",
+   "name": "UnitedHealth",
+   "sector": "Health Care",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 5,
+   "market_cap_usd_b": 324.5,
+   "rank_us_overall": 32,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "AMGN",
+   "name": "Amgen",
+   "sector": "Health Care",
+   "country": "US",
+   "exchange": "NASDAQ",
+   "rank_in_sector": 6,
+   "market_cap_usd_b": 262.53,
+   "rank_us_overall": 41,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "GE",
+   "name": "General Electric",
+   "sector": "Industrials",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 1,
+   "market_cap_usd_b": 348.05,
+   "rank_us_overall": 31,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "RTX",
+   "name": "RTX",
+   "sector": "Industrials",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 2,
+   "market_cap_usd_b": 278.33,
+   "rank_us_overall": 37,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "CAT",
+   "name": "Caterpillar",
+   "sector": "Industrials",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 3,
+   "market_cap_usd_b": 268.35,
+   "rank_us_overall": 39,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "DE",
+   "name": "Deere & Company",
+   "sector": "Industrials",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 4,
+   "market_cap_usd_b": 180.69,
+   "rank_us_overall": 64,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "UNP",
+   "name": "Union Pacific Corporation",
+   "sector": "Industrials",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 5,
+   "market_cap_usd_b": 179.6,
+   "rank_us_overall": 66,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "SCCO",
+   "name": "Southern Copper",
+   "sector": "Materials",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 1,
+   "market_cap_usd_b": 130.3,
+   "rank_us_overall": 92,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "NEM",
+   "name": "Newmont",
+   "sector": "Materials",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 2,
+   "market_cap_usd_b": 118.91,
+   "rank_us_overall": 101,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "ECL",
+   "name": "Ecolab",
+   "sector": "Materials",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 3,
+   "market_cap_usd_b": 87.87,
+   "rank_us_overall": 140,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "NEE",
+   "name": "Nextera Energy",
+   "sector": "Utilities",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 1,
+   "market_cap_usd_b": 183.38,
+   "rank_us_overall": 63,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "SO",
+   "name": "Southern Company",
+   "sector": "Utilities",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 2,
+   "market_cap_usd_b": 111.55,
+   "rank_us_overall": 106,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "DUK",
+   "name": "Duke Energy",
+   "sector": "Utilities",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 3,
+   "market_cap_usd_b": 103.05,
+   "rank_us_overall": 113,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "WELL",
+   "name": "Welltower",
+   "sector": "Real Estate",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 1,
+   "market_cap_usd_b": 186.41,
+   "rank_us_overall": 62,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "history_start",
+    "on_kase_global"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "PLD",
+   "name": "Prologis",
+   "sector": "Real Estate",
+   "country": "US",
+   "exchange": "NYSE",
+   "rank_in_sector": 2,
+   "market_cap_usd_b": 124.81,
+   "rank_us_overall": 96,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  },
+  {
+   "ticker": "EQIX",
+   "name": "Equinix",
+   "sector": "Real Estate",
+   "country": "US",
+   "exchange": "NASDAQ",
+   "rank_in_sector": 3,
+   "market_cap_usd_b": 100.42,
+   "rank_us_overall": 119,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "on_kase_global",
+    "history_start"
+   ],
+   "freedom_available": null,
+   "freedom_checked_at": null,
+   "in_model_50": true
+  }
+ ],
+ "extended": [
+  {
+   "ticker": "IBM",
+   "name": "IBM",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "CRM",
+   "name": "Salesforce",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "QCOM",
+   "name": "QUALCOMM",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "TXN",
+   "name": "Texas Instruments",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "ADI",
+   "name": "Analog Devices",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "AMAT",
+   "name": "Applied Materials",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "LRCX",
+   "name": "Lam Research",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "KLAC",
+   "name": "KLA",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "ANET",
+   "name": "Arista Networks",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "NOW",
+   "name": "ServiceNow",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "ADBE",
+   "name": "Adobe",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "INTU",
+   "name": "Intuit",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "CDNS",
+   "name": "Cadence Design Systems",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "SNPS",
+   "name": "Synopsys",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "PANW",
+   "name": "Palo Alto Networks",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "CRWD",
+   "name": "CrowdStrike",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "MRVL",
+   "name": "Marvell Technology",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "DELL",
+   "name": "Dell",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "APH",
+   "name": "Amphenol",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "FTNT",
+   "name": "Fortinet",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "WDC",
+   "name": "Western Digital",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "GLW",
+   "name": "Corning",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "MSI",
+   "name": "Motorola Solutions",
+   "sector": "Information Technology",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "T",
+   "name": "AT&T",
+   "sector": "Communication Services",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "CMCSA",
+   "name": "Comcast",
+   "sector": "Communication Services",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "TTWO",
+   "name": "Take-Two Interactive",
+   "sector": "Communication Services",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "NKE",
+   "name": "Nike",
+   "sector": "Consumer Discretionary",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "SBUX",
+   "name": "Starbucks",
+   "sector": "Consumer Discretionary",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "ABNB",
+   "name": "Airbnb",
+   "sector": "Consumer Discretionary",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "MAR",
+   "name": "Marriott International",
+   "sector": "Consumer Discretionary",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "HLT",
+   "name": "Hilton Worldwide",
+   "sector": "Consumer Discretionary",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "UBER",
+   "name": "Uber",
+   "sector": "Consumer Discretionary",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "DASH",
+   "name": "DoorDash",
+   "sector": "Consumer Discretionary",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "GM",
+   "name": "General Motors",
+   "sector": "Consumer Discretionary",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "F",
+   "name": "Ford",
+   "sector": "Consumer Discretionary",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "ORLY",
+   "name": "O'Reilly Automotive",
+   "sector": "Consumer Discretionary",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "AZO",
+   "name": "AutoZone",
+   "sector": "Consumer Discretionary",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "CMG",
+   "name": "Chipotle Mexican Grill",
+   "sector": "Consumer Discretionary",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "ROST",
+   "name": "Ross Stores",
+   "sector": "Consumer Discretionary",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "RCL",
+   "name": "Royal Caribbean Group",
+   "sector": "Consumer Discretionary",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "CCL",
+   "name": "Carnival Corporation",
+   "sector": "Consumer Discretionary",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "EBAY",
+   "name": "eBay",
+   "sector": "Consumer Discretionary",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "MO",
+   "name": "Altria Group",
+   "sector": "Consumer Staples",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "CL",
+   "name": "Colgate-Palmolive",
+   "sector": "Consumer Staples",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "KMB",
+   "name": "Kimberly-Clark",
+   "sector": "Consumer Staples",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "KDP",
+   "name": "Keurig Dr Pepper",
+   "sector": "Consumer Staples",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "MNST",
+   "name": "Monster Beverage",
+   "sector": "Consumer Staples",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "HSY",
+   "name": "The Hershey Company",
+   "sector": "Consumer Staples",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "SYY",
+   "name": "Sysco",
+   "sector": "Consumer Staples",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "KR",
+   "name": "Kroger",
+   "sector": "Consumer Staples",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "EL",
+   "name": "Estee Lauder",
+   "sector": "Consumer Staples",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "SLB",
+   "name": "SLB (Schlumberger)",
+   "sector": "Energy",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "EOG",
+   "name": "EOG Resources",
+   "sector": "Energy",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "MPC",
+   "name": "Marathon Petroleum",
+   "sector": "Energy",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "VLO",
+   "name": "Valero Energy",
+   "sector": "Energy",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "PSX",
+   "name": "Phillips 66",
+   "sector": "Energy",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "KMI",
+   "name": "Kinder Morgan",
+   "sector": "Energy",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "OXY",
+   "name": "Occidental Petroleum",
+   "sector": "Energy",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "BKR",
+   "name": "Baker Hughes",
+   "sector": "Energy",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "DVN",
+   "name": "Devon Energy",
+   "sector": "Energy",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "FANG",
+   "name": "Diamondback Energy",
+   "sector": "Energy",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "OKE",
+   "name": "Oneok",
+   "sector": "Energy",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "LNG",
+   "name": "Cheniere Energy",
+   "sector": "Energy",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "EPD",
+   "name": "Enterprise Products",
+   "sector": "Energy",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "ET",
+   "name": "Energy Transfer LP",
+   "sector": "Energy",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "BLK",
+   "name": "BlackRock",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "SCHW",
+   "name": "Charles Schwab",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "GS",
+   "name": "Goldman Sachs",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "C",
+   "name": "Citigroup",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "AXP",
+   "name": "American Express",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "BX",
+   "name": "Blackstone Group",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "SPGI",
+   "name": "S&P Global",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "PGR",
+   "name": "Progressive",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "COF",
+   "name": "Capital One",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "CME",
+   "name": "CME Group",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "ICE",
+   "name": "Intercontinental Exchange",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "MCO",
+   "name": "Moody's",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "PNC",
+   "name": "PNC Financial Services",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "USB",
+   "name": "U.S. Bancorp",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "TFC",
+   "name": "Truist Financial",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "AIG",
+   "name": "American International Group",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "MET",
+   "name": "MetLife",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "PRU",
+   "name": "Prudential Financial",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "AFL",
+   "name": "Aflac",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "TRV",
+   "name": "The Travelers Companies",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "ALL",
+   "name": "Allstate",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "MMC",
+   "name": "Marsh & McLennan",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "AJG",
+   "name": "Arthur J. Gallagher & Co.",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "KKR",
+   "name": "KKR & Co.",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "APO",
+   "name": "Apollo Global Management",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "IBKR",
+   "name": "Interactive Brokers",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "HOOD",
+   "name": "Robinhood",
+   "sector": "Financials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "PFE",
+   "name": "Pfizer",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "ISRG",
+   "name": "Intuitive Surgical",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "DHR",
+   "name": "Danaher",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "VRTX",
+   "name": "Vertex Pharmaceuticals",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "BMY",
+   "name": "Bristol-Myers Squibb",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "GILD",
+   "name": "Gilead Sciences",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "REGN",
+   "name": "Regeneron Pharmaceuticals",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "MRNA",
+   "name": "Moderna",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "SYK",
+   "name": "Stryker Corporation",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "BSX",
+   "name": "Boston Scientific",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "HCA",
+   "name": "HCA Healthcare",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "CVS",
+   "name": "CVS Health",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "CI",
+   "name": "The Cigna Group",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "ELV",
+   "name": "Elevance Health",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "HUM",
+   "name": "Humana",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "BDX",
+   "name": "Becton Dickinson",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "EW",
+   "name": "Edwards Lifesciences",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "IDXX",
+   "name": "IDEXX Laboratories",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "BIIB",
+   "name": "Biogen",
+   "sector": "Health Care",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "HON",
+   "name": "Honeywell",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "UPS",
+   "name": "United Parcel Service",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "GD",
+   "name": "General Dynamics",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "NOC",
+   "name": "Northrop Grumman",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "LHX",
+   "name": "L3Harris Technologies",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "CSX",
+   "name": "CSX Corporation",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "NSC",
+   "name": "Norfolk Southern",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "FDX",
+   "name": "FedEx",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "EMR",
+   "name": "Emerson",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "ITW",
+   "name": "Illinois Tool Works",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "PH",
+   "name": "Parker-Hannifin",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "MMM",
+   "name": "3M",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "CMI",
+   "name": "Cummins",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "WM",
+   "name": "Waste Management",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "RSG",
+   "name": "Republic Services",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "CTAS",
+   "name": "Cintas",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "URI",
+   "name": "United Rentals",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "GWW",
+   "name": "W. W. Grainger",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "TDG",
+   "name": "TransDigm Group",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "HWM",
+   "name": "Howmet Aerospace",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "PWR",
+   "name": "Quanta Services",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "DAL",
+   "name": "Delta Air Lines",
+   "sector": "Industrials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "SHW",
+   "name": "Sherwin-Williams",
+   "sector": "Materials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "FCX",
+   "name": "Freeport-McMoRan",
+   "sector": "Materials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "APD",
+   "name": "Air Products and Chemicals",
+   "sector": "Materials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "NUE",
+   "name": "Nucor",
+   "sector": "Materials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "CTVA",
+   "name": "Corteva",
+   "sector": "Materials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "MLM",
+   "name": "Martin Marietta Materials",
+   "sector": "Materials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "VMC",
+   "name": "Vulcan Materials",
+   "sector": "Materials",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "CEG",
+   "name": "Constellation Energy",
+   "sector": "Utilities",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "AEP",
+   "name": "American Electric Power",
+   "sector": "Utilities",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "D",
+   "name": "Dominion Energy",
+   "sector": "Utilities",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "SRE",
+   "name": "Sempra",
+   "sector": "Utilities",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "EXC",
+   "name": "Exelon",
+   "sector": "Utilities",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "XEL",
+   "name": "Xcel Energy",
+   "sector": "Utilities",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "ED",
+   "name": "Consolidated Edison",
+   "sector": "Utilities",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "PEG",
+   "name": "PSEG",
+   "sector": "Utilities",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "VST",
+   "name": "Vistra",
+   "sector": "Utilities",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "WEC",
+   "name": "WEC Energy Group",
+   "sector": "Utilities",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "AMT",
+   "name": "American Tower",
+   "sector": "Real Estate",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "SPG",
+   "name": "Simon Property Group",
+   "sector": "Real Estate",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "DLR",
+   "name": "Digital Realty",
+   "sector": "Real Estate",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "PSA",
+   "name": "Public Storage",
+   "sector": "Real Estate",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "O",
+   "name": "Realty Income",
+   "sector": "Real Estate",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "VTR",
+   "name": "Ventas",
+   "sector": "Real Estate",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "CBRE",
+   "name": "CBRE Group",
+   "sector": "Real Estate",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "CCI",
+   "name": "Crown Castle",
+   "sector": "Real Estate",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  },
+  {
+   "ticker": "EXR",
+   "name": "Extra Space Storage",
+   "sector": "Real Estate",
+   "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+   "broker_availability": "наличие у брокера не подтверждено"
+  }
+ ],
+ "kase_local": [
+  {
+   "ticker": "KSPI",
+   "name": "Kaspi.kz",
+   "sector": "Financials",
+   "country": "KZ",
+   "exchange": "KASE",
+   "rank_in_sector": null,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://kase.kz/en/shares/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "rank_in_sector",
+    "history_start",
+    "on_kase_global",
+    "market_cap"
+   ],
+   "note": "тикер подтверждён списком KASE (класс 1 ликвидности, торги 03.12.2026); сектор — оценка, не из источника. Депозитарные расписки на KASE: KSPId, HSBKd, KZAPd, AIRAd."
+  },
+  {
+   "ticker": "HSBK",
+   "name": "Halyk Bank",
+   "sector": "Financials",
+   "country": "KZ",
+   "exchange": "KASE",
+   "rank_in_sector": null,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://kase.kz/en/shares/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "rank_in_sector",
+    "history_start",
+    "on_kase_global",
+    "market_cap"
+   ],
+   "note": "тикер подтверждён списком KASE (класс 1 ликвидности, торги 03.12.2026); сектор — оценка, не из источника. Депозитарные расписки на KASE: KSPId, HSBKd, KZAPd, AIRAd."
+  },
+  {
+   "ticker": "KMGZ",
+   "name": "KazMunayGas (NC KazMunayGas)",
+   "sector": "Energy",
+   "country": "KZ",
+   "exchange": "KASE",
+   "rank_in_sector": null,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://kase.kz/en/shares/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "rank_in_sector",
+    "history_start",
+    "on_kase_global",
+    "market_cap"
+   ],
+   "note": "тикер подтверждён списком KASE (класс 1 ликвидности, торги 03.12.2026); сектор — оценка, не из источника. Депозитарные расписки на KASE: KSPId, HSBKd, KZAPd, AIRAd."
+  },
+  {
+   "ticker": "KZAP",
+   "name": "NAC Kazatomprom",
+   "sector": "Energy",
+   "country": "KZ",
+   "exchange": "KASE",
+   "rank_in_sector": null,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://kase.kz/en/shares/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "rank_in_sector",
+    "history_start",
+    "on_kase_global",
+    "market_cap"
+   ],
+   "note": "тикер подтверждён списком KASE (класс 1 ликвидности, торги 03.12.2026); сектор — оценка, не из источника. Депозитарные расписки на KASE: KSPId, HSBKd, KZAPd, AIRAd."
+  },
+  {
+   "ticker": "KCEL",
+   "name": "Kcell",
+   "sector": "Communication Services",
+   "country": "KZ",
+   "exchange": "KASE",
+   "rank_in_sector": null,
+   "history_start": null,
+   "on_kase_global": null,
+   "source_url": "https://kase.kz/en/shares/",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "rank_in_sector",
+    "history_start",
+    "on_kase_global",
+    "market_cap"
+   ],
+   "note": "тикер подтверждён списком KASE (класс 1 ликвидности, торги 03.12.2026); сектор — оценка, не из источника. Депозитарные расписки на KASE: KSPId, HSBKd, KZAPd, AIRAd."
+  }
+ ],
+ "extended_note": "Расширенный список — только для поиска по тикеру; наличие у брокера не подтверждено; бумага считается, если история ≥ 36 мес. (цены — fetch_prices.py)."
+}

@@ -1,0 +1,122 @@
+{
+ "as_of": "2026-12-06",
+ "source": "Vanguard: advisors.vanguard.com (коэффициенты расходов) и fund fact sheets fund-docs.vanguard.com (отчёт на 30.09.2026: дата начала, биржа, индекс)",
+ "model_version": "v6.0-draft",
+ "etfs": [
+  {
+   "ticker": "VTI",
+   "name": "Vanguard Morningstar Total Stock Market ETF",
+   "inside": "весь рынок акций США, индекс Morningstar US Total Market",
+   "currency": "USD",
+   "expense_ratio": 0.0003,
+   "inception": "2001-05-24",
+   "exchange": "NYSE Arca",
+   "benchmark": "Morningstar US Total Market Index",
+   "available_freedom": null,
+   "available_freedom_source": null,
+   "price_usd": null,
+   "price_date": null,
+   "source_url": "https://advisors.vanguard.com/investments/products/vti/vanguard-total-stock-market-etf",
+   "factsheet_url": "https://fund-docs.vanguard.com/F0970.pdf",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "price_usd",
+    "price_date",
+    "available_freedom"
+   ]
+  },
+  {
+   "ticker": "VEA",
+   "name": "Vanguard FTSE Developed Markets ETF",
+   "inside": "акции развитых рынков вне США, FTSE Developed All Cap ex US",
+   "currency": "USD",
+   "expense_ratio": 0.0003,
+   "inception": "2007-07-20",
+   "exchange": "NYSE Arca",
+   "benchmark": "FTSE Developed All Cap ex US Index",
+   "available_freedom": null,
+   "available_freedom_source": null,
+   "price_usd": null,
+   "price_date": null,
+   "source_url": "https://advisors.vanguard.com/investments/products/vea/vanguard-ftse-developed-markets-etf",
+   "factsheet_url": "https://fund-docs.vanguard.com/F0936.pdf",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "price_usd",
+    "price_date",
+    "available_freedom"
+   ]
+  },
+  {
+   "ticker": "VWO",
+   "name": "Vanguard FTSE Emerging Markets ETF",
+   "inside": "акции развивающихся рынков, FTSE Emerging Markets All Cap China A Inclusion",
+   "currency": "USD",
+   "expense_ratio": 0.0006,
+   "inception": "2005-03-04",
+   "exchange": "NYSE Arca",
+   "benchmark": "FTSE Emerging Markets All Cap China A Inclusion Index",
+   "available_freedom": null,
+   "available_freedom_source": null,
+   "price_usd": null,
+   "price_date": null,
+   "source_url": "https://advisors.vanguard.com/investments/products/vwo/vanguard-ftse-emerging-markets-etf",
+   "factsheet_url": "https://workplace.vanguard.com/assets/corp/fund_communications/pdf_publish/us-products/fact-sheet/F0964.pdf",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "price_usd",
+    "price_date",
+    "available_freedom"
+   ]
+  },
+  {
+   "ticker": "VT",
+   "name": "Vanguard Total World Stock ETF",
+   "inside": "весь мировой рынок акций (США + вне США), FTSE Global All Cap",
+   "currency": "USD",
+   "expense_ratio": 0.0006,
+   "inception": "2008-06-24",
+   "exchange": "NYSE Arca",
+   "benchmark": "FTSE Global All Cap Index",
+   "available_freedom": true,
+   "available_freedom_source": "проверено владельцем продукта 15.11.2026 (src_input/brokers.json); на официальной странице брокера не перепроверено",
+   "price_usd": null,
+   "price_date": null,
+   "source_url": "https://advisors.vanguard.com/investments/products/vt/vanguard-total-world-stock-etf",
+   "factsheet_url": "https://fund-docs.vanguard.com/F3141.pdf",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "price_usd",
+    "price_date"
+   ],
+   "recommended_for_small_budget": true
+  },
+  {
+   "ticker": "VOO",
+   "name": "Vanguard S&P 500 ETF",
+   "inside": "500 крупнейших компаний США, S&P 500",
+   "currency": "USD",
+   "expense_ratio": 0.0003,
+   "inception": "2010-09-07",
+   "exchange": "NYSE Arca",
+   "benchmark": "S&P 500 Index",
+   "available_freedom": null,
+   "available_freedom_source": null,
+   "price_usd": null,
+   "price_date": null,
+   "source_url": "https://advisors.vanguard.com/investments/products/voo/vanguard-sp-500-etf",
+   "factsheet_url": "https://fund-docs.vanguard.com/F0968.pdf",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "price_usd",
+    "price_date",
+    "available_freedom"
+   ]
+  }
+ ],
+ "small_budget_choice": {
+  "primary": "VT",
+  "alt": "VOO",
+  "why": "VT один фонд на весь мир (0,06%) — один тикер на малый бюджет, одна комиссия за сделку; VOO (0,03%) — вариант только США, дешевле по ER, но без диверсификации по миру. VT доступен во Freedom по отметке владельца."
+ }
+}

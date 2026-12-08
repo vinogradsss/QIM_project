@@ -1,0 +1,440 @@
+{
+ "as_of": "2026-12-06",
+ "source": "fbroker.kz: Приложение 3 «Тарифы» (PDF от 28.05.2026) и страница https://fbroker.kz/en/products/tariffs (Start, Academic)",
+ "model_version": "v6.0-draft",
+ "brokers": [
+  {
+   "id": "freedom_investor",
+   "name": "Freedom Broker, тариф «Investor» (по умолчанию)",
+   "segment": "physical_persons",
+   "markets": {
+    "KASE": {
+     "fee_rate": 0.00085,
+     "fee_per_share_usd": null,
+     "fee_per_order": null,
+     "min_fee": null
+    },
+    "AIX": {
+     "fee_rate": 0.00085,
+     "fee_per_share_usd": null,
+     "fee_per_order": null,
+     "min_fee": null
+    },
+    "US": {
+     "fee_rate": 0.005,
+     "fee_per_share_usd": 0.012,
+     "fee_per_order": {
+      "amount": 1.2,
+      "currency": "USD"
+     },
+     "min_fee": null,
+     "its_variant": {
+      "min_fee_usd": 0.01,
+      "fee_per_order": null
+     }
+    }
+   },
+   "monthly_fees": {
+    "subscription_usd": 0,
+    "account": null,
+    "custody": null
+   },
+   "custody_note": "счёт Euroclear: 0,3% годовых, минимум 200 EUR в месяц (только PDF); для KASE/AIX и обычного учёта не найдено",
+   "fx_conversion": null,
+   "fx_note": "спред/комиссия конвертации в тарифах не указаны; сообщается лишь, что комиссия в иной валюте считается по текущему кросс-курсу брокера",
+   "conditions": "тариф по умолчанию",
+   "example_costs": {
+    "assumption": "1 бумага в сделке; комиссия USD, формула rate*сумма+per_share*1+per_order",
+    "usd": {
+     "50": 1.462,
+     "100": 1.712,
+     "500": 3.712
+    }
+   },
+   "source_url": "https://fbroker.kz/file/2026%2F06%2F03%2F3-prilozenie-3-tarify-28052026-101623.pdf",
+   "verified_at": "2026-12-07",
+   "not_found": [
+    "fx_conversion",
+    "monthly_fees.account",
+    "monthly_fees.custody",
+    "markets.KASE.fee_per_share_usd",
+    "markets.KASE.fee_per_order",
+    "markets.KASE.min_fee",
+    "markets.AIX.fee_per_share_usd",
+    "markets.AIX.fee_per_order",
+    "markets.AIX.min_fee",
+    "markets.US.min_fee"
+   ],
+   "verified_note": "fbroker.kz/en/products/tariffs: «0.5% of the transaction amount + $0.012 per security», «Investor (default)»; Приложение 3 от 28.05.2026 — то же"
+  },
+  {
+   "id": "freedom_standard",
+   "name": "Freedom Broker, тариф «Standard»",
+   "segment": "physical_persons",
+   "markets": {
+    "KASE": {
+     "fee_rate": 0.00085,
+     "fee_per_share_usd": null,
+     "fee_per_order": null,
+     "min_fee": null
+    },
+    "AIX": {
+     "fee_rate": 0.00085,
+     "fee_per_share_usd": null,
+     "fee_per_order": null,
+     "min_fee": null
+    },
+    "US": {
+     "fee_rate": 0.0012,
+     "fee_per_share_usd": 0.0,
+     "fee_per_order": {
+      "amount": 1.2,
+      "currency": "USD"
+     },
+     "min_fee": null,
+     "its_variant": {
+      "min_fee_usd": 0.01,
+      "fee_per_order": null
+     }
+    }
+   },
+   "monthly_fees": {
+    "subscription_usd": 0,
+    "account": null,
+    "custody": null
+   },
+   "custody_note": "счёт Euroclear: 0,3% годовых, минимум 200 EUR в месяц (только PDF); для KASE/AIX и обычного учёта не найдено",
+   "fx_conversion": null,
+   "fx_note": "спред/комиссия конвертации в тарифах не указаны; сообщается лишь, что комиссия в иной валюте считается по текущему кросс-курсу брокера",
+   "conditions": "включается по решению компании/в приложении; нужны активы не менее 500 USD",
+   "example_costs": {
+    "assumption": "1 бумага в сделке; комиссия USD, формула rate*сумма+per_share*1+per_order",
+    "usd": {
+     "50": 1.26,
+     "100": 1.32,
+     "500": 1.8
+    }
+   },
+   "source_url": "https://fbroker.kz/file/2026%2F06%2F03%2F3-prilozenie-3-tarify-28052026-101623.pdf",
+   "verified_at": "2026-12-07",
+   "not_found": [
+    "fx_conversion",
+    "monthly_fees.account",
+    "monthly_fees.custody",
+    "markets.KASE.fee_per_share_usd",
+    "markets.KASE.fee_per_order",
+    "markets.KASE.min_fee",
+    "markets.AIX.fee_per_share_usd",
+    "markets.AIX.fee_per_order",
+    "markets.AIX.min_fee",
+    "markets.US.min_fee"
+   ],
+   "min_assets_usd": 500,
+   "verified_note": "fbroker.kz/en/products/tariffs: «0.12% of the transaction amount, as well as $1.2»; Приложение 3 от 28.05.2026, сноска 5: переход на Standard — при активах от 500 USD и по решению компании"
+  },
+  {
+   "id": "freedom_international",
+   "name": "Freedom Broker, тариф «International»",
+   "segment": "physical_persons",
+   "markets": {
+    "KASE": {
+     "fee_rate": 0.00085,
+     "fee_per_share_usd": null,
+     "fee_per_order": null,
+     "min_fee": null
+    },
+    "AIX": {
+     "fee_rate": 0.00085,
+     "fee_per_share_usd": null,
+     "fee_per_order": null,
+     "min_fee": null
+    },
+    "US": {
+     "fee_rate": 0.0038,
+     "fee_per_share_usd": 0.012,
+     "fee_per_order": {
+      "amount": 1.2,
+      "currency": "USD"
+     },
+     "min_fee": null,
+     "its_variant": {
+      "min_fee_usd": 0.01,
+      "fee_per_order": null
+     }
+    }
+   },
+   "monthly_fees": {
+    "subscription_usd": 0,
+    "account": null,
+    "custody": null
+   },
+   "custody_note": "счёт Euroclear: 0,3% годовых, минимум 200 EUR в месяц (только PDF); для KASE/AIX и обычного учёта не найдено",
+   "fx_conversion": null,
+   "fx_note": "спред/комиссия конвертации в тарифах не указаны; сообщается лишь, что комиссия в иной валюте считается по текущему кросс-курсу брокера",
+   "conditions": "по решению компании",
+   "example_costs": {
+    "assumption": "1 бумага в сделке; комиссия USD, формула rate*сумма+per_share*1+per_order",
+    "usd": {
+     "50": 1.402,
+     "100": 1.592,
+     "500": 3.112
+    }
+   },
+   "source_url": "https://fbroker.kz/file/2026%2F06%2F03%2F3-prilozenie-3-tarify-28052026-101623.pdf",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "fx_conversion",
+    "monthly_fees.account",
+    "monthly_fees.custody",
+    "markets.KASE.fee_per_share_usd",
+    "markets.KASE.fee_per_order",
+    "markets.KASE.min_fee",
+    "markets.AIX.fee_per_share_usd",
+    "markets.AIX.fee_per_order",
+    "markets.AIX.min_fee",
+    "markets.US.min_fee"
+   ]
+  },
+  {
+   "id": "freedom_investment_subscription",
+   "name": "Freedom Broker, «Investment Subscription»",
+   "segment": "physical_persons",
+   "markets": {
+    "KASE": {
+     "fee_rate": 0.00085,
+     "fee_per_share_usd": null,
+     "fee_per_order": null,
+     "min_fee": null
+    },
+    "AIX": {
+     "fee_rate": 0.00085,
+     "fee_per_share_usd": null,
+     "fee_per_order": null,
+     "min_fee": null
+    },
+    "US": {
+     "fee_rate": 0.002,
+     "fee_per_share_usd": 0.0,
+     "fee_per_order": {
+      "amount": 1.2,
+      "currency": "USD"
+     },
+     "min_fee": null,
+     "its_variant": {
+      "min_fee_usd": 0.01,
+      "fee_per_order": null
+     }
+    }
+   },
+   "monthly_fees": {
+    "subscription_usd": 10,
+    "account": null,
+    "custody": null
+   },
+   "custody_note": "счёт Euroclear: 0,3% годовых, минимум 200 EUR в месяц (только PDF); для KASE/AIX и обычного учёта не найдено",
+   "fx_conversion": null,
+   "fx_note": "спред/комиссия конвертации в тарифах не указаны; сообщается лишь, что комиссия в иной валюте считается по текущему кросс-курсу брокера",
+   "conditions": "абонплата 10 USD/мес",
+   "example_costs": {
+    "assumption": "1 бумага в сделке; комиссия USD, формула rate*сумма+per_share*1+per_order",
+    "usd": {
+     "50": 1.3,
+     "100": 1.4,
+     "500": 2.2
+    }
+   },
+   "source_url": "https://fbroker.kz/file/2026%2F06%2F03%2F3-prilozenie-3-tarify-28052026-101623.pdf",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "fx_conversion",
+    "monthly_fees.account",
+    "monthly_fees.custody",
+    "markets.KASE.fee_per_share_usd",
+    "markets.KASE.fee_per_order",
+    "markets.KASE.min_fee",
+    "markets.AIX.fee_per_share_usd",
+    "markets.AIX.fee_per_order",
+    "markets.AIX.min_fee",
+    "markets.US.min_fee"
+   ]
+  },
+  {
+   "id": "freedom_traders_subscription",
+   "name": "Freedom Broker, «Trader's Subscription»",
+   "segment": "physical_persons",
+   "markets": {
+    "KASE": {
+     "fee_rate": 0.00085,
+     "fee_per_share_usd": null,
+     "fee_per_order": null,
+     "min_fee": null
+    },
+    "AIX": {
+     "fee_rate": 0.00085,
+     "fee_per_share_usd": null,
+     "fee_per_order": null,
+     "min_fee": null
+    },
+    "US": {
+     "fee_rate": 0.002,
+     "fee_per_share_usd": 0.0,
+     "fee_per_order": {
+      "amount": 1.2,
+      "currency": "USD"
+     },
+     "min_fee": null,
+     "its_variant": {
+      "min_fee_usd": 0.01,
+      "fee_per_order": null
+     }
+    }
+   },
+   "monthly_fees": {
+    "subscription_usd": 35,
+    "account": null,
+    "custody": null
+   },
+   "custody_note": "счёт Euroclear: 0,3% годовых, минимум 200 EUR в месяц (только PDF); для KASE/AIX и обычного учёта не найдено",
+   "fx_conversion": null,
+   "fx_note": "спред/комиссия конвертации в тарифах не указаны; сообщается лишь, что комиссия в иной валюте считается по текущему кросс-курсу брокера",
+   "conditions": "абонплата 35 USD/мес",
+   "example_costs": {
+    "assumption": "1 бумага в сделке; комиссия USD, формула rate*сумма+per_share*1+per_order",
+    "usd": {
+     "50": 1.3,
+     "100": 1.4,
+     "500": 2.2
+    }
+   },
+   "source_url": "https://fbroker.kz/file/2026%2F06%2F03%2F3-prilozenie-3-tarify-28052026-101623.pdf",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "fx_conversion",
+    "monthly_fees.account",
+    "monthly_fees.custody",
+    "markets.KASE.fee_per_share_usd",
+    "markets.KASE.fee_per_order",
+    "markets.KASE.min_fee",
+    "markets.AIX.fee_per_share_usd",
+    "markets.AIX.fee_per_order",
+    "markets.AIX.min_fee",
+    "markets.US.min_fee"
+   ]
+  },
+  {
+   "id": "freedom_start",
+   "name": "Freedom Broker, тариф «Start»",
+   "segment": "physical_persons",
+   "markets": {
+    "KASE": {
+     "fee_rate": null,
+     "fee_per_share_usd": null,
+     "fee_per_order": null,
+     "min_fee": null
+    },
+    "AIX": {
+     "fee_rate": null,
+     "fee_per_share_usd": null,
+     "fee_per_order": null,
+     "min_fee": null
+    },
+    "US": {
+     "fee_rate": 0.0005,
+     "fee_per_share_usd": null,
+     "fee_per_order": null,
+     "min_fee": null,
+     "its_variant": null
+    }
+   },
+   "monthly_fees": {
+    "subscription_usd": 0,
+    "account": null,
+    "custody": null
+   },
+   "custody_note": null,
+   "fx_conversion": null,
+   "fx_note": "спред/комиссия конвертации в тарифах не указаны; сообщается лишь, что комиссия в иной валюте считается по текущему кросс-курсу брокера",
+   "conditions": "только первый месяц; абонплаты нет; per_order/per_share в источнике не указаны",
+   "example_costs": {
+    "assumption": "только процентная часть 0,05%; доп. сборы в источнике не указаны; действует только первый месяц",
+    "usd": {
+     "50": 0.025,
+     "100": 0.05,
+     "500": 0.25
+    }
+   },
+   "source_url": "https://fbroker.kz/en/products/tariffs",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "markets.KASE",
+    "markets.AIX",
+    "markets.US.fee_per_share_usd",
+    "markets.US.fee_per_order",
+    "markets.US.min_fee",
+    "fx_conversion",
+    "monthly_fees.account",
+    "monthly_fees.custody"
+   ]
+  },
+  {
+   "id": "freedom_academic",
+   "name": "Freedom Broker, тариф «Academic»",
+   "segment": "physical_persons",
+   "markets": {
+    "KASE": {
+     "fee_rate": null,
+     "fee_per_share_usd": null,
+     "fee_per_order": null,
+     "min_fee": null
+    },
+    "AIX": {
+     "fee_rate": null,
+     "fee_per_share_usd": null,
+     "fee_per_order": null,
+     "min_fee": null
+    },
+    "US": {
+     "fee_rate": 0.001,
+     "fee_per_share_usd": 0.012,
+     "fee_per_order": {
+      "amount": 1.2,
+      "currency": "USD"
+     },
+     "min_fee": null,
+     "its_variant": null
+    }
+   },
+   "monthly_fees": {
+    "subscription_usd": null,
+    "account": null,
+    "custody": null
+   },
+   "custody_note": null,
+   "fx_conversion": null,
+   "fx_note": "спред/комиссия конвертации в тарифах не указаны; сообщается лишь, что комиссия в иной валюте считается по текущему кросс-курсу брокера",
+   "conditions": "3 месяца",
+   "example_costs": {
+    "assumption": "1 бумага в сделке; комиссия USD, формула rate*сумма+per_share*1+per_order",
+    "usd": {
+     "50": 1.262,
+     "100": 1.312,
+     "500": 1.712
+    }
+   },
+   "source_url": "https://fbroker.kz/en/products/tariffs",
+   "verified_at": "2026-12-06",
+   "not_found": [
+    "markets.KASE",
+    "markets.AIX",
+    "markets.US.min_fee",
+    "monthly_fees",
+    "fx_conversion"
+   ]
+  }
+ ],
+ "cheap_small_orders": "freedom_standard",
+ "cheap_small_orders_note": "Среди постоянных тарифов Standard дешевле для 50-500 USD (1,26/1,32/1,80 USD), но требует активов от 500 USD и включается по решению/в приложении; Start дешевле, но только первый месяц. Без условия активов лучший доступный: Investment Subscription 1,30/1,40/2,20 + 10 USD/мес — хуже Standard; Investor 1,46/1,71/3,71.",
+ "tax": null,
+ "model_tariff": "freedom_investor",
+ "model_tariff_note": "Утверждено владельцем 08.12.2026, 23:30 (DECISIONS.md): тариф модели — Freedom Investor (0,5 % + $0,012 за бумагу + $1,2 за поручение). Standard требует активов от $500 и включается по решению брокера — новому клиенту не гарантирован."
+}
