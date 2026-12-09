@@ -36,6 +36,10 @@ async function init() {
   const ln = $("#lang"); ln.textContent = LANG === "en" ? "RU" : "EN"; ln.href = LANG === "en" ? "?lang=ru" : "?lang=en";
   const v5 = $("[data-v5]"); if (v5 && LANG === "en") v5.textContent = "Plan v5";
   const an = $("[data-analysis]"); if (an && LANG === "en") an.textContent = "Analysis";
+  if (LANG === "en") {                                      // приёмка Т 5.5 №7: подписи для экранного диктора
+    const nav = $("header nav"); if (nav) nav.setAttribute("aria-label", "Sections");
+    const th = $("#theme"); if (th) { th.setAttribute("aria-label", "Toggle theme"); th.title = "Toggle theme"; }
+  }
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
   RAW = await loadRaw();
   banner();
@@ -123,12 +127,14 @@ function readStep1() {
   for (const id of ["g", "ty", "tm", "a0", "cu"]) $(`#${id}`).removeAttribute("aria-invalid");
   $("#term-help").classList.toggle("err", err === "s1.err.term");
   if (err) {
-    const field = { "s1.err.term": ["ty", "tm"], "s1.err.goal": ["g"], "s1.err.negative": ["a0", "cu"], "s1.err.contrib_needed": ["cu"] }[err] || [];
+    const neg = [...(!(s.A0 >= 0) ? ["a0"] : []), ...(s.cUser !== null && !(s.cUser >= 0) ? ["cu"] : [])];      // только поле с ошибкой (Т 5.5 №6)
+    const field = { "s1.err.term": ["ty", "tm"], "s1.err.goal": ["g"], "s1.err.negative": neg, "s1.err.contrib_needed": ["cu"] }[err] || [];
     for (const id of field) $(`#${id}`).setAttribute("aria-invalid", "true");
     msg.textContent = t(err); msg.hidden = false;
     return false;
   }
-  msg.hidden = true;
+  if (s.G > 0 && s.A0 >= s.G) { msg.textContent = t("s1.info.start_covers"); msg.hidden = false; msg.classList.add("info"); }    // Т 5.5 №5
+  else { msg.hidden = true; msg.classList.remove("info"); }
   return true;
 }
 
@@ -187,7 +193,7 @@ async function renderSelf() {
 }
 
 // ---------- расчёт ----------
-let POOL = null;
+let POOL = null, RUN = 0;                                  // RUN — номер расчёта: ответы старого расчёта не рисуются (Т 5.5 №4)
 const LOCAL_SHARED = { sets: new Map(), bases: new Map() };
 async function run() {
   const s = state;
@@ -196,7 +202,8 @@ async function run() {
   for (const k of [1, 2, 3]) $(`#step${k}`).hidden = true;
   for (const li of document.querySelectorAll("#steps li")) li.toggleAttribute("aria-current", li.dataset.step === "4");
   const pr = $("#progress"); pr.hidden = false; $("#result").hidden = true; $("#plan").hidden = true;
-  $("#progress-text").textContent = t("progress", { i: 1, n: "…" });
+  const my = ++RUN;
+  $("#progress-text").textContent = t("progress", { i: 1, n: "…" }).replace(/……$/, "…");
   let pool;
   try {                                                       // потоки и сценарии — на всю сессию страницы (пересчёт быстрее)
     if (POOL && POOL.reinit) pool = POOL.reinit(input);
@@ -206,16 +213,20 @@ async function run() {
   try {
     const res = await calculate(pool, input, {
       onProgress: (p) => {
+        if (my !== RUN) return;
         const i = Math.min(p.n, Math.max(1, Math.ceil((p.done / p.total) * p.n)));
         $("#progress-text").textContent = t("progress", { i, n: p.n });
         $("#progress-bar").style.width = `${Math.min(100, (100 * p.done) / p.total)}%`;
       },
-      onPartial: (r) => { render(r, input); },
+      onPartial: (r) => { if (my === RUN) render(r, input); },
     });
+    if (my !== RUN) return;
     if (!res.ok) throw new Error(res.error ? t(res.error) : res.reason);
     pr.hidden = true;
     render(res, input);
   } catch (e) {
+    if (my !== RUN) return;
+    const part = document.querySelector("#result .partial"); if (part) part.remove();
     pr.hidden = false;
     $("#progress-text").textContent = t("error.generic", { reason: e.message || String(e) });
     if (pool === POOL) { POOL.close(); POOL = null; }          // поток упал — в следующий раз новые потоки
@@ -223,7 +234,10 @@ async function run() {
 }
 
 // ---------- 4.5 результат ----------
-const prodOf = (id) => RAW.deposits.products.find((p) => p.id === id) || { name: id };
+const prodOf = (id) => {
+  const p = RAW.deposits.products.find((x) => x.id === id) || { name: id };
+  return LANG === "en" && p.name_en ? { ...p, name: p.name_en } : p;       // name_en — от М (Т 5.5 №7)
+};
 const mixText = (w) => (w.kase > 0 ? t("r.mix.kase", { dep: Math.round(w.dep * 100), etf: Math.round(w.etf * 100), kase: Math.round(w.kase * 100) })
                                    : t("r.mix", { dep: Math.round(w.dep * 100), etf: Math.round(w.etf * 100), stk: Math.round(w.stk * 100) }));
 const nameOf = (c) => (c.candidate_id === "SELF" ? `${t("s3.self")}: ${mixText(c.weights).replace(/^[^:]*:\s*/, "")}` : c.candidate_id === "D100" ? t("r.alt.deposit") : c.kind === "v5" ? `${c.candidate_id} · ${t("r.alt.v5")}` : mixText(c.weights).replace(/^[^:]*:\s*/, ""));
@@ -242,13 +256,14 @@ function render(res, input) {
   const r = $("#result");
   r.hidden = false;
   r.innerHTML = `<div class="page-title"><h1 style="font-size:clamp(28px,3.5vw,44px)">${esc(t("r.title"))}</h1><button class="v6-btn ghost" id="edit">${esc(t("nav.edit"))}</button></div>
+  ${input.A0 >= input.G ? `<p class="v6-note">${esc(t("s1.info.start_covers"))}</p>` : ""}
   ${res.k3_none ? `<p class="v6-note">${esc(t("r.k3.none", { q: Math.round(q * 100) }))}</p>` : ""}
   <div class="hero v6-hero"><p class="lead">${esc(lead)}</p><span class="amount">${big}</span>
     <div class="mixbar" aria-hidden="true">${seg.map(([k, c]) => (W[k] > 0 ? `<i style="width:${W[k] * 100}%;background:${c}"></i>` : "")).join("")}</div>
     <ul><li>${esc(mixText(W))}</li><li>${esc(t("r.bad", { p10: int(w.wealth_p10) }))}</li><li>${esc(t("r.mid", { p50: int(w.wealth_p50) }))}</li>
     <li>${esc(t("r.worst", { w: pct(w.worst10_goal_share) }))}</li><li>${esc(t("r.band", { p10: int(w.wealth_p10), p90: int(w.wealth_p90) }))}</li>
     <li>${esc(t("r.real", { real: int(w.wealth_p50_today) }))}</li><li>${esc(t("taxes"))}</li></ul>
-    ${res.tie ? `<p class="tie">${esc(t("r.tie"))}</p>` : ""}${res.partial ? `<p class="partial">${esc(t("progress", { i: "…", n: "…" }))}</p>` : ""}
+    ${res.tie ? `<p class="tie">${esc(t("r.tie"))}</p>` : ""}${res.partial ? `<p class="partial">${esc(t("progress", { i: "…", n: (res.candidates || []).length || "…" }))}</p>` : ""}
   </div>
   <div class="v6-meta">${depositCard(w)}${secsCard(w)}</div>
   <div class="section-title"><h2>${esc(t("r.alt.title"))}</h2></div>
@@ -308,16 +323,29 @@ function renderPlan(res, input) {
   const ev = ((res.self ? res.self.plan : res.plan) || {}).events || [];
   const market = w.weights.dep < 1 && w.secs && w.secs.length;
   if (input.A0 > 0 && dep) rows.push([t("p.m0"), t("p.m0.dep", { product: dep.name, bank: dep.bank, term: w.deposit.term, amount: int(input.A0 * w.weights.dep) }), src(dep), 0]);
+  // старт 0 (Т 5.5 №1): вклад открывается, когда набирается мин. сумма — месяц первого события «открыть вклад» основного банка
+  const open1 = input.A0 > 0 ? null : ev.find((e) => e.kind === "plan" && e.text === "открыть вклад" && (!dep || !e.bank || e.bank === dep.bank));
+  if (open1 && dep) rows.push([t("p.buy", { m: `${open1.m} (${monthName(open1.m)})` }), t("p.m0.dep", { product: dep.name, bank: dep.bank, term: w.deposit.term, amount: int(open1.amount) }), src(dep), open1.m - 0.5]);
   for (const e of ev.filter((e) => e.kind === "buy" && e.m === 0)) rows.push([t("p.m0"), t("p.m0.broker", { n: e.n, ticker: e.id }), src(null), 0]);
   if (c > 0 && dep) {
-    rows.push([t("p.monthly"), t("p.monthly.dep", { product: dep.name, amount: int(market ? c * w.weights.dep : c) }), src(dep), 1, "monthly"]);
+    rows.push([t("p.monthly"), t("p.monthly.dep", { product: dep.name, amount: int(market ? c * w.weights.dep : c) }), src(dep), open1 ? open1.m : 1, "monthly"]);
     if (market) rows.push([t("p.monthly"), t("p.monthly.save", { product: prodOf("kaspi_deposit").name, amount: int(c * (1 - w.weights.dep)), ticker: w.secs.map((s) => s.id).join(", ") }), src(prodOf("kaspi_deposit")), 1, "monthly"]);
   }
   const buys = ev.filter((e) => e.kind === "buy" && e.m > 0).slice(0, 6);
   for (const e of buys) rows.push([t("p.buy", { m: `${e.m} (${monthName(e.m)})` }), t("p.buy.do", { n: e.n, ticker: e.id, amount: int(e.kzt) }), src(null), e.m]);
-  for (const e of ev.filter((e) => e.kind === "plan" && e.text === "продление").slice(0, 4))
-    rows.push([t("p.term_end", { product: dep ? dep.name : "", month: monthName(e.m) }), t("p.term_end.do", { rate: pct(w.deposit.rate, 2) }), src(dep), e.m]);
-  for (const e of ev.filter((e) => e.kind === "kdif")) rows.push([t("p.kdif", { bank: e.bank }), t("p.kdif.do", { bank2: e.bank2, product2: e.product2 }), src(dep), e.m]);
+  // концы срока (Т 5.5 №2): все «продление» и «переоткрыть вклад»; больше 4 — одна строка со списком месяцев
+  const ends = ev.filter((e) => e.kind === "plan" && (e.text === "продление" || e.text === "переоткрыть вклад") && e.m < Hm);
+  const endMs = [...new Set(ends.map((e) => e.m))].sort((a, b) => a - b);
+  if (endMs.length > 4) rows.push([t("p.term_end", { product: dep ? dep.name : "", month: endMs.map(monthName).join(", ") }), t("p.term_end.do", { rate: pct(w.deposit.rate, 2) }), src(dep), endMs[0]]);
+  else for (const m of endMs) rows.push([t("p.term_end", { product: dep ? dep.name : "", month: monthName(m) }), t("p.term_end.do", { rate: pct(w.deposit.rate, 2) }), src(dep), m]);
+  // смена банка КФГД (Т 5.5 №3): источник — новый банк
+  for (const e of ev.filter((e) => e.kind === "kdif")) rows.push([t("p.kdif", { bank: e.bank }), t("p.kdif.do", { bank2: e.bank2, product2: e.product2 }), src(e.product2_id ? prodOf(e.product2_id) : dep), e.m]);
+  // «Выберу сам», срок не к цели (Т 5.5 №8): строка досрочного закрытия в месяц события (текст М — p.early, пока его нет — self.warn.term)
+  if (res.self && res.self.early) {
+    const se = res.self.early, early = se.early_rate !== null ? `${pct(se.early_rate, 2)} %` : t("card.not_found");
+    const doTxt = T["p.early.do"] ? t("p.early.do", { product: dep ? dep.name : "", early }) : t("self.warn.term", { term: se.term, early });
+    rows.push([T["p.early"] ? t("p.early", { month: monthName(se.m) }) : t("p.buy", { m: `${se.m} (${monthName(se.m)})` }), doTxt, src(dep), se.m]);
+  }
   for (const x of (w.warnings || []).filter((x) => x.key === "p.kdif.short")) rows.push([t("p.m0"), t("p.kdif.short", { amount: int(x.amount) }), "kdif.kz", 0]);
   if (market && Hm - 13 > 12) rows.push([t("p.rebal", { month: monthName(12) }), t("p.rebal.do"), "", 12, "yearly"]);
   rows.push([t("p.nbk"), t("p.nbk.do"), "nationalbank.kz", 1]);

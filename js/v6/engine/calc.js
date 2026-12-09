@@ -141,7 +141,7 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S, shared = null
           trAlloc.push({ spec: sp2, amount: amt }); room -= amt * gAt(sp2, trM, trM); peak += amt * gAt(sp2, trM, trM); trOver += amt * gAt(sp2, trM, trM); amt = 0;
           break;
         }
-        events.push({ m: trM, kind: "kdif", bank: cur.product.bank, bank2: nx.product.bank, product2: nx.product.name || nx.product.id });
+        events.push({ m: trM, kind: "kdif", bank: cur.product.bank, bank2: nx.product.bank, product2: nx.product.name || nx.product.id, product2_id: nx.product.id });
         chain.push({ spec: nx, from: trM }); used.add(nx.product.bank);
         cur = nx; curFrom = trM; room = KDIF_SHARE * limitOf(nx.product);
       }
@@ -161,7 +161,7 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S, shared = null
         if (!nx) { room -= amt * g(cur, m); peak += amt * g(cur, m); break; }        // банков не хватает: остаток в последнем
         if (m === 0) start0[chain.length - 1] = fit / byM.get(0);
         peak += fit * g(cur, m); amt -= fit;
-        events.push({ m, kind: "kdif", bank: cur.product.bank, bank2: nx.product.bank, product2: nx.product.name || nx.product.id });
+        events.push({ m, kind: "kdif", bank: cur.product.bank, bank2: nx.product.bank, product2: nx.product.name || nx.product.id, product2_id: nx.product.id });
         chain.push({ spec: nx, from: m === 0 ? 0 : m }); used.add(nx.product.bank);
         if (m === 0) start0.push(1);                       // доля последнего банка уточняется на следующем круге
         cur = nx; curFrom = m; room = KDIF_SHARE * limitOf(nx.product);
