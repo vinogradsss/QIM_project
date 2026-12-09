@@ -87,6 +87,14 @@ export function makeScenarios(series, H, { S = PATHS, seed = SEED, ppp = null } 
   return { S, H, rows, z5, z7, z9, zStock, kRows, zKase, drift: d, path };
 }
 
+/** Одна бумага KASE j (2.2 §4) в сценарии s → out (доходности месяцев 1…H, в тенге). */
+export function kaseStock(series, set, s, row, j, out) {
+  const K = series.kase8, P = series.params, H = out.length, zK = P.SE_K * set.z9[s] - P.MU0_kase;
+  const gr = set.kRows(K.group[j]), e = K.resid[j], base = K.mu[j] + K.sem[j] * set.zKase(j)[s], b = K.beta[j];
+  for (let t = 0; t < H; t++) out[t] = base + b * (series.kv[row[t]] + zK) + e[gr[s * H + t]];
+  return out;
+}
+
 /** KASE-часть сценария s (2.2 §4, как v5-freeze-5 M4/M5): 8 бумаг поровну, r_j = μ_j + β*_j·(kv[r] − MU0 + SE_K·z9) + se_mean_e_j·dj + E_j[ρ_g].
  *  row — строки окна сценария (поток 0); out — Float64Array H. Эталон spec/ref_2_2_kase.py. */
 export function kasePart(series, set, s, row, out) {

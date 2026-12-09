@@ -288,7 +288,7 @@ function depositCard(w) {
 
 function secsCard(w) {
   if (!w.secs || !w.secs.length) return "";
-  return `<article class="paper"><h3>Freedom · Investor</h3><div class="v6-secs">${w.secs.map((s) => `<span title="${esc(s.note || "")}">${esc(s.id)} · ${pct(s.share * (s.cls === "etf" ? w.weights.etf : w.weights.stk))} %</span>`).join("")}</div>
+  return `<article class="paper"><h3>Freedom · Investor</h3><div class="v6-secs">${w.secs.map((s) => `<span title="${esc(s.note || "")}">${esc(s.id)} · ${pct(s.share * (s.cls === "etf" ? w.weights.etf : s.cls === "kase" ? w.weights.kase : w.weights.stk))} %</span>`).join("")}</div>
   ${w.secs.some((s) => s.note) ? `<p class="v6-help">${esc(t("card.stk.freedom.unconfirmed"))}</p>` : ""}</article>`;
 }
 

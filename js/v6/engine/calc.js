@@ -2,7 +2,7 @@
 // точный поиск (2.6 §3) — только для финалистов (победитель, ничьи, альтернативы 3.4 §3, D100), показатели 2.7 — для показанных.
 // Без DOM. «Мир» одного ввода (makeWorld) детерминирован по номеру сценария s, поэтому его можно резать по потокам (worker.js):
 // каждый поток считает свой срез сценариев [s0, s1), оркестратор склеивает массивы W и считает квантили на всех S.
-import { makeScenarios, fxPath, toniaOnDate, kasePart, PATHS } from "./scenarios.js";
+import { makeScenarios, fxPath, toniaOnDate, kasePart, kaseStock, PATHS } from "./scenarios.js";
 import { runScenario, TRANSITION } from "./portfolio.js";
 import { monthlyRate, spreadFor, kdifLimit, fitsTerm, FLOOR } from "./deposit.js";
 import { INVESTOR, MIN_PRICE } from "./securities.js";
@@ -73,7 +73,7 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S, shared = null
     const med = medTonia(), fxLog = Float64Array.from(set.drift), liqM = new Float64Array(H + 1);
     for (let m = 1; m <= H; m++) liqM[m] = liquid ? monthlyRate(Math.max(FLOOR, med[m - 1] + liquid.spread)) : 0;
     expScMemo = { med, fx: fxPath(FX0, fxLog), toniaAt: (m) => med[Math.max(0, Math.min(H, m))], liqMonthly: liqM, rKase: new Float64Array(H).fill(series.kase8.mu_bar),
-                  ret: (sec) => new Float64Array(H).fill(sec.cls === "stk" ? series.stocks[sec.id].mu : P.CEN) };
+                  ret: (sec) => new Float64Array(H).fill(sec.cls === "stk" ? series.stocks[sec.id].mu : sec.cls === "kase" ? series.kase8.mu[sec.k] : P.CEN) };
     return expScMemo;
   };
 
@@ -200,7 +200,10 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S, shared = null
     const etfPart = w.etf > 0 ? etfSet(etfs, { etfMonthlyKzt: c * w.etf, fx0: FX0 }) : [];
     const bank1 = pickDeposit(products, { H, goalType, firstAmount: Math.max(A0 * w.dep, c * w.dep), kdifLimits: limits }) ||
                   (liqP ? { product: liqP, rate: liqP.terms[0].gesv, term: liqP.terms[0].months } : null);
-    const base = { H, A0, w, secs: [...etfPart, ...stocks], tariff: INVESTOR, bank1, transition, liquid, floor: FLOOR };
+    // KASE-часть M4/M5 (2.2 §4, 2.4): 8 бумаг поровну, целыми лотами через копилки, цена в ₸ (p0 М), комиссия KASE
+    const kaseSecs = w.kase > 0 ? series.kase8.ids.map((id, k) => ({ id: series.kase8.ticker[k], cls: "kase", k, share: 1 / series.kase8.ids.length,
+                                                                       P0: series.kase8.p0[k], lot: series.kase8.lot[k], er: 0 })) : [];
+    const base = { H, A0, w, secs: [...etfPart, ...stocks, ...kaseSecs], tariff: INVESTOR, bank1, transition, liquid, floor: FLOOR };
     const k = bank1 ? kdifChain(base, c) : { chain: [], start0: null, events: [], warnings: [] };
     const cfg = { ...base, chain: k.chain, start0: k.start0, trAlloc: k.trAlloc || null, labels, kdif: k, warnings: [...warnings, ...k.warnings],
                   sig: JSON.stringify([w, base.secs.map((s) => s.id), bank1 && bank1.product.id]) };
@@ -261,12 +264,14 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S, shared = null
       if (sec.cls === "etf") {
         const dev = series.etf_dev[sec.id];
         for (let t = 0; t < H; t++) out[t] = b.bas[t] + dev[b.row[t]];
+      } else if (sec.cls === "kase") {
+        kaseStock(series, set, s, b.row, sec.k, out);
       } else {
         const st = series.stocks[sec.id], dj = st.se_mean_e * set.zStock(st.j)[s];
         for (let t = 0; t < H; t++) out[t] = st.mu + st.beta_star * (b.bas[t] - CEN) + dj + st.e[b.row[t]];
       }
     });
-    const rKase = cfg.w.kase > 0 ? kasePart(series, set, s, b.row, buf.k) : null;     // 2.2 §4: 8 бумаг KASE поровну
+    const rKase = cfg.w.kase > 0 && !cfg.secs.some((x) => x.cls === "kase") ? kasePart(series, set, s, b.row, buf.k) : null;     // без лотов — часть целиком
     return { fx: b.fx, toniaAt: b.toniaAt, liqMonthly: b.liqMonthly, r: buf.r, rKase, infl: b.infl };
   }
 

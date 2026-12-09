@@ -119,7 +119,7 @@ export function kdifSwitchMonth({ A0, c, wDep, H, gesv, limit, share = 0.8 }) {
 export function runScenario(cfg, sc, c) {
   const { H, A0 = 0, tariff = Sec.INVESTOR, floor = FLOOR } = cfg;
   const events = cfg.trace ? [] : null;
-  const hasKase = (cfg.w.kase || 0) > 0 && !!sc.rKase;
+  const hasKase = (cfg.w.kase || 0) > 0 && (!!sc.rKase || (cfg.secs || []).some((s) => s.cls === "kase"));
   const depOnly = H - TRANSITION < 1 || cfg.w.dep >= 1 || ((!cfg.secs || cfg.secs.length === 0) && !hasKase);
   let w = depOnly ? { dep: 1, etf: 0, stk: 0, kase: 0 } : { kase: 0, ...cfg.w };
   let kaseVal = 0;
@@ -147,7 +147,10 @@ export function runScenario(cfg, sc, c) {
   const wfee = cfg.liquid && cfg.liquid.withdrawal_fee && cfg.liquid.withdrawal_fee.pct ? cfg.liquid.withdrawal_fee.pct : 0;
   let liq = 0, liqThisMonth = 0, feesBroker = 0, feesWithdraw = 0, toGoal = 0;
   // одна форма объекта для всех бумаг (ETF и акции приходят с разными полями) — горячий цикл остаётся мономорфным
-  const secs = depOnly ? [] : cfg.secs.map((s, j) => ({ id: s.id, cls: s.cls, share: s.share, P0: s.P0, er: s.er || 0, j, n: 0, K: 0, P: s.P0, erf: Sec.erFactor(s.er), erCum: 1 }));
+  // KASE (2.4 §6): цена в ₸ (курс не нужен — fxOf = 1), покупка целыми лотами, комиссия KASE_FEE от суммы
+  const secs = depOnly ? [] : cfg.secs.map((s, j) => ({ id: s.id, cls: s.cls, share: s.share, P0: s.P0, er: s.er || 0, j, n: 0, K: 0, P: s.P0, erf: Sec.erFactor(s.er), erCum: 1,
+                                                         kzt: s.cls === "kase", lot: s.lot || 1 }));
+  const kaseLots = secs.some((s) => s.kzt);
   const V = new Float64Array(H + 1), F = new Float64Array(H + 1);
   const fx0 = sc.fx[0];
 
@@ -159,17 +162,18 @@ export function runScenario(cfg, sc, c) {
     if (flows && amount > 0) flows.push({ m, amount });
     const left = depBank(m).place(m, amount); liq += left; liqThisMonth += left;
   };
-  const secValue = (s, fx) => s.n * s.P * s.erCum * fx;
+  const secValue = (s, fx) => s.n * s.P * s.erCum * (s.kzt ? 1 : fx);
   const classValues = (fx) => {
     let dep = liq, etf = 0, stk = 0; const kase = kaseVal;
     for (const b of banks) dep += b.value();
-    for (const s of secs) { const v = secValue(s, fx) + s.K; if (s.cls === "etf") etf += v; else stk += v; }
-    return { dep, etf, stk, kase, total: dep + etf + stk + kase };
+    let kz = 0;
+    for (const s of secs) { const v = secValue(s, fx) + s.K; if (s.cls === "etf") etf += v; else if (s.kzt) kz += v; else stk += v; }
+    return { dep, etf, stk, kase: kase + kz, total: dep + etf + stk + kase + kz };
   };
   /** Деньги в рыночный класс: в копилку бумаги с наибольшим недобором (внутри класса, по целевым долям бумаг). */
   const toMarket = (cls, amount, fx) => {
     if (amount <= 0) return;
-    if (cls === "kase") { kaseVal += amount * (1 - KASE_FEE); feesBroker += amount * KASE_FEE; return; }
+    if (cls === "kase" && !kaseLots) { kaseVal += amount * (1 - KASE_FEE); feesBroker += amount * KASE_FEE; return; }
     let best = null, bestGap = -Infinity, clsVal = 0;
     for (const s of secs) if (s.cls === cls) clsVal += secValue(s, fx) + s.K;
     for (const s of secs) {
@@ -181,6 +185,14 @@ export function runScenario(cfg, sc, c) {
   };
   const buyAll = (m, fx) => {
     for (const s of secs) {
+      if (s.kzt) {                                                   // KASE: n лотов, (n·lot·P)·(1 + fee) ≤ K
+        const lotKzt = s.P * s.lot, nl = Math.floor(s.K / (lotKzt * (1 + KASE_FEE)));
+        if (nl <= 0) continue;
+        const amt = nl * lotKzt, f = amt * KASE_FEE, wf = wfee ? wfee * Math.min(amt + f, liqThisMonth) : 0;
+        s.n += nl * s.lot; s.K -= amt + f + wf; feesBroker += f; feesWithdraw += wf;
+        if (events) events.push({ m, kind: "buy", id: s.id, n: nl * s.lot, kzt: amt + f });
+        continue;
+      }
       const unit = s.P * s.erCum * fx;
       if (s.K <= 0 || s.K < unit) continue;                         // не хватает даже на одну бумагу без комиссии (быстрый пропуск)
       const nm = s.P * s.erCum >= Sec.MIN_PRICE ? Sec.nMin(s.P * s.erCum, tariff) : null;
@@ -194,6 +206,7 @@ export function runScenario(cfg, sc, c) {
     }
   };
   const sellShares = (s, n, fx) => {
+    if (s.kzt) { const amt = n * s.P, f = amt * KASE_FEE; s.n -= n; feesBroker += f; return amt - f; }
     const r = Sec.sell(n, s.P * s.erCum, fx, tariff);
     s.n -= n; feesBroker += r.feeKzt;
     return r.proceedsKzt;
@@ -242,17 +255,18 @@ export function runScenario(cfg, sc, c) {
       const v = classValues(fx);
       if (outOfBand(v, w)) {
         let cash = 0;
-        for (const cls of ["etf", "stk"]) {                                   // продать перевес бумаг
+        for (const cls of kaseLots ? ["etf", "stk", "kase"] : ["etf", "stk"]) {     // продать перевес бумаг
           let excess = v[cls] - v.total * w[cls];
           for (const s of secs) {
             if (s.cls !== cls || excess <= 0) continue;
             if (s.K > 0) { const k = Math.min(s.K, excess); s.K -= k; cash += k; excess -= k; }
-            const unit = s.P * s.erCum * fx;
-            const n = Math.min(s.n, Math.floor(excess / unit));
+            const unit = s.P * s.erCum * (s.kzt ? 1 : fx);
+            let n = Math.min(s.n, Math.floor(excess / unit));
+            if (s.kzt) n = Math.floor(n / s.lot) * s.lot;                     // KASE — целыми лотами
             if (n > 0) { cash += sellShares(s, n, fx); excess -= n * unit; }
           }
         }
-        const kExcess = v.kase - v.total * w.kase;
+        const kExcess = kaseLots ? 0 : v.kase - v.total * w.kase;
         if (kExcess > 0) { kaseVal -= kExcess; cash += kExcess * (1 - KASE_FEE); feesBroker += kExcess * KASE_FEE; }
         const depExcess = v.dep - v.total * w.dep;                             // снять перевес — только с ликвидного
         if (depExcess > 0) { const k = Math.min(liq, depExcess); liq -= k; cash += k; }

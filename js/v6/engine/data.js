@@ -7,7 +7,8 @@ export const SERIES_FILES = ["etf_usd", "fx_usdkzt", "tonia", "cpi", "kase", "st
 export function kase8Of(ks) {
   const ids = ks.stocks, p = (id) => ks.params[id];
   return { ids, mu: ids.map((id) => p(id).mu_j), beta: ids.map((id) => p(id).beta_star), sem: ids.map((id) => p(id).se_mean_e),
-           group: ids.map((id) => p(id).group), resid: ids.map((id) => ks.resid[id]), groups: ks.groups, mu_bar: ks.mu_bar_monthly };
+           group: ids.map((id) => p(id).group), resid: ids.map((id) => ks.resid[id]), groups: ks.groups, mu_bar: ks.mu_bar_monthly,
+           p0: ids.map((id) => p(id).p0_kzt_2024_12 ?? null), lot: ids.map((id) => p(id).lot ?? 1), ticker: ids.map((id) => p(id).ticker ?? id.replace(/^kz_/, "").toUpperCase()) };
 }
 
 export function fromSeriesFiles(f) {
