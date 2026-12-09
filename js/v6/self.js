@@ -126,6 +126,11 @@ function checks(box) {
   if (!err && market > cap) msgs.push(["", t("self.warn.cap", { share: market, cap })]);
   if (market > 0 && stk > market / 2) msgs.push(["", t("self.warn.stk50", { share: Math.round((100 * stk) / market) })]);
   if (!err && dep < 20) msgs.push(["", t("self.warn.dep_min", { share: dep })]);
+  const depRows = rows.filter((r) => r.kind === "dep");
+  if (depRows.length > 1) {                                   // решение владельца 09.12: считается один вклад — с наибольшей долей
+    const main = [...depRows].sort((a, b) => b.share - a.share)[0], p = ctx.RAW.deposits.products.find((x) => x.id === main.id);
+    msgs.push(["", t("self.one_deposit", { product: p ? p.name : main.id })]);
+  }
   for (const r of rows.filter((r) => r.kind === "dep")) {
     if (H() % r.term !== 0) {
       const p = ctx.RAW.deposits.products.find((x) => x.id === r.id);

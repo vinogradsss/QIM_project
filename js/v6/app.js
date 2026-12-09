@@ -295,7 +295,7 @@ const mddTxt = (x) => (Math.round(-x * 100) === 0 ? "0 %" : `−${pct(-x)} %`);
 function altRow(c, qk, win) {
   const x = c.c_q[qk] || {};
   const cShow = x.approx ? x.r3 : x.r3;
-  return `<tr class="${win ? "win" : ""}"><th>${esc(nameOf(c))}${win ? `<small>${esc(t("r.title"))}</small>` : ""}</th><td class="payment">${kzt(cShow)}${x.approx ? "<small>≈</small>" : ""}</td>
+  return `<tr class="${win ? "win" : ""}"><th>${esc(nameOf(c))}${win ? `<small>${esc(t("r.title"))}</small>` : ""}</th><td class="payment">${kzt(cShow)}${x.approx ? `<small title="${esc(t("r.approx"))}">≈</small>` : ""}</td>
   <td>${pct(c.share_success)} %</td><td>${mddTxt(c.mdd_median)}</td><td>${kzt(c.fees_median_kzt)}</td><td>${kzt(c.wealth_p50_today)}</td></tr>`;
 }
 
