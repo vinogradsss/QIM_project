@@ -130,7 +130,14 @@ export function runScenario(cfg, sc, c) {
   const bc = chain ? chain.slice(1).map((x) => ({ from: x.from, bank: new Bank(x.spec, H, sc.tci, floor, events, sc.toniaAt) })) : [];
   const b2 = !chain && cfg.bank2 ? new Bank(cfg.bank2, H, sc.tci, floor, events, sc.toniaAt) : null;
   const bt = cfg.transition ? new Bank(cfg.transition, H, sc.tci, floor, events, sc.toniaAt) : null;
-  const banks = [b1, ...bc.map((x) => x.bank), b2, bt].filter(Boolean);
+  // вклады перехода внутри цепочки КФГД (2.5 §4): cfg.trAlloc = [{spec, share}] — доли денег перехода по банкам; без него — «Копилка»
+  const btx = cfg.trAlloc && cfg.trAlloc.length ? cfg.trAlloc.map((a) => ({ share: a.share, bank: new Bank(a.spec, H, sc.tci, floor, events, sc.toniaAt) })) : null;
+  const banks = [b1, ...bc.map((x) => x.bank), b2, bt, ...(btx ? btx.map((x) => x.bank) : [])].filter(Boolean);
+  const isTr = (b) => b === bt || (btx !== null && btx.some((x) => x.bank === b));
+  const placeTr = (m, cash) => {
+    if (btx) { let left = 0; for (const x of btx) left += x.bank.place(m, cash * x.share); return left; }
+    return bt ? bt.place(m, cash) : depBank(m).place(m, cash);
+  };
   const flows = cfg.flows || null;                         // деньги во вклад по месяцам — для ожидаемого пути КФГД (calc.js)
   // ликвидный вклад (2.3 §5): плавающая ставка max(FLOOR, TONIA_s(m − 1) + spread) помесячно — TONIA, известная на начало
   // месяца m (при m = 1 — T_today); без TONIA сценария — постоянная gesv. sc.liqMonthly[m] — готовая месячная ставка (calc.js).
@@ -214,21 +221,20 @@ export function runScenario(cfg, sc, c) {
     if (kaseVal > 0) kaseVal *= 1 + sc.rKase[m - 1];
     for (const b of banks) { const rel = b.endTerms(m); if (rel > 0) { if (m >= H) toGoal += rel; else liq += rel; } }
     // 2) переход за 13 месяцев
-    if (depOnly && m === H - TRANSITION && banks.some((b) => b.early && b !== bt)) {      // «Выберу сам», только вклад: тот же месяц перехода
+    if (depOnly && m === H - TRANSITION && banks.some((b) => b.early && !isTr(b))) {      // «Выберу сам», только вклад: тот же месяц перехода
       let cash = 0;
-      for (const b of banks) if (b.early && b !== bt) cash += b.closeEarly(m);
+      for (const b of banks) if (b.early && !isTr(b)) cash += b.closeEarly(m);
       if (flows && cash > 0) flows.push({ m, amount: cash, transition: true });
-      liq += bt ? bt.place(m, cash) : depBank(m).place(m, cash);
+      liq += placeTr(m, cash);
     }
     if (!depOnly && m === H - TRANSITION) {
       let cash = liq; liq = 0;
-      for (const b of banks) if (b.early && b !== bt) cash += b.closeEarly(m);
+      for (const b of banks) if (b.early && !isTr(b)) cash += b.closeEarly(m);
       for (const s of secs) { if (s.n > 0) cash += sellShares(s, s.n, fx); cash += s.K; s.K = 0; }
       if (kaseVal > 0) { cash += kaseVal * (1 - KASE_FEE); feesBroker += kaseVal * KASE_FEE; kaseVal = 0; }
       w = { dep: 1, etf: 0, stk: 0, kase: 0 };
       if (flows && cash > 0) flows.push({ m, amount: cash, transition: true });
-      const left = bt ? bt.place(m, cash) : depBank(m).place(m, cash);
-      liq += left;
+      liq += placeTr(m, cash);
       if (events) events.push({ m, kind: "plan", text: "переход во вклад за 13 месяцев до цели", amount: cash });
     }
     // 3) ребалансировка раз в год (только пока есть рыночные доли)

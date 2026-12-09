@@ -2,9 +2,9 @@
 // точный поиск (2.6 §3) — только для финалистов (победитель, ничьи, альтернативы 3.4 §3, D100), показатели 2.7 — для показанных.
 // Без DOM. «Мир» одного ввода (makeWorld) детерминирован по номеру сценария s, поэтому его можно резать по потокам (worker.js):
 // каждый поток считает свой срез сценариев [s0, s1), оркестратор склеивает массивы W и считает квантили на всех S.
-import { makeScenarios, fxPath, toniaOnDate, PATHS } from "./scenarios.js";
+import { makeScenarios, fxPath, toniaOnDate, kasePart, PATHS } from "./scenarios.js";
 import { runScenario, TRANSITION } from "./portfolio.js";
-import { monthlyRate, spreadFor, kdifLimit, FLOOR } from "./deposit.js";
+import { monthlyRate, spreadFor, kdifLimit, fitsTerm, FLOOR } from "./deposit.js";
 import { INVESTOR, MIN_PRICE } from "./securities.js";
 import { buildGrid, pickDeposit, etfSet, admitStocks, stockCount, pickStocks, chooseWinner, alternatives, k3Pool, tieOrder } from "./candidates.js";
 import { fastC, cOf, kth, kIndex, exactC, roundUpR3, seOfBatches } from "./required.js";
@@ -53,7 +53,7 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S, shared = null
   const limitOf = (p) => Math.min(kdifLimit(p.kdif_type, limits).limit, limits.total_per_bank ?? Infinity);
 
   // ожидаемый путь без шоков (2.5 §4): TONIA — медианный путь (решение владельца 09.12: медиана TONIA «на дату» по всем S
-  // сценариям в каждом месяце; текст 2.3 §8 — М), ETF — центр CEN, акции — μ, KASE — MU0, курс — только дрейф.
+  // сценариям в каждом месяце; текст 2.3 §8 — М), ETF — центр CEN, акции — μ, KASE — μ̄ восьми бумаг (2.2 §4), курс — только дрейф.
   // Медиана — по всем S, а не по срезу потока: цепочка банков одинакова во всех потоках (пул = локальный).
   const medTonia = (() => {
     const key = keyHS + "|med";
@@ -72,7 +72,7 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S, shared = null
     if (expScMemo) return expScMemo;
     const med = medTonia(), fxLog = Float64Array.from(set.drift), liqM = new Float64Array(H + 1);
     for (let m = 1; m <= H; m++) liqM[m] = liquid ? monthlyRate(Math.max(FLOOR, med[m - 1] + liquid.spread)) : 0;
-    expScMemo = { med, fx: fxPath(FX0, fxLog), toniaAt: (m) => med[Math.max(0, Math.min(H, m))], liqMonthly: liqM, rKase: new Float64Array(H).fill(P.MU0_kase),
+    expScMemo = { med, fx: fxPath(FX0, fxLog), toniaAt: (m) => med[Math.max(0, Math.min(H, m))], liqMonthly: liqM, rKase: new Float64Array(H).fill(series.kase8.mu_bar),
                   ret: (sec) => new Float64Array(H).fill(sec.cls === "stk" ? series.stocks[sec.id].mu : P.CEN) };
     return expScMemo;
   };
@@ -82,25 +82,69 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S, shared = null
     const bank1 = base.bank1, expSc = expScOf(), med = expSc.med;
     const flows = [];
     runScenario({ ...base, chain: [{ spec: bank1, from: 0 }], flows }, { ...expSc, r: base.secs.map(expSc.ret) }, c);
-    const byM = new Map();
-    for (const f of flows) byM.set(f.m, (byM.get(f.m) || 0) + f.amount);
-    const months = [...byM.keys()].sort((a, b) => a - b);
+    const byM = new Map(), trM = H - TRANSITION;
+    let trAmt = 0;
+    for (const f of flows) { if (f.transition) trAmt += f.amount; else byM.set(f.m, (byM.get(f.m) || 0) + f.amount); }
+    const months = [...new Set([...byM.keys(), ...(trAmt > 0 ? [trM] : [])])].sort((a, b) => a - b);
     const chain = [{ spec: bank1, from: 0 }], used = new Set([bank1.product.bank]), events = [], warnings = [];
     let cur = bank1, curFrom = 0, room = KDIF_SHARE * limitOf(bank1.product), peak = 0;
     // рост 1 ₸ из месяца m до H на ожидаемом пути: первый срок — ГЭСВ продукта, дальше — продление max(FLOOR, TONIA_med(месяц продления) + спред)
     const renewAt = (spec, rm) => { const sp = spreadFor(spec.product, spec.term); return sp === null ? (liquid ? Math.max(FLOOR, med[rm] + liquid.spread) : 0) : Math.max(FLOOR, med[rm] + sp); };
     const gMemo = new Map();
-    const g = (spec, m) => {
-      const key = `${spec.product.id}|${spec.term}|${curFrom}|${m}`;
+    const gAt = (spec, from, m) => {
+      const key = `${spec.product.id}|${spec.term}|${from}|${m}`;
       if (gMemo.has(key)) return gMemo.get(key);
       const r1 = monthlyRate(spec.rate);
       let x = 1;
       for (let k = m + 1; k <= H; k++) {
-        const j = Math.floor((k - curFrom - 1) / spec.term);                // номер срока: 0 — первый, по ГЭСВ
-        x *= 1 + (j <= 0 ? r1 : monthlyRate(renewAt(spec, Math.min(H, curFrom + j * spec.term))));
+        const j = Math.floor((k - from - 1) / spec.term);                   // номер срока: 0 — первый, по ГЭСВ
+        x *= 1 + (j <= 0 ? r1 : monthlyRate(renewAt(spec, Math.min(H, from + j * spec.term))));
       }
       gMemo.set(key, x);
       return x;
+    };
+    const g = (spec, m) => gAt(spec, curFrom, m);
+    // вклад перехода H − 13 (2.5 §4, ответ Р 09.12): в банке цепочки — продукт со сроком, кончающимся к цели (D45a),
+    // с пополнением, по типу цели и мин. сумме; наибольшая ГЭСВ (ничья — «Копилка» 13 мес.)
+    const trOf = (bank, amt) => {
+      let best = null;
+      for (const p of products) {
+        if (p.bank !== bank || !goalOk(p) || !p.top_up || p.in_default_variants === false || (p.min_amount_kzt || 0) > amt) continue;
+        for (const t of p.terms || []) {
+          if (!fitsTerm(H, trM, t.months) || !t.gesv) continue;
+          if (!best || t.gesv > best.rate + 1e-12 || (Math.abs(t.gesv - best.rate) <= 1e-12 && p.id === TRANSITION_ID)) best = { product: p, rate: t.gesv, term: t.months };
+        }
+      }
+      return best;
+    };
+    const trAlloc = [];
+    let trOver = 0;                                         // деньги перехода сверх 0,8·лимита банков с таким продуктом (на дату H)
+    const placeTransition = () => {
+      let amt = trAmt;
+      while (amt > 1e-6) {
+        const sp = trOf(cur.product.bank, amt);
+        if (sp && room > 1) {
+          const gg = gAt(sp, trM, trM), fit = Math.min(amt, room / gg);
+          trAlloc.push({ spec: sp, amount: fit }); room -= fit * gg; peak += fit * gg; amt -= fit;
+          if (amt <= 1e-6) break;
+        }
+        // следующий банк цепочки с таким продуктом (наибольшая ГЭСВ на этот срок)
+        let nx = null;
+        for (const b of new Set(products.map((p) => p.bank))) {
+          if (used.has(b)) continue;
+          const sb = trOf(b, amt);
+          if (sb && (!nx || sb.rate > nx.rate + 1e-12)) nx = sb;
+        }
+        if (!nx) {                                         // банков не хватает: остаток — в последний вклад перехода (или «Копилку»)
+          const sp2 = trAlloc.length ? trAlloc[trAlloc.length - 1].spec : sp || transition;
+          if (!sp2) break;
+          trAlloc.push({ spec: sp2, amount: amt }); room -= amt * gAt(sp2, trM, trM); peak += amt * gAt(sp2, trM, trM); trOver += amt * gAt(sp2, trM, trM); amt = 0;
+          break;
+        }
+        events.push({ m: trM, kind: "kdif", bank: cur.product.bank, bank2: nx.product.bank, product2: nx.product.name || nx.product.id });
+        chain.push({ spec: nx, from: trM }); used.add(nx.product.bank);
+        cur = nx; curFrom = trM; room = KDIF_SHARE * limitOf(nx.product);
+      }
     };
     const next = (m, amt) => {
       const free = products.filter((p) => !used.has(p.bank) && goalOk(p) && p.top_up && p.in_default_variants !== false);
@@ -108,7 +152,8 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S, shared = null
     };
     const start0 = [1];
     for (const m of months) {
-      let amt = byM.get(m);
+      if (m === trM && trAmt > 0) placeTransition();
+      let amt = byM.get(m) || 0;
       while (amt > 1e-6) {
         const fit = Math.max(0, Math.min(amt, room / g(cur, m)));
         if (fit >= amt - 1e-6 || m >= H) { room -= amt * g(cur, m); peak += amt * g(cur, m); break; }
@@ -130,8 +175,12 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S, shared = null
     const byBank = {};
     for (const p of products) if (goalOk(p) && p.top_up && p.in_default_variants !== false && (p.terms || []).some((x) => x.gesv)) byBank[p.bank] = Math.max(byBank[p.bank] || 0, limitOf(p));
     const cap = Object.values(byBank).reduce((a, l) => a + KDIF_SHARE * l, 0);
-    if (peak > cap + 1) warnings.push({ key: "p.kdif.short", amount: roundUpR3(peak - cap) });
-    return { chain, start0: chain.length > 1 && chain[1].from === 0 ? start0 : null, events, warnings, peak, cap };
+    const short = Math.max(peak - cap, trOver);           // переход не поместился в банки с вкладом к цели — тоже без гарантии
+    if (short > 1) warnings.push({ key: "p.kdif.short", amount: roundUpR3(short) });
+    const merged = [];
+    for (const a of trAlloc) { const x = merged.find((y) => y.spec.product.id === a.spec.product.id && y.spec.term === a.spec.term); if (x) x.amount += a.amount; else merged.push({ ...a }); }
+    const trShares = trAmt > 0 && merged.length ? merged.map((a) => ({ spec: a.spec, share: a.amount / trAmt })) : null;
+    return { chain, start0: chain.length > 1 && chain[1].from === 0 ? start0 : null, events, warnings, peak, cap, trOver, trAlloc: trShares };
   }
 
   /** Конфигурация кандидата при взносе c (3.3 §3: N акций и набор ETF зависят от c). */
@@ -153,7 +202,7 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S, shared = null
                   (liqP ? { product: liqP, rate: liqP.terms[0].gesv, term: liqP.terms[0].months } : null);
     const base = { H, A0, w, secs: [...etfPart, ...stocks], tariff: INVESTOR, bank1, transition, liquid, floor: FLOOR };
     const k = bank1 ? kdifChain(base, c) : { chain: [], start0: null, events: [], warnings: [] };
-    const cfg = { ...base, chain: k.chain, start0: k.start0, labels, kdif: k, warnings: [...warnings, ...k.warnings],
+    const cfg = { ...base, chain: k.chain, start0: k.start0, trAlloc: k.trAlloc || null, labels, kdif: k, warnings: [...warnings, ...k.warnings],
                   sig: JSON.stringify([w, base.secs.map((s) => s.id), bank1 && bank1.product.id]) };
     cfgMemo.set(key, cfg);
     return cfg;
@@ -177,11 +226,14 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S, shared = null
     const bank1 = tm ? { product: prod, rate: tm.gesv, term: tm.months, allowEarly: true } : (liqP ? { product: liqP, rate: liqP.terms[0].gesv, term: liqP.terms[0].months } : null);
     const base = { H, A0, w, secs, tariff: INVESTOR, bank1, transition, liquid, floor: FLOOR };
     const k = bank1 ? kdifChain(base, c) : { chain: [], start0: null, events: [], warnings: [] };
-    return { ...base, chain: k.chain, start0: k.start0, labels: ["self"], kdif: k, warnings: k.warnings, sig: "self" };
+    return { ...base, chain: k.chain, start0: k.start0, trAlloc: k.trAlloc || null, labels: ["self"], kdif: k, warnings: k.warnings, sig: "self" };
   }
 
   /** База сценария s (кэш на мир): курс, TONIA «на дату», ставка ликвидного вклада (TONIA_s(m − 1), 2.3 §5), инфляция. */
-  const keyB = `${keyHS}|${s0}|${s1}`;
+  // 2.8 стресс «как в 2015»: к лог-курсу каждого сценария в месяцы 1…12 прибавляется ln(1,9)/12 (D59); вклад, TONIA, KASE,
+  // инфляция и ожидаемый путь КФГД не шокируются; строки и сид те же (парное сравнение со счётом без стресса)
+  const stress = !!input.stress, SHOCK = Math.log(1.9) / 12;
+  const keyB = `${keyHS}|${s0}|${s1}|${stress ? "stress" : ""}`;
   if (shared && !shared.bases.has(keyB)) shared.bases.set(keyB, new Array(Math.max(0, s1 - s0)));
   const bases = shared ? shared.bases.get(keyB) : new Array(Math.max(0, s1 - s0));
   function baseOf(s) {
@@ -193,7 +245,9 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S, shared = null
     for (let m = 1; m <= H; m++) liqM[m] = liquid ? monthlyRate(Math.max(FLOOR, tArr[m - 1] + liquid.spread)) : 0;
     let infl = 1;
     for (let t = 0; t < H; t++) infl *= 1 + p.infl[t];
-    x = { bas: p.bas, row: p.row, fx: fxPath(FX0, p.fx), toniaAt: (m) => tArr[m], liqMonthly: liqM, infl };
+    let fxLog = p.fx;
+    if (stress) { fxLog = Float64Array.from(p.fx); for (let t = 0; t < Math.min(12, H); t++) fxLog[t] += SHOCK; }
+    x = { bas: p.bas, row: p.row, fx: fxPath(FX0, fxLog), toniaAt: (m) => tArr[m], liqMonthly: liqM, infl };
     bases[s - s0] = x;
     return x;
   }
@@ -212,12 +266,7 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S, shared = null
         for (let t = 0; t < H; t++) out[t] = st.mu + st.beta_star * (b.bas[t] - CEN) + dj + st.e[b.row[t]];
       }
     });
-    let rKase = null;
-    if (cfg.w.kase > 0) {
-      const z = P.SE_K * set.z9[s];
-      for (let t = 0; t < H; t++) buf.k[t] = series.kv[b.row[t]] + z;
-      rKase = buf.k;
-    }
+    const rKase = cfg.w.kase > 0 ? kasePart(series, set, s, b.row, buf.k) : null;     // 2.2 §4: 8 бумаг KASE поровну
     return { fx: b.fx, toniaAt: b.toniaAt, liqMonthly: b.liqMonthly, r: buf.r, rKase, infl: b.infl };
   }
 
@@ -284,7 +333,7 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
   const bad = checkInput(input);
   if (bad) return { ok: false, error: bad, reason: bad };                 // защита от обхода формы (SPEC_input_and_cards)
   const log = [], warnings = [];
-  const grid = buildGrid({ H, cap });
+  const grid = buildGrid({ H, cap, ...(input.grid ? { grid: input.grid } : {}) });     // 3.6: другая сетка — только пакетный прогон
   const d100 = grid.find((c) => c.id === "D100");
   let done = 0, total = 2 * grid.length + 6 * 14;
   const tick = (phase) => onProgress({ phase, done: ++done, total: Math.max(total, done + 1), n: grid.length });
@@ -454,6 +503,7 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
       ...(m ? summary(m, G) : {}), c_q: cq,
       secs: cfg ? cfg.secs.map((s) => ({ id: s.id, cls: s.cls, share: s.share, P0: s.P0, note: s.note || null })) : null,
       deposit: cfg && cfg.bank1 ? { product: cfg.bank1.product.id, bank: cfg.bank1.product.bank, term: cfg.bank1.term, rate: cfg.bank1.rate } : null,
+      transition: cfg && cfg.trAlloc ? cfg.trAlloc.map((a) => ({ product: a.spec.product.id, bank: a.spec.product.bank, term: a.spec.term, rate: a.spec.rate, share: a.share })) : null,
       kdif_chain: cfg ? cfg.chain.map((x) => ({ from: x.from, product: x.spec.product.id, bank: x.spec.product.bank })) : null,
       kdif_switch_month: cfg && cfg.chain.length > 1 ? cfg.chain[1].from : null,
       warnings: cfg ? cfg.warnings : [],
@@ -536,7 +586,7 @@ export function checkInput({ G, H, A0 = 0, cUser = null, criterion = "K1" }) {
 }
 function uniq(list) { const s = new Set(); return list.filter((c) => c && !s.has(c.id) && s.add(c.id)); }
 function brief(c) {
-  return { id: c.id, kind: c.kind, labels: c.labels, w: c.w, c_fast: Object.fromEntries(QS.map((qq) => [qq.toFixed(2), finite(c.fast.cq[qq])])),
+  return { id: c.id, kind: c.kind, labels: c.labels, w: c.w, bq: c.fast.bq, c_fast: Object.fromEntries(QS.map((qq) => [qq.toFixed(2), finite(c.fast.cq[qq])])),
            se: finite(c.fast.se), share_fast: c.fast.share, exact: c.exact ? Object.fromEntries(Object.entries(c.exact).map(([k, e]) => [k, e.exact])) : null };
 }
 const finite = (x) => (Number.isFinite(x) ? x : null);

@@ -5,7 +5,7 @@
 export const BLOCK = 12;
 export const SEED = 20261124;
 export const PATHS = 10000;
-export const STREAM = { blocks: 0, z5: 5, z7: 7, z9: 9, stock: (j) => 200 + j };
+export const STREAM = { blocks: 0, z5: 5, z7: 7, z9: 9, stock: (j) => 200 + j, kaseDj: (j) => 100 + j };     // 11/12/13 — блоки остатков KASE (kase_stocks.json)
 
 /** mulberry32(seed) → функция, отдающая uint32 (код 2.1 §2). */
 export function mulberry32(a) {
@@ -31,9 +31,9 @@ export function gen(seed) {
   };
 }
 
-/** Строки истории: Int32Array S·H; сценарий s берёт подряд ⌈H/12⌉ начал блоков из потока 0. */
-export function blockRows(n, H, S = PATHS, seed = SEED, block = BLOCK) {
-  const g = gen(streamSeed(seed, STREAM.blocks)), nb = Math.ceil(H / block), rows = new Int32Array(S * H);
+/** Строки истории: Int32Array S·H; сценарий s берёт подряд ⌈H/12⌉ начал блоков из потока k (0 — общая строка рядов). */
+export function blockRows(n, H, S = PATHS, seed = SEED, block = BLOCK, k = STREAM.blocks) {
+  const g = gen(streamSeed(seed, k)), nb = Math.ceil(H / block), rows = new Int32Array(S * H);
   for (let s = 0; s < S; s++) {
     for (let b = 0; b < nb; b++) {
       const start = Math.floor(g.uniform() * n);
@@ -80,7 +80,24 @@ export function makeScenarios(series, H, { S = PATHS, seed = SEED, ppp = null } 
   }
   const zs = {};
   const zStock = (j) => (zs[j] ||= zStream(seed, STREAM.stock(j), S));       // поток 200 + j, сценарий s берёт s-е число
-  return { S, H, rows, z5, z7, z9, zStock, drift: d, path };
+  // KASE-часть (2.2 §4): свои блоки остатков групп (поток 11/12/13 по N_g строкам) и dj бумаг (поток 100 + j) — лениво
+  const kr = {}, zk = {};
+  const kRows = (g) => (kr[g] ||= blockRows(series.kase8.groups[g].N, H, S, seed, BLOCK, series.kase8.groups[g].stream));
+  const zKase = (j) => (zk[j] ||= zStream(seed, STREAM.kaseDj(j), S));
+  return { S, H, rows, z5, z7, z9, zStock, kRows, zKase, drift: d, path };
+}
+
+/** KASE-часть сценария s (2.2 §4, как v5-freeze-5 M4/M5): 8 бумаг поровну, r_j = μ_j + β*_j·(kv[r] − MU0 + SE_K·z9) + se_mean_e_j·dj + E_j[ρ_g].
+ *  row — строки окна сценария (поток 0); out — Float64Array H. Эталон spec/ref_2_2_kase.py. */
+export function kasePart(series, set, s, row, out) {
+  const K = series.kase8, P = series.params, H = out.length, n = K.ids.length, zK = P.SE_K * set.z9[s] - P.MU0_kase;
+  out.fill(0);
+  for (let j = 0; j < n; j++) {
+    const gr = set.kRows(K.group[j]), e = K.resid[j], base = K.mu[j] + K.sem[j] * set.zKase(j)[s], b = K.beta[j];
+    for (let t = 0; t < H; t++) out[t] += base + b * (series.kv[row[t]] + zK) + e[gr[s * H + t]];
+  }
+  for (let t = 0; t < H; t++) out[t] /= n;
+  return out;
 }
 
 /** Доходность ETF в USD (2.2 §1): r_j = bas + dev_j[строка]. */

@@ -321,7 +321,12 @@ function renderPlan(res, input) {
   for (const x of (w.warnings || []).filter((x) => x.key === "p.kdif.short")) rows.push([t("p.m0"), t("p.kdif.short", { amount: int(x.amount) }), "kdif.kz", 0]);
   if (market && Hm - 13 > 12) rows.push([t("p.rebal", { month: monthName(12) }), t("p.rebal.do"), "", 12, "yearly"]);
   rows.push([t("p.nbk"), t("p.nbk.do"), "nationalbank.kz", 1]);
-  if (market && Hm >= 14) rows.push([t("p.switch", { month: monthName(Hm - 13) }), t("p.switch.do", { product: prodOf("freedom_moneybox").name }), src(prodOf("freedom_moneybox")), Hm - 13]);
+  if (market && Hm >= 14) {
+    // вклад перехода — внутри цепочки КФГД (2.5 §4); несколько банков — через «», «» с долями
+    const trs = (w.transition && w.transition.length ? w.transition : [{ product: "freedom_moneybox", share: 1 }]).map((x) => ({ ...x, p: prodOf(x.product) })).filter((x) => x.p);
+    const name = trs.length === 1 ? trs[0].p.name : trs.map((x) => `${x.p.name} (${x.p.bank}, ${pct(x.share)} %)`).join("», «");
+    rows.push([t("p.switch", { month: monthName(Hm - 13) }), t("p.switch.do", { product: name }), trs.map((x) => src(x.p)).join("; "), Hm - 13]);
+  }
   rows.push([t("p.goal", { month: monthName(Hm) }), t("p.goal.do"), "", Hm]);
   rows.sort((a, b) => a[3] - b[3]);
   const p = $("#plan");
