@@ -255,7 +255,8 @@ function render(res, input) {
   ${res.self ? `<p class="aside-note">${esc(modelLead(res, input))}</p>` : ""}
   <div class="paper"><table class="v6-table"><thead><tr><th>${esc(t("r.alt.option"))}</th><th>${esc(t("r.alt.c"))}</th><th>${esc(t("r.alt.share"))}</th><th>${esc(t("r.alt.mdd"))}</th><th>${esc(t("r.alt.fees"))}</th><th>${esc(t("r.alt.real"))}</th></tr></thead>
   <tbody>${uniqRows([w, ...(res.self ? [res.winner] : []), ...res.alternatives, res.d100]).map((c) => altRow(c, qk, c === w)).join("")}</tbody></table></div>
-  ${res.self && res.self.not_bought && res.self.not_bought.length ? res.self.not_bought.map((x) => `<p class="v6-note">${esc(t("self.not_bought", { ticker: x }))}</p>`).join("") : ""}`;
+  ${res.self && res.self.not_bought && res.self.not_bought.length ? res.self.not_bought.map((x) => `<p class="v6-note">${esc(t("self.not_bought", { ticker: x }))}</p>`).join("") : ""}
+  ${res.self && res.self.early ? `<p class="v6-note">${esc(t("self.warn.term", { term: res.self.early.term, early: res.self.early.early_rate !== null ? `${pct(res.self.early.early_rate, 2)} %` : t("card.not_found") }))}</p>` : ""}`;
   $("#edit").onclick = () => { renderStep1(); showStep(1); };
   renderPlan(res, input);
 }

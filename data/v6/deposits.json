@@ -454,29 +454,49 @@
       "goal_types": [
         "any"
       ],
-      "terms": null,
+      "terms": [
+        {
+          "months": 3,
+          "gesv": 0.181,
+          "nominal": 0.1675
+        },
+        {
+          "months": 6,
+          "gesv": 0.168,
+          "nominal": 0.1563
+        },
+        {
+          "months": 12,
+          "gesv": 0.159,
+          "nominal": 0.1485
+        },
+        {
+          "months": 24,
+          "gesv": 0.0575,
+          "nominal": 0.056
+        }
+      ],
       "capitalization": null,
       "top_up": true,
       "withdrawal": false,
       "withdrawal_fee": null,
-      "early_rate": null,
+      "early_rate": 0.001,
       "min_amount_kzt": 100000,
       "prolongation": null,
       "max_prolongations": null,
       "kdif_type": "sberegatelny",
-      "kdif_source": "страница продукта: «Сберегательный депозит без снятия»; лимит 20 млн ₸ для сберегательных — kdif.kz/ru, раздел «Максимальный размер гарантии»",
-      "kdif_verified_at": "2026-12-08",
+      "kdif_source": "страница продукта: «Максимальная сумма гарантии 20 000 000 ₸»; лимит для сберегательных — kdif.kz/ru/savings-deposit",
+      "kdif_verified_at": "2026-12-09",
       "spread_vs_tonia": null,
       "source": "bank",
       "source_url": "https://bank.forte.kz/ru/sberegatelnyi",
-      "verified_at": "2026-12-06",
+      "verified_at": "2026-12-09",
       "not_found": [
-        "terms",
         "capitalization",
         "withdrawal_fee",
-        "early_rate",
         "prolongation",
-        "max_prolongations"
+        "max_prolongations",
+        "rates_effective_from"
       ],
       "prev_2026_10_unconfirmed": {
         "terms": [
@@ -505,7 +525,8 @@
         "prolongation": "auto",
         "kdif_type": "sberegatelny"
       },
-      "changes_vs_2026_10": "ставки по срокам не подтверждены (диапазон ГЭСВ до 19,50% против 19,0% на 3 мес. в 10.2026)"
+      "changes_vs_2026_10": "3 мес.: ГЭСВ 18,1 % (было 19,0 %), номинал 16,75 %; 6/12/24 мес. — без изменений",
+      "rates_effective_from": null
     },
     {
       "id": "forte_withdrawable",
@@ -562,7 +583,33 @@
       "goal_types": [
         "any"
       ],
-      "terms": null,
+      "terms": [
+        {
+          "months": 3,
+          "gesv": 0.19,
+          "nominal": 0.1728
+        },
+        {
+          "months": 6,
+          "gesv": 0.18,
+          "nominal": 0.1662
+        },
+        {
+          "months": 12,
+          "gesv": 0.145,
+          "nominal": 0.1362
+        },
+        {
+          "months": 24,
+          "gesv": 0.079,
+          "nominal": 0.0764
+        },
+        {
+          "months": 36,
+          "gesv": 0.079,
+          "nominal": 0.0763
+        }
+      ],
       "capitalization": "monthly",
       "top_up": true,
       "withdrawal": false,
@@ -575,9 +622,8 @@
       "spread_vs_tonia": null,
       "source": "bank",
       "source_url": "https://eubank.kz/kk/turbo-deposit-cumulative",
-      "verified_at": "2026-12-06",
+      "verified_at": "2026-12-09",
       "not_found": [
-        "terms",
         "withdrawal_fee",
         "early_rate",
         "kdif_type"
@@ -613,7 +659,15 @@
         "early_rate": 0.001,
         "kdif_type": "sberegatelny"
       },
-      "changes_vs_2026_10": "ставки по срокам не подтверждены"
+      "changes_vs_2026_10": "3 мес.: ГЭСВ 19,0 % (было 18,85 %); 6 мес.: 18,0 % (было 18,01 %); 12 мес.: 14,5 % (было 14,51 %); 24/36 — без изменений",
+      "early_rate_text": "ставка «До востребования» на дату расторжения; возврат через 30 дней",
+      "rates_effective_from": {
+        "3": "2026-11-30",
+        "6": "2026-12-01",
+        "12": "2026-05-01",
+        "24": "2026-05-01",
+        "36": "2026-05-01"
+      }
     },
     {
       "id": "rbk_dream",

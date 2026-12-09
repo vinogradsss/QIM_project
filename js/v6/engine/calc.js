@@ -174,7 +174,7 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S, shared = null
     const main = [...(sp.deps || [])].sort((a, b) => b.share - a.share)[0];
     const prod = main ? products.find((p) => p.id === main.product) : null;
     const tm = prod && (prod.terms || []).find((x) => x.months === main.term);
-    const bank1 = tm ? { product: prod, rate: tm.gesv, term: tm.months } : (liqP ? { product: liqP, rate: liqP.terms[0].gesv, term: liqP.terms[0].months } : null);
+    const bank1 = tm ? { product: prod, rate: tm.gesv, term: tm.months, allowEarly: true } : (liqP ? { product: liqP, rate: liqP.terms[0].gesv, term: liqP.terms[0].months } : null);
     const base = { H, A0, w, secs, tariff: INVESTOR, bank1, transition, liquid, floor: FLOOR };
     const k = bank1 ? kdifChain(base, c) : { chain: [], start0: null, events: [], warnings: [] };
     return { ...base, chain: k.chain, start0: k.start0, labels: ["self"], kdif: k, warnings: k.warnings, sig: "self" };
@@ -481,6 +481,10 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
       const boughtIds = new Set(so.plan.events.filter((e) => e.kind === "buy").map((e) => e.id));
       so.not_bought = Object.keys(so.plan.bought).filter((id) => !boughtIds.has(id));   // 2.4 §6 «не куплена ни разу» — по событиям покупки
     }
+    // срок вклада не кончается к цели → досрочное закрытие (3.5, 2.3 §6): что закрыто в среднем сценарии, по какой ставке
+    const ev = so.plan ? so.plan.events.filter((e) => e.kind === "early") : [];
+    const bk = pool.world.cfgFor(sc, so.c_shown ?? c0).bank1;
+    so.early = ev.length ? { product: ev[0].product, term: bk ? bk.term : null, early_rate: ev[0].early_rate, m: ev[0].m, lost_kzt: ev.reduce((a, e) => a + e.lost, 0) } : null;
     return so;
   })();
 

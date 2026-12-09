@@ -3,7 +3,7 @@
 // Порядок в месяце (§3): 1) начисления и цены → 2) переход за 13 мес. → 3) ребалансировка раз в год → 4) взнос в недобор
 // → 5) покупки из копилок → 6) запись пути. Месяц цели H: взнос сразу на цель (D46), W_H = все остатки + взнос.
 // Транши здесь меняются на месте (скорость: 10 000 сценариев); правила начисления и конца срока — из deposit.js.
-import { monthlyRate, endOfTerm, openTranche, fitsTerm, kdifSplit, FLOOR } from "./deposit.js";
+import { monthlyRate, endOfTerm, openTranche, fitsTerm, kdifSplit, earlyClosePayout, FLOOR } from "./deposit.js";
 import * as Sec from "./securities.js";
 
 export const TRANSITION = 13;          // переход во вклад за 13 месяцев до цели (C1 v5)
@@ -16,6 +16,7 @@ class Bank {
   constructor(spec, H, tci, floor, events, toniaAt = null) {
     this.spec = spec; this.H = H; this.tci = tci; this.floor = floor; this.events = events; this.toniaAt = toniaAt;
     this.tr = [];
+    this.early = !!spec.allowEarly;                        // «Выберу сам»: можно открыть срок, который не кончается к цели
   }
   value() { let s = 0; for (const t of this.tr) s += t.principal + t.accrued; return s; }
   accrue() {
@@ -43,13 +44,34 @@ class Bank {
     this.tr = kept;
     return released;
   }
+  /** «Выберу сам» (3.5): срок не кончается к цели → досрочное закрытие по 2.3 §6 в месяце m (переход H − 13 или цель).
+   *  В месяц перехода закрываются транши, чей срок не кончается ровно к цели (3.5, пример 4: H = 30, срок 13 с месяца 0 → 26 ≠ 30 →
+   *  закрыть в месяц 17); в месяц цели — все оставшиеся. Выплата — early_rate за незаконченный срок. Возвращает выплату. */
+  closeEarly(m) {
+    let paid = 0;
+    const kept = [];
+    for (const t of this.tr) {
+      if (m < this.H ? t.term_end_m === this.H : t.term_end_m <= m) { kept.push(t); continue; }
+      const r = earlyClosePayout(t, m, this.spec.product.early_rate ?? null);
+      paid += r.payout;
+      if (this.events) this.events.push({ m, kind: "early", product: this.spec.product.id, bank: this.spec.product.bank ?? null, amount: r.payout,
+                                          lost: t.principal + t.accrued - r.payout, early_rate: this.spec.product.early_rate ?? null }, ...r.events);
+    }
+    this.tr = kept;
+    this.early = false;                                     // после закрытия — обычные правила (целые сроки, D45a)
+    return paid;
+  }
   /** Положить деньги: пополнение (top_up) или новый транш, если проходит мин. сумму и целый срок к цели (D45a).
    *  Возвращает, сколько не удалось положить (идёт на ликвидный вклад). */
   place(m, amount) {
     if (amount <= 0) return 0;
     const { product, term, rate, nominal = null } = this.spec;
-    if (product.top_up && this.tr.length) { this.tr[0].principal += amount; return 0; }
-    if (amount >= (product.min_amount_kzt || 0) && fitsTerm(this.H, m, term)) {
+    if (product.top_up && this.tr.length) {
+      this.tr[0].principal += amount;
+      if (this.early) this.tr[0].topups.push({ m, amount });         // для досрочного закрытия (2.3 §6) пополнения помнятся
+      return 0;
+    }
+    if (amount >= (product.min_amount_kzt || 0) && (fitsTerm(this.H, m, term) || this.early)) {
       const o = openTranche({ product, amount, m, term, rate, nominal });
       this.tr.push(o.tranche);
       if (this.events) this.events.push({ m, kind: "plan", text: "открыть вклад", bank: product.bank ?? null, amount }, ...o.events);
@@ -192,8 +214,15 @@ export function runScenario(cfg, sc, c) {
     if (kaseVal > 0) kaseVal *= 1 + sc.rKase[m - 1];
     for (const b of banks) { const rel = b.endTerms(m); if (rel > 0) { if (m >= H) toGoal += rel; else liq += rel; } }
     // 2) переход за 13 месяцев
+    if (depOnly && m === H - TRANSITION && banks.some((b) => b.early && b !== bt)) {      // «Выберу сам», только вклад: тот же месяц перехода
+      let cash = 0;
+      for (const b of banks) if (b.early && b !== bt) cash += b.closeEarly(m);
+      if (flows && cash > 0) flows.push({ m, amount: cash, transition: true });
+      liq += bt ? bt.place(m, cash) : depBank(m).place(m, cash);
+    }
     if (!depOnly && m === H - TRANSITION) {
       let cash = liq; liq = 0;
+      for (const b of banks) if (b.early && b !== bt) cash += b.closeEarly(m);
       for (const s of secs) { if (s.n > 0) cash += sellShares(s, s.n, fx); cash += s.K; s.K = 0; }
       if (kaseVal > 0) { cash += kaseVal * (1 - KASE_FEE); feesBroker += kaseVal * KASE_FEE; kaseVal = 0; }
       w = { dep: 1, etf: 0, stk: 0, kase: 0 };
@@ -246,6 +275,7 @@ export function runScenario(cfg, sc, c) {
       V[m] = classValues(fx).total;
     } else {
       // месяц цели: всё, что лежит (бумаги проданы при переходе), + взнос месяца H — на цель
+      for (const b of banks) if (b.early) toGoal += b.closeEarly(m);
       toGoal += classValues(fx).total + c;
       V[m] = toGoal;
     }
