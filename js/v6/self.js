@@ -134,7 +134,7 @@ function checks(box) {
   for (const r of rows.filter((r) => r.kind === "dep")) {
     if (H() % r.term !== 0) {
       const p = ctx.RAW.deposits.products.find((x) => x.id === r.id);
-      msgs.push(["", t("self.warn.term", { term: r.term, early: p.early_rate != null ? `${ctx.pct(p.early_rate, 2)} %` : t("card.not_found") })]);
+      msgs.push(["", t("self.warn.term", { term: r.term, early: p.early_rate != null ? t("self.early.rate", { rate: ctx.pct(p.early_rate, 2) }) : t("self.early.none") })]);
     }
   }
   const c = ctx.state.cUser;

@@ -234,10 +234,8 @@ async function run() {
 }
 
 // ---------- 4.5 результат ----------
-const prodOf = (id) => {
-  const p = RAW.deposits.products.find((x) => x.id === id) || { name: id };
-  return LANG === "en" && p.name_en ? { ...p, name: p.name_en } : p;       // name_en — от М (Т 5.5 №7)
-};
+const prodOf = (id) => RAW.deposits.products.find((p) => p.id === id) || { name: id };   // названия вкладов — как у банка, без перевода (владелец 23:30)
+const earlyText = (rate) => (rate !== null && rate !== undefined ? t("self.early.rate", { rate: pct(rate, 2) }) : t("self.early.none"));
 const mixText = (w) => (w.kase > 0 ? t("r.mix.kase", { dep: Math.round(w.dep * 100), etf: Math.round(w.etf * 100), kase: Math.round(w.kase * 100) })
                                    : t("r.mix", { dep: Math.round(w.dep * 100), etf: Math.round(w.etf * 100), stk: Math.round(w.stk * 100) }));
 const nameOf = (c) => (c.candidate_id === "SELF" ? `${t("s3.self")}: ${mixText(c.weights).replace(/^[^:]*:\s*/, "")}` : c.candidate_id === "D100" ? t("r.alt.deposit") : c.kind === "v5" ? `${c.candidate_id} · ${t("r.alt.v5")}` : mixText(c.weights).replace(/^[^:]*:\s*/, ""));
@@ -260,7 +258,7 @@ function render(res, input) {
   ${res.k3_none ? `<p class="v6-note">${esc(t("r.k3.none", { q: Math.round(q * 100) }))}</p>` : ""}
   <div class="hero v6-hero"><p class="lead">${esc(lead)}</p><span class="amount">${big}</span>
     <div class="mixbar" aria-hidden="true">${seg.map(([k, c]) => (W[k] > 0 ? `<i style="width:${W[k] * 100}%;background:${c}"></i>` : "")).join("")}</div>
-    <ul><li>${esc(mixText(W))}</li><li>${esc(t("r.bad", { p10: int(w.wealth_p10) }))}</li><li>${esc(t("r.mid", { p50: int(w.wealth_p50) }))}</li>
+    <ul><li>${esc(mixText(W))}</li><li>${esc(t("r.bad", { c: int(w.c_shown || 0), p10: int(w.wealth_p10) }))}</li><li>${esc(t("r.mid", { p50: int(w.wealth_p50) }))}</li>
     <li>${esc(t("r.worst", { w: pct(w.worst10_goal_share) }))}</li><li>${esc(t("r.band", { p10: int(w.wealth_p10), p90: int(w.wealth_p90) }))}</li>
     <li>${esc(t("r.real", { real: int(w.wealth_p50_today) }))}</li><li>${esc(t("taxes"))}</li></ul>
     ${res.tie ? `<p class="tie">${esc(t("r.tie"))}</p>` : ""}${res.partial ? `<p class="partial">${esc(t("progress", { i: "…", n: (res.candidates || []).length || "…" }))}</p>` : ""}
@@ -271,7 +269,7 @@ function render(res, input) {
   <div class="paper"><table class="v6-table"><thead><tr><th>${esc(t("r.alt.option"))}</th><th>${esc(t("r.alt.c"))}</th><th>${esc(t("r.alt.share"))}</th><th>${esc(t("r.alt.mdd"))}</th><th>${esc(t("r.alt.fees"))}</th><th>${esc(t("r.alt.real"))}</th></tr></thead>
   <tbody>${uniqRows([w, ...(res.self ? [res.winner] : []), ...res.alternatives, res.d100]).map((c) => altRow(c, qk, c === w)).join("")}</tbody></table></div>
   ${res.self && res.self.not_bought && res.self.not_bought.length ? res.self.not_bought.map((x) => `<p class="v6-note">${esc(t("self.not_bought", { ticker: x }))}</p>`).join("") : ""}
-  ${res.self && res.self.early ? `<p class="v6-note">${esc(t("self.warn.term", { term: res.self.early.term, early: res.self.early.early_rate !== null ? `${pct(res.self.early.early_rate, 2)} %` : t("card.not_found") }))}</p>` : ""}`;
+  ${res.self && res.self.early ? `<p class="v6-note">${esc(t("self.warn.term", { term: res.self.early.term, early: earlyText(res.self.early.early_rate) }))}</p>` : ""}`;
   $("#edit").onclick = () => { renderStep1(); showStep(1); };
   renderPlan(res, input);
 }
@@ -342,7 +340,7 @@ function renderPlan(res, input) {
   for (const e of ev.filter((e) => e.kind === "kdif")) rows.push([t("p.kdif", { bank: e.bank }), t("p.kdif.do", { bank2: e.bank2, product2: e.product2 }), src(e.product2_id ? prodOf(e.product2_id) : dep), e.m]);
   // «Выберу сам», срок не к цели (Т 5.5 №8): строка досрочного закрытия в месяц события (текст М — p.early, пока его нет — self.warn.term)
   if (res.self && res.self.early) {
-    const se = res.self.early, early = se.early_rate !== null ? `${pct(se.early_rate, 2)} %` : t("card.not_found");
+    const se = res.self.early, early = earlyText(se.early_rate);
     const doTxt = T["p.early.do"] ? t("p.early.do", { product: dep ? dep.name : "", early }) : t("self.warn.term", { term: se.term, early });
     rows.push([T["p.early"] ? t("p.early", { month: monthName(se.m) }) : t("p.buy", { m: `${se.m} (${monthName(se.m)})` }), doTxt, src(dep), se.m]);
   }
@@ -357,9 +355,13 @@ function renderPlan(res, input) {
   }
   rows.push([t("p.goal", { month: monthName(Hm) }), t("p.goal.do"), "", Hm]);
   rows.sort((a, b) => a[3] - b[3]);
+  const cqx = w.c_q && w.c_q[input.q.toFixed(2)], cqv = cqx ? cqx.r3 : null;
+  const planC = input.cUser !== null && input.cUser !== undefined
+    ? t("plan.c_user", { c: int(input.cUser), cq: cqv !== null && cqv !== undefined ? int(cqv) : "—" })
+    : t("plan.c_req", { c: int(c) });
   const p = $("#plan");
   p.hidden = false;
-  p.innerHTML = `<div class="section-title"><h2>${esc(t("p.title"))}</h2></div><p class="aside-note">${esc(t("p.basis"))}</p>
+  p.innerHTML = `<div class="section-title"><h2>${esc(t("p.title"))}</h2></div><p class="aside-note">${esc(t("p.basis"))}</p><p class="v6-note">${esc(planC)}</p>
   <div class="paper"><table class="v6-table v6-plan"><thead><tr><th>${esc(t("p.when"))}</th><th>${esc(t("p.action"))}</th><th>${esc(t("p.src"))}</th></tr></thead>
   <tbody>${rows.map(([a, b, s]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td><td>${s}</td></tr>`).join("")}</tbody></table></div>
   <div class="v6-dl"><button class="v6-btn ghost" id="pdf">${esc(t("p.download.pdf"))}</button><button class="v6-btn ghost" id="ics">${esc(t("p.download.ics"))}</button></div><p class="v6-help">${esc(t("p.saved"))}</p>`;
