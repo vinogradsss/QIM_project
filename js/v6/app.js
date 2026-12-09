@@ -182,9 +182,10 @@ function renderStep3() {
 let selfModule = null;
 async function renderSelf() {
   const box = $("#self-box");
-  if (state.mode !== "self") { box.innerHTML = ""; return; }
-  try { selfModule ||= await import("./self.js"); selfModule.render(box, { t, esc, RAW, state, save, kzt, pct }); }
-  catch { box.innerHTML = ""; }
+  const go = $("#s3-go");
+  if (state.mode !== "self") { box.innerHTML = ""; if (go) go.disabled = false; return; }
+  try { selfModule ||= await import("./self.js"); selfModule.render(box, { t, esc, RAW, state, save, kzt, pct, cap }); }
+  catch (e) { box.innerHTML = `<p class="v6-err">${esc(e.message || e)}</p>`; }
 }
 
 // ---------- расчёт ----------
@@ -221,17 +222,18 @@ async function run() {
 const prodOf = (id) => RAW.deposits.products.find((p) => p.id === id) || { name: id };
 const mixText = (w) => (w.kase > 0 ? t("r.mix.kase", { dep: Math.round(w.dep * 100), etf: Math.round(w.etf * 100), kase: Math.round(w.kase * 100) })
                                    : t("r.mix", { dep: Math.round(w.dep * 100), etf: Math.round(w.etf * 100), stk: Math.round(w.stk * 100) }));
-const nameOf = (c) => (c.candidate_id === "D100" ? t("r.alt.deposit") : c.kind === "v5" ? `${c.candidate_id} · ${t("r.alt.v5")}` : mixText(c.weights).replace(/^[^:]*:\s*/, ""));
+const nameOf = (c) => (c.candidate_id === "SELF" ? `${t("s3.self")}: ${mixText(c.weights).replace(/^[^:]*:\s*/, "")}` : c.candidate_id === "D100" ? t("r.alt.deposit") : c.kind === "v5" ? `${c.candidate_id} · ${t("r.alt.v5")}` : mixText(c.weights).replace(/^[^:]*:\s*/, ""));
 
 function render(res, input) {
-  const w = res.winner, q = input.q, qk = q.toFixed(2), cq = w.c_q[qk] || {};
+  const w = res.self || res.winner, q = input.q, qk = q.toFixed(2), cq = w.c_q[qk] || {};
   const crit = res.criterion_used;
   const portfolio = nameOf(w);
   let lead;
-  if (crit === "K2") lead = t("r.card.k2", { portfolio, cu: int(input.cUser), share: pct(w.share_success) });
+  if (res.self) lead = `${portfolio} — ${t("r.alt.c").toLowerCase()} ${int(cq.r3)} ₸, ${t("s1.q.opt", { q: Math.round(q * 100) })}`;
+  else if (crit === "K2") lead = t("r.card.k2", { portfolio, cu: int(input.cUser), share: pct(w.share_success) });
   else if (crit === "K3") lead = t("r.card.k3", { portfolio, cu: int(input.cUser), q: Math.round(q * 100), mdd: pct(-w.mdd_median) });
   else lead = t("r.card.k1", { portfolio, c: int(cq.r3), q: Math.round(q * 100) });
-  const big = crit === "K2" ? `${pct(w.share_success)}<em>&nbsp;%</em>` : `${int(crit === "K1" ? cq.r3 : input.cUser)}<em>&nbsp;₸</em>`;
+  const big = crit === "K2" && !res.self ? `${pct(w.share_success)}<em>&nbsp;%</em>` : `${int(crit === "K1" ? cq.r3 : input.cUser)}<em>&nbsp;₸</em>`;
   const W = w.weights, seg = [["dep", "#4b9376"], ["etf", "#b4cc73"], ["stk", "#e7a940"], ["kase", "#b391c5"]];
   const r = $("#result");
   r.hidden = false;
@@ -246,12 +248,21 @@ function render(res, input) {
   </div>
   <div class="v6-meta">${depositCard(w)}${secsCard(w)}</div>
   <div class="section-title"><h2>${esc(t("r.alt.title"))}</h2></div>
+  ${res.self ? `<p class="aside-note">${esc(modelLead(res, input))}</p>` : ""}
   <div class="paper"><table class="v6-table"><thead><tr><th>${esc(t("r.alt.option"))}</th><th>${esc(t("r.alt.c"))}</th><th>${esc(t("r.alt.share"))}</th><th>${esc(t("r.alt.mdd"))}</th><th>${esc(t("r.alt.fees"))}</th><th>${esc(t("r.alt.real"))}</th></tr></thead>
-  <tbody>${[w, ...res.alternatives, ...(res.d100 && res.d100.candidate_id !== w.candidate_id ? [res.d100] : [])].map((c) => altRow(c, qk, c === w)).join("")}</tbody></table></div>`;
+  <tbody>${uniqRows([w, ...(res.self ? [res.winner] : []), ...res.alternatives, res.d100]).map((c) => altRow(c, qk, c === w)).join("")}</tbody></table></div>
+  ${res.self && res.self.not_bought && res.self.not_bought.length ? res.self.not_bought.map((x) => `<p class="v6-note">${esc(t("self.not_bought", { ticker: x }))}</p>`).join("") : ""}`;
   $("#edit").onclick = () => { renderStep1(); showStep(1); };
   renderPlan(res, input);
 }
 
+function modelLead(res, input) {
+  const m = res.winner, q = input.q, x = m.c_q[q.toFixed(2)] || {}, portfolio = nameOf(m);
+  if (res.criterion_used === "K2") return t("r.card.k2", { portfolio, cu: int(input.cUser), share: pct(m.share_success) });
+  if (res.criterion_used === "K3") return t("r.card.k3", { portfolio, cu: int(input.cUser), q: Math.round(q * 100), mdd: pct(-m.mdd_median) });
+  return t("r.card.k1", { portfolio, c: int(x.r3), q: Math.round(q * 100) });
+}
+const uniqRows = (list) => { const s = new Set(); return list.filter((c) => c && !s.has(c.candidate_id) && s.add(c.candidate_id)); };
 function depositCard(w) {
   if (!w.deposit) return "";
   const p = prodOf(w.deposit.product), chain = w.kdif_chain || [], lim = RAW.deposits.kdif_limits_kzt || {};
@@ -286,10 +297,10 @@ function altRow(c, qk, win) {
 
 // ---------- 4.6 план ----------
 function renderPlan(res, input) {
-  const w = res.winner, rows = [], c = w.c_shown || 0, Hm = input.H;
+  const w = res.self || res.winner, rows = [], c = w.c_shown || 0, Hm = input.H;
   const dep = w.deposit ? prodOf(w.deposit.product) : null;
   const src = (p) => (p ? `${esc(p.bank || "")}, ${esc(t("data.checked", { date: dateStr(p.verified_at) }))}` : `Freedom, ${esc(t("data.checked", { date: dateStr(RAW.etfs.as_of) }))}`);
-  const ev = (res.plan && res.plan.events) || [];
+  const ev = ((res.self ? res.self.plan : res.plan) || {}).events || [];
   const market = w.weights.dep < 1 && w.secs && w.secs.length;
   if (input.A0 > 0 && dep) rows.push([t("p.m0"), t("p.m0.dep", { product: dep.name, bank: dep.bank, term: w.deposit.term, amount: int(input.A0 * w.weights.dep) }), src(dep), 0]);
   for (const e of ev.filter((e) => e.kind === "buy" && e.m === 0)) rows.push([t("p.m0"), t("p.m0.broker", { n: e.n, ticker: e.id }), src(null), 0]);

@@ -115,6 +115,7 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S } = {}) {
   function cfgFor(cand, c) {
     const key = cand.id + "|" + c;
     if (cfgMemo.has(key)) return cfgMemo.get(key);
+    if (cand.self) { const cfg = selfCfg(cand.self, c); cfgMemo.set(key, cfg); return cfg; }
     const w = { dep: cand.w.dep, etf: cand.w.etf, stk: cand.w.stk, kase: cand.w.kase || 0 };
     const labels = [...(cand.labels || [])], warnings = [];
     let stocks = [];
@@ -132,6 +133,27 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S } = {}) {
                   sig: JSON.stringify([w, base.secs.map((s) => s.id), bank1 && bank1.product.id]) };
     cfgMemo.set(key, cfg);
     return cfg;
+  }
+
+  /** «Выберу сам» (3.5): доли человека как есть — акции не сливаются в ETF, срок вклада любой из terms[].
+   *  sp = {deps: [{product, term, share}], etfs: [{ticker, share}], stocks: [{ticker, share}]}, доли — от взноса, сумма 1.
+   *  Упрощение Р (ждёт М): несколько вкладов → в модели основной вклад — с наибольшей долей; срок не кончается к цели →
+   *  деньги, для которых срок не подходит, ждут на ликвидном вкладе (2.3 §5), досрочное закрытие (2.3 §6) не моделируется. */
+  function selfCfg(sp, c) {
+    const sum = (a) => (a || []).reduce((x, y) => x + y.share, 0);
+    const w = { dep: sum(sp.deps), etf: sum(sp.etfs), stk: sum(sp.stocks), kase: 0 };
+    const byE = Object.fromEntries(etfs.map((e) => [e.ticker, e])), byS = Object.fromEntries(stockList.map((s) => [s.ticker, s]));
+    const secs = [
+      ...(sp.etfs || []).filter((e) => byE[e.ticker] && e.share > 0).map((e) => ({ id: e.ticker, cls: "etf", share: e.share / w.etf, P0: byE[e.ticker].price_usd, er: byE[e.ticker].expense_ratio || 0 })),
+      ...(sp.stocks || []).filter((s) => byS[s.ticker] && s.share > 0).map((s) => ({ id: s.ticker, cls: "stk", share: s.share / w.stk, P0: byS[s.ticker].price_usd, er: 0 })),
+    ];
+    const main = [...(sp.deps || [])].sort((a, b) => b.share - a.share)[0];
+    const prod = main ? products.find((p) => p.id === main.product) : null;
+    const tm = prod && (prod.terms || []).find((x) => x.months === main.term);
+    const bank1 = tm ? { product: prod, rate: tm.gesv, term: tm.months } : (liqP ? { product: liqP, rate: liqP.terms[0].gesv, term: liqP.terms[0].months } : null);
+    const base = { H, A0, w, secs, tariff: INVESTOR, bank1, transition, liquid, floor: FLOOR };
+    const k = bank1 ? kdifChain(base, c) : { chain: [], start0: null, events: [], warnings: [] };
+    return { ...base, chain: k.chain, start0: k.start0, labels: ["self"], kdif: k, warnings: k.warnings, sig: "self" };
   }
 
   /** База сценария s (кэш на мир): курс, TONIA «на дату», ставка ликвидного вклада (TONIA_s(m − 1), 2.3 §5), инфляция. */
@@ -240,7 +262,7 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
   const tick = (phase) => onProgress({ phase, done: ++done, total: Math.max(total, done + 1), n: grid.length });
   // (кандидат, c, cfgC) → обещание прогона на всех S; независимые прогоны подаются сразу — потоки не простаивают
   const cache = new Map();
-  const slim = (c) => ({ id: c.id, w: c.w, labels: c.labels || [], kind: c.kind });
+  const slim = (c) => ({ id: c.id, w: c.w, labels: c.labels || [], kind: c.kind, self: c.self || null });
   const zeros = { W: new Float64Array(pool.S) };
   const run = (cand, c, cfgC = c, metrics = false) => {
     if (c === 0 && A0 === 0 && !metrics) return Promise.resolve(zeros);     // без денег W ≡ 0 — прогон не нужен
@@ -376,7 +398,26 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
     const cfg = pool.world.cfgFor(winner, wOut.c_shown);
     plan = { scenario: sMed, W: tr.W, events: [...(cfg ? cfg.kdif.events : []), ...tr.events], bought: tr.bought };
   }
+  // «Выберу сам» (3.5): портфель человека — тот же учёт, C_q и показатели; рядом D100 и лучший вариант модели
+  let selfOut = null;
+  if (input.self) {
+    const sp = input.self, sum = (a) => (a || []).reduce((x, y) => x + y.share, 0);
+    const sc = { id: "SELF", w: { dep: sum(sp.deps), etf: sum(sp.etfs), stk: sum(sp.stocks), kase: 0 }, kind: "self", labels: [], self: sp };
+    sc.fast = await fast(sc, c0);
+    sc.exact = { [q]: await exactFor(sc, q) };
+    selfOut = await card(sc);
+    if (pool.trace && selfOut.c_shown !== null) {
+      const Ws = (await run(sc, selfOut.c_shown, selfOut.c_shown, true)).W, med = kth(Ws, 0.5);
+      let sMed = 0;
+      for (let i = 0; i < Ws.length; i++) if (Math.abs(Ws[i] - med) < Math.abs(Ws[sMed] - med)) sMed = i;
+      const tr = await pool.trace(sc, selfOut.c_shown, sMed);
+      selfOut.plan = { scenario: sMed, W: tr.W, events: [...pool.world.cfgFor(sc, selfOut.c_shown).kdif.events, ...tr.events], bought: tr.bought };
+      const boughtIds = new Set(tr.events.filter((e) => e.kind === "buy").map((e) => e.id));
+      selfOut.not_bought = Object.keys(tr.bought).filter((id) => !boughtIds.has(id));   // по событиям покупки: к цели бумаги уже проданы (переход)   // 2.4 §6: «не куплена ни разу»
+    }
+  }
   const result = () => ({
+    self: selfOut,
     ok: true, input: { G, H, A0, cUser, q, criterion, cap, goalType: input.goalType || "any" }, criterion_used: crit, k3_none: k3none,
     S: pool.S, c0, winner: out[0], tie: sel2.tied.length > 1 && sel2.best !== winner, alternatives: out.filter((x) => x.candidate_id !== out[0].candidate_id && x.candidate_id !== "D100"),
     d100: out.find((x) => x.candidate_id === "D100") || null,
