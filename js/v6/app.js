@@ -35,6 +35,7 @@ async function init() {
   document.title = `QIM — ${t("app.title")}`;
   const ln = $("#lang"); ln.textContent = LANG === "en" ? "RU" : "EN"; ln.href = LANG === "en" ? "?lang=ru" : "?lang=en";
   const v5 = $("[data-v5]"); if (v5 && LANG === "en") v5.textContent = "Plan v5";
+  const an = $("[data-analysis]"); if (an && LANG === "en") an.textContent = "Analysis";
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
   RAW = await loadRaw();
   banner();
