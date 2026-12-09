@@ -187,6 +187,8 @@ async function renderSelf() {
 }
 
 // ---------- расчёт ----------
+let POOL = null;
+const LOCAL_SHARED = { sets: new Map(), bases: new Map() };
 async function run() {
   const s = state;
   const input = { G: s.G, H: H(), A0: s.A0 || 0, cUser: s.cUser ?? null, goalType: GOAL[s.type || "other"], q: s.q || 0.9, criterion: s.crit || "K1", cap: cap() };
@@ -196,8 +198,11 @@ async function run() {
   const pr = $("#progress"); pr.hidden = false; $("#result").hidden = true; $("#plan").hidden = true;
   $("#progress-text").textContent = t("progress", { i: 1, n: "…" });
   let pool;
-  try { pool = typeof Worker !== "undefined" ? workerPool(RAW, input, { S: S_PATHS }) : localPool(RAW, input, { S: S_PATHS }); }
-  catch { pool = localPool(RAW, input, { S: S_PATHS }); }
+  try {                                                       // потоки и сценарии — на всю сессию страницы (пересчёт быстрее)
+    if (POOL && POOL.reinit) pool = POOL.reinit(input);
+    else pool = POOL = typeof Worker !== "undefined" ? workerPool(RAW, input, { S: S_PATHS }) : null;
+    if (!pool) pool = localPool(RAW, input, { S: S_PATHS, shared: LOCAL_SHARED });
+  } catch { POOL = null; pool = localPool(RAW, input, { S: S_PATHS, shared: LOCAL_SHARED }); }
   try {
     const res = await calculate(pool, input, {
       onProgress: (p) => {
@@ -213,7 +218,8 @@ async function run() {
   } catch (e) {
     pr.hidden = false;
     $("#progress-text").textContent = t("error.generic", { reason: e.message || String(e) });
-  } finally { pool.close(); }
+    if (pool === POOL) { POOL.close(); POOL = null; }          // поток упал — в следующий раз новые потоки
+  }
 }
 
 // ---------- 4.5 результат ----------

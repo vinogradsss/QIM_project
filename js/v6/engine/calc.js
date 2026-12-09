@@ -21,11 +21,16 @@ const KDIF_SHARE = 0.8;                     // D42
 // ---------- мир одного ввода ----------
 /** raw = {series: объект fromSeriesFiles или файлы рядов М, deposits, etfs, stocks}; input = {G, H, A0, goalType, cap}.
  *  Возвращает мир: сценарии, справочники, cfgFor(cand, c), scenario(s, cfg). */
-export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S } = {}) {
+export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S, shared = null } = {}) {
   const series = raw.series.params ? raw.series : fromSeriesFiles(raw.series);
   const { H, A0 = 0, goalType = "any" } = input;
   const P = series.params, FX0 = series.state.FX0, Tt = P.T_today;
-  const set = makeScenarios(series, H, { S, ppp: P.PPP_now });
+  // shared — кэш на сессию (решение владельца 09.12): сценарии и их базы зависят только от H и S (ряды и справочники те же),
+  // поэтому при пересчёте с тем же сроком не строятся заново
+  const keyHS = `${H}|${S}`;
+  if (shared && !shared.sets.has(keyHS)) shared.sets.set(keyHS, makeScenarios(series, H, { S, ppp: P.PPP_now }));
+  const set = shared ? shared.sets.get(keyHS) : makeScenarios(series, H, { S, ppp: P.PPP_now });
+  if (shared && shared.sets.size > 4) shared.sets.delete(shared.sets.keys().next().value);       // не больше 4 сроков в памяти
   const products = raw.deposits.products, limits = raw.deposits.kdif_limits_kzt || {};
   const goalOk = (p) => (p.goal_types || []).includes("any") || (p.goal_types || []).includes(goalType);
   const liqP = products.find((p) => p.id === LIQUID_ID) || null;
@@ -47,18 +52,34 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S } = {}) {
   const mBar = admitted.length ? admitted.reduce((a, s) => a + s.m_kzt, 0) / admitted.length : Infinity;
   const limitOf = (p) => Math.min(kdifLimit(p.kdif_type, limits).limit, limits.total_per_bank ?? Infinity);
 
-  // ожидаемый путь без шоков (2.5 §4): TONIA = сегодня, ETF — центр CEN, акции — μ, KASE — MU0, курс — только дрейф
-  const expSc = (() => {
-    const fxLog = Float64Array.from(set.drift);
-    const liqM = new Float64Array(H + 1);
-    for (let m = 1; m <= H; m++) liqM[m] = liquid ? monthlyRate(Math.max(FLOOR, Tt + liquid.spread)) : 0;
-    return { fx: fxPath(FX0, fxLog), toniaAt: () => Tt, liqMonthly: liqM, rKase: new Float64Array(H).fill(P.MU0_kase),
-             ret: (sec) => new Float64Array(H).fill(sec.cls === "stk" ? series.stocks[sec.id].mu : P.CEN) };
-  })();
+  // ожидаемый путь без шоков (2.5 §4): TONIA — медианный путь (решение владельца 09.12: медиана TONIA «на дату» по всем S
+  // сценариям в каждом месяце; текст 2.3 §8 — М), ETF — центр CEN, акции — μ, KASE — MU0, курс — только дрейф.
+  // Медиана — по всем S, а не по срезу потока: цепочка банков одинакова во всех потоках (пул = локальный).
+  const medTonia = (() => {
+    const key = keyHS + "|med";
+    if (shared && shared.meds && shared.meds.has(key)) return shared.meds.get(key);
+    const cols = Array.from({ length: H + 1 }, () => new Float64Array(S));
+    for (let s = 0; s < S; s++) {
+      const ta = toniaOnDate(set.path(s).Ts, Tt);
+      for (let m = 0; m <= H; m++) cols[m][s] = ta(m);
+    }
+    const med = Float64Array.from(cols, (c) => median(c));
+    if (shared) (shared.meds ||= new Map()).set(key, med);
+    return med;
+  });
+  let expScMemo = null;
+  const expScOf = () => {
+    if (expScMemo) return expScMemo;
+    const med = medTonia(), fxLog = Float64Array.from(set.drift), liqM = new Float64Array(H + 1);
+    for (let m = 1; m <= H; m++) liqM[m] = liquid ? monthlyRate(Math.max(FLOOR, med[m - 1] + liquid.spread)) : 0;
+    expScMemo = { med, fx: fxPath(FX0, fxLog), toniaAt: (m) => med[Math.max(0, Math.min(H, m))], liqMonthly: liqM, rKase: new Float64Array(H).fill(P.MU0_kase),
+                  ret: (sec) => new Float64Array(H).fill(sec.cls === "stk" ? series.stocks[sec.id].mu : P.CEN) };
+    return expScMemo;
+  };
 
   /** Цепочка банков КФГД по ожидаемому пути (2.5 §4). Возвращает {chain, start0, events, warnings}. */
   function kdifChain(base, c) {
-    const bank1 = base.bank1;
+    const bank1 = base.bank1, expSc = expScOf(), med = expSc.med;
     const flows = [];
     runScenario({ ...base, chain: [{ spec: bank1, from: 0 }], flows }, { ...expSc, r: base.secs.map(expSc.ret) }, c);
     const byM = new Map();
@@ -66,15 +87,18 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S } = {}) {
     const months = [...byM.keys()].sort((a, b) => a - b);
     const chain = [{ spec: bank1, from: 0 }], used = new Set([bank1.product.bank]), events = [], warnings = [];
     let cur = bank1, curFrom = 0, room = KDIF_SHARE * limitOf(bank1.product), peak = 0;
-    // рост 1 ₸ из месяца m до H на ожидаемом пути: первый срок — ГЭСВ продукта, дальше — продление max(FLOOR, T_today + спред)
-    const renew = (spec) => { const sp = spreadFor(spec.product, spec.term); return sp === null ? (liquid ? Math.max(FLOOR, Tt + liquid.spread) : 0) : Math.max(FLOOR, Tt + sp); };
+    // рост 1 ₸ из месяца m до H на ожидаемом пути: первый срок — ГЭСВ продукта, дальше — продление max(FLOOR, TONIA_med(месяц продления) + спред)
+    const renewAt = (spec, rm) => { const sp = spreadFor(spec.product, spec.term); return sp === null ? (liquid ? Math.max(FLOOR, med[rm] + liquid.spread) : 0) : Math.max(FLOOR, med[rm] + sp); };
     const gMemo = new Map();
     const g = (spec, m) => {
       const key = `${spec.product.id}|${spec.term}|${curFrom}|${m}`;
       if (gMemo.has(key)) return gMemo.get(key);
-      const r1 = monthlyRate(spec.rate), r2 = monthlyRate(renew(spec));
+      const r1 = monthlyRate(spec.rate);
       let x = 1;
-      for (let k = m + 1; k <= H; k++) x *= 1 + (k - curFrom <= spec.term ? r1 : r2);
+      for (let k = m + 1; k <= H; k++) {
+        const j = Math.floor((k - curFrom - 1) / spec.term);                // номер срока: 0 — первый, по ГЭСВ
+        x *= 1 + (j <= 0 ? r1 : monthlyRate(renewAt(spec, Math.min(H, curFrom + j * spec.term))));
+      }
       gMemo.set(key, x);
       return x;
     };
@@ -157,7 +181,9 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S } = {}) {
   }
 
   /** База сценария s (кэш на мир): курс, TONIA «на дату», ставка ликвидного вклада (TONIA_s(m − 1), 2.3 §5), инфляция. */
-  const bases = new Array(Math.max(0, s1 - s0));
+  const keyB = `${keyHS}|${s0}|${s1}`;
+  if (shared && !shared.bases.has(keyB)) shared.bases.set(keyB, new Array(Math.max(0, s1 - s0)));
+  const bases = shared ? shared.bases.get(keyB) : new Array(Math.max(0, s1 - s0));
   function baseOf(s) {
     let x = bases[s - s0];
     if (x) return x;
@@ -198,19 +224,21 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S } = {}) {
   return { series, input, S, s0, s1, H, FX0, set, cfgFor, scenario, products, liquid, transition, admitted, etfs, as_of: series.as_of };
 }
 
-/** Прогон одного задания на срезе сценариев мира. job = {cand, c, cfgC (взнос для конфигурации), metrics, trace: s|null}.
+/** Прогон одного задания на срезе сценариев мира. job = {cand, c, cfgC (взнос для конфигурации), metrics, idx?: номера сценариев среза}.
  *  Возвращает {W, fees?, mdd?, today?, events?} — Float64Array длины s1 − s0. */
 export function runBatch(world, job) {
   const cfg = world.cfgFor(job.cand, job.cfgC ?? job.c);
-  const n = world.s1 - world.s0, W = new Float64Array(n);
+  const idx = job.idx || null, n = idx ? idx.length : world.s1 - world.s0, W = new Float64Array(n);
+  const W2 = job.c2 !== undefined && job.c2 !== null ? new Float64Array(n) : null;   // второй взнос на тех же сценариях (быстрая формула: 0 и c₀)
   const fees = job.metrics ? new Float64Array(n) : null, mdd = job.metrics ? new Float64Array(n) : null, today = job.metrics ? new Float64Array(n) : null;
   for (let i = 0; i < n; i++) {
-    const sc = world.scenario(world.s0 + i, cfg);
+    const sc = world.scenario(idx ? idx[i] : world.s0 + i, cfg);
     const r = runScenario(cfg, sc, job.c);
     W[i] = r.W;
+    if (W2) W2[i] = runScenario(cfg, sc, job.c2).W;
     if (job.metrics) { fees[i] = r.fees; mdd[i] = mddOf(r.V, r.F); today[i] = r.W / sc.infl; }
   }
-  return { W, fees, mdd, today };
+  return { W, W2, fees, mdd, today };
 }
 
 /** Трасса одного сценария (план по среднему сценарию, 4.6). */
@@ -234,8 +262,8 @@ function mddOf(V, F) {                                     // = metrics.mddOfPat
 
 // ---------- исполнители ----------
 /** Локальный исполнитель (тот же поток): для тестов и как запасной путь без Worker. */
-export function localPool(raw, input, { S = PATHS } = {}) {
-  const world = makeWorld(raw, input, { S });
+export function localPool(raw, input, { S = PATHS, shared = null } = {}) {
+  const world = makeWorld(raw, input, { S, shared });
   return { world, S, run: async (job) => runBatch(world, job), trace: async (cand, c, s) => traceOne(world, cand, c, s), close() {} };
 }
 
@@ -262,6 +290,8 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
   const tick = (phase) => onProgress({ phase, done: ++done, total: Math.max(total, done + 1), n: grid.length });
   // (кандидат, c, cfgC) → обещание прогона на всех S; независимые прогоны подаются сразу — потоки не простаивают
   const cache = new Map();
+  let phase = "fast";
+  const stats = { runs: {}, ms: {}, busy: {} }, mark = (ph) => { stats.ms[phase] = Date.now() - t0; stats.busy[phase] = Math.round(pool.busy || 0); phase = ph; };
   const slim = (c) => ({ id: c.id, w: c.w, labels: c.labels || [], kind: c.kind, self: c.self || null });
   const zeros = { W: new Float64Array(pool.S) };
   const run = (cand, c, cfgC = c, metrics = false) => {
@@ -269,6 +299,7 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
     const key = `${cand.id}|${c}|${cfgC}`;
     if (cache.has(key + "|1")) return cache.get(key + "|1");                 // прогон с показателями закрывает обычный
     if (!metrics && cache.has(key)) return cache.get(key);
+    stats.runs[phase] = (stats.runs[phase] || 0) + 1;
     const pr = pool.run({ cand: slim(cand), c, cfgC, metrics }).then((r) => { tick(metrics ? "metrics" : "run"); return r; });
     cache.set(key + (metrics ? "|1" : ""), pr);
     return pr;
@@ -276,8 +307,15 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
 
   // 1) быстрая формула для D100 при c₀ = 100 000 → c₀ для остальных = C_fast(D100)
   const fast = async (cand, c0) => {
-    const [rA, rC] = await Promise.all([run(cand, 0, c0), run(cand, c0, c0)]);
-    const A = rA.W, Wc = rC.W;
+    let A, Wc;
+    if ((A0 === 0) || cache.has(`${cand.id}|0|${c0}`)) [A, Wc] = (await Promise.all([run(cand, 0, c0), run(cand, c0, c0)])).map((r) => r.W);
+    else {                                                   // оба прогона одним заданием: доходности сценария строятся один раз
+      stats.runs[phase] = (stats.runs[phase] || 0) + 2;
+      const pr = pool.run({ cand: slim(cand), c: 0, c2: c0, cfgC: c0, metrics: false }).then((r) => { tick("run"); tick("run"); return r; });
+      cache.set(`${cand.id}|0|${c0}`, pr.then((r) => ({ W: r.W })));
+      cache.set(`${cand.id}|${c0}|${c0}`, pr.then((r) => ({ W: r.W2 })));
+      const r = await pr; A = r.W; Wc = r.W2;
+    }
     const ci = new Float64Array(A.length);
     for (let i = 0; i < A.length; i++) ci[i] = cOf(G, A[i], (Wc[i] - A[i]) / c0);
     const cq = {};
@@ -288,6 +326,7 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
     return { ci, cq, bq, se: seOfBatches(bq), share, bs, c0 };
   };
   const fD = await fast(d100, C0_DEFAULT);
+  mark("fast_rest");
   const c0 = Number.isFinite(fD.cq[q]) && fD.cq[q] > 0 ? Math.ceil(fD.cq[q] / 10) * 10 : C0_DEFAULT;
   const cands = [];
   const seen = new Map();
@@ -303,6 +342,7 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
   }));
 
   // 2) отбор финалистов по критерию на быстрых числах
+  mark("select");
   let crit = criterion, k3none = false;
   const pick = (list, higher) => chooseWinner(list, { higherIsBetter: higher });
   let sel;
@@ -324,43 +364,77 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
   const higher = crit !== "K1";
   const pool3 = crit === "K3" ? cands.filter((c) => Number.isFinite(c.X) && c.cq <= cUser) : cands;
   const alts0 = alternatives(pool3, sel.winner, { higherIsBetter: higher });
-  const finalists = uniq([...sel.tied, ...alts0, d100].map((c) => cands.find((x) => x.id === c.id) || c));
-  total = done + finalists.length * 14 + finalists.length + 3 * 14;
+  // финалисты (решение владельца 09.12): до первого показа точный поиск — только у 3 (все ничьи, если их больше);
+  // остальные альтернативы и D100 — с быстрой оценкой (approx), их точные C_q — вторым этапом, вместе с другими q победителя
+  const ensure = (c) => cands.find((x) => x.id === c.id) || c;
+  const ranked = uniq([...sel.tied, ...alts0].map(ensure));
+  const first = ranked.slice(0, Math.max(3, sel.tied.length));
+  const later = uniq([...ranked.slice(first.length), d100].map(ensure)).filter((c) => !first.includes(c));
+  for (const c of [...first, ...later]) c.exact ||= {};
+  total = done + (first.length + later.length + 2) * 15 + 6;
 
   // 3) точный поиск C_q (2.6 §3) для финалистов при выбранном q; ok(c) — полный прогон 2.5 на всех S
   // exactC синхронный: повторяем его, досчитывая недостающее ok(c) одним полным прогоном; порядок вызовов — как в 2.6 §3
+  // ok(c) с ранней остановкой (решение владельца 09.12): сценарии — от трудных к лёгким (c_i быстрой формулы по убыванию),
+  // пачками; счёт прекращается, как только исход известен: неудач > S − n или успехов ≥ n, где n — наименьшее число успехов
+  // с n/S ≥ q. Это тот же ответ, что shareOk на всех S, — без допущений; бисекция 2.6 §3 и её вызовы не меняются.
+  const needOf = (qq) => { const S = pool.S; let n = Math.ceil(qq * S); while (n > 0 && (n - 1) / S >= qq - 1e-12) n--; while (n / S < qq - 1e-12) n++; return n; };
+  const orders = new Map(), okCache = new Map();
+  const hardOrder = (cand) => {
+    if (!orders.has(cand.id)) {
+      const ci = cand.fast.ci, o = Int32Array.from({ length: ci.length }, (_, k) => k);
+      o.sort((a, b2) => (ci[b2] - ci[a]) || (a - b2));                 // Infinity — первыми; NaN не бывает (cOf)
+      orders.set(cand.id, o);
+    }
+    return orders.get(cand.id);
+  };
+  const CHUNKS = [0.12, 0.2, 0.35, 1];                                 // доли S нарастающим итогом
+  const okAt = (cand, c, qq) => {
+    const key = `${cand.id}|${c}|${qq}`;
+    if (okCache.has(key)) return okCache.get(key);
+    const pr = (async () => {
+      if (cache.has(`${cand.id}|${c}|${c}|1`) || cache.has(`${cand.id}|${c}|${c}`) || (c === 0 && A0 === 0)) return shareOk((await run(cand, c)).W, G, qq);
+      const S = pool.S, need = needOf(qq), maxFail = S - need, order = hardOrder(cand);
+      let succ = 0, fail = 0, pos = 0;
+      for (const f of CHUNKS) {
+        const end = Math.min(S, Math.ceil(f * S)), idx = order.slice(pos, end);
+        pos = end;
+        stats.runs[phase] = (stats.runs[phase] || 0) + idx.length / S;
+        const W = (await pool.run({ cand: slim(cand), c, cfgC: c, metrics: false, idx })).W;
+        for (let k = 0; k < W.length; k++) if (W[k] >= G) succ++; else fail++;
+        if (fail > maxFail) return false;
+        if (succ >= need) return true;
+      }
+      return succ >= need;
+    })();
+    okCache.set(key, pr);
+    return pr;
+  };
   const exactFor = async (cand, qq) => {
     const okMap = new Map();
     for (let guard = 0; guard < 200; guard++) {
       let missing = null;
       try { return exactC((c) => { if (okMap.has(c)) return okMap.get(c); missing = c; throw STOP; }, cand.fast.cq[qq]); }
       catch (err) { if (err !== STOP) throw err; }
-      okMap.set(missing, shareOk((await run(cand, missing)).W, G, qq));
+      okMap.set(missing, await okAt(cand, missing, qq));
+      tick("exact");
     }
     throw new Error("точный поиск C_q: больше 200 шагов");
   };
-  await Promise.all(finalists.map(async (c) => {
-    const e = await exactFor(c, q);
-    c.exact = { [q]: e };
-    c.X = crit === "K1" ? (e.exact ?? Infinity) : c.X;
+  const exactAt = async (c, qq) => {
+    if (!c.exact[qq]) c.exact[qq] = await exactFor(c, qq);
+    if (qq === q && crit === "K1") c.X = c.exact[q].exact ?? Infinity;
+  };
+  // K2 — доля при c_u точным прогоном; SE — по пачкам (2.6 §4)
+  const k2For = (list) => Promise.all(list.map(async (c) => {
+    const W = (await run(c, cUser)).W;
+    c.X = shareSuccess(W, G); c.batches = batchesOf(W, (x) => shareSuccess(x, G)); c.k2exact = true;
   }));
-  // победитель на точных C (K1); SE — по пачкам быстрой формулы (2.6 §4); K2 — доля при c_u точным прогоном
-  if (crit === "K2") {
-    await Promise.all(finalists.map(async (c) => {
-      const W = (await run(c, cUser)).W;
-      c.X = shareSuccess(W, G); c.batches = batchesOf(W, (x) => shareSuccess(x, G));
-    }));
-  }
-  const sel2 = chooseWinner(finalists, { higherIsBetter: higher });
-  const winner = sel2.winner;
-  const alts = alternatives(finalists, winner, { higherIsBetter: higher }).filter((c) => c.id !== "D100");
-  // 4) остальные q — точно для победителя; для остальных показанных — быстрая оценка (пометка approx)
-  // 4) остальные q победителя — после первого показа (onPartial), см. шаг 7
+  const fastR3 = (c) => { const v = c.fast.cq[q]; return Number.isFinite(v) && v > 0 ? roundUpR3(v) : (v === 0 ? 0 : null); };
 
-  // 5) показатели 2.7 при c_u (или C_q победителя после R3) + доля при C_q после R3
-  const shown = uniq([winner, ...alts, cands.find((c) => c.id === "D100")]);
+  // показатели 2.7 при c_u (или C_q после R3; пока точного нет — быстрая оценка после R3) + доля при C_q после R3
   const card = async (c) => {
-    const cShow = cUser ?? (c.exact[q]?.r3 ?? null);
+    const cShow = cUser ?? (c.exact[q] ? c.exact[q].r3 : fastR3(c));
     const m = cShow !== null ? await run(c, cShow, cShow, true) : null;
     const cq = {};
     for (const qq of QS) {
@@ -376,6 +450,7 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
     const cfg = pool.world.cfgFor(c, cShow ?? c0);
     return {
       candidate_id: c.id, weights: cfg ? cfg.w : c.w, kind: c.kind, labels: c.labels, c_user: cUser, c_shown: cShow,
+      approx: !c.exact[q] || (crit === "K2" && !c.k2exact),
       ...(m ? summary(m, G) : {}), c_q: cq,
       secs: cfg ? cfg.secs.map((s) => ({ id: s.id, cls: s.cls, share: s.share, P0: s.P0, note: s.note || null })) : null,
       deposit: cfg && cfg.bank1 ? { product: cfg.bank1.product.id, bank: cfg.bank1.product.bank, term: cfg.bank1.term, rate: cfg.bank1.rate } : null,
@@ -384,50 +459,65 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
       warnings: cfg ? cfg.warnings : [],
     };
   };
-  let out = await Promise.all(shown.map(card));
-
-  // 6) план: трасса победителя на «среднем» сценарии (W ближе всего к медиане при показанном взносе)
-  const wOut = out[0];
-  let plan = null;
-  if (wOut.c_shown !== null && pool.trace) {
-    const W = (await run(winner, wOut.c_shown, wOut.c_shown, true)).W;
-    const med = kth(W, 0.5);
+  // план: трасса на «среднем» сценарии (W ближе всего к медиане при показанном взносе)
+  const planOf = async (c, cShow) => {
+    if (cShow === null || !pool.trace) return null;
+    const W = (await run(c, cShow, cShow, true)).W, med = kth(W, 0.5);
     let sMed = 0;
     for (let i = 0; i < W.length; i++) if (Math.abs(W[i] - med) < Math.abs(W[sMed] - med)) sMed = i;
-    const tr = await pool.trace(winner, wOut.c_shown, sMed);
-    const cfg = pool.world.cfgFor(winner, wOut.c_shown);
-    plan = { scenario: sMed, W: tr.W, events: [...(cfg ? cfg.kdif.events : []), ...tr.events], bought: tr.bought };
-  }
-  // «Выберу сам» (3.5): портфель человека — тот же учёт, C_q и показатели; рядом D100 и лучший вариант модели
-  let selfOut = null;
-  if (input.self) {
+    const tr = await pool.trace(c, cShow, sMed);
+    const cfg = pool.world.cfgFor(c, cShow);
+    return { scenario: sMed, W: tr.W, events: [...(cfg ? cfg.kdif.events : []), ...tr.events], bought: tr.bought };
+  };
+  // «Выберу сам» (3.5): портфель человека — тот же учёт, C_q и показатели; считается параллельно с финалистами
+  const selfP = !input.self ? Promise.resolve(null) : (async () => {
     const sp = input.self, sum = (a) => (a || []).reduce((x, y) => x + y.share, 0);
     const sc = { id: "SELF", w: { dep: sum(sp.deps), etf: sum(sp.etfs), stk: sum(sp.stocks), kase: 0 }, kind: "self", labels: [], self: sp };
     sc.fast = await fast(sc, c0);
     sc.exact = { [q]: await exactFor(sc, q) };
-    selfOut = await card(sc);
-    if (pool.trace && selfOut.c_shown !== null) {
-      const Ws = (await run(sc, selfOut.c_shown, selfOut.c_shown, true)).W, med = kth(Ws, 0.5);
-      let sMed = 0;
-      for (let i = 0; i < Ws.length; i++) if (Math.abs(Ws[i] - med) < Math.abs(Ws[sMed] - med)) sMed = i;
-      const tr = await pool.trace(sc, selfOut.c_shown, sMed);
-      selfOut.plan = { scenario: sMed, W: tr.W, events: [...pool.world.cfgFor(sc, selfOut.c_shown).kdif.events, ...tr.events], bought: tr.bought };
-      const boughtIds = new Set(tr.events.filter((e) => e.kind === "buy").map((e) => e.id));
-      selfOut.not_bought = Object.keys(tr.bought).filter((id) => !boughtIds.has(id));   // по событиям покупки: к цели бумаги уже проданы (переход)   // 2.4 §6: «не куплена ни разу»
+    const so = await card(sc);
+    so.plan = await planOf(sc, so.c_shown);
+    if (so.plan) {
+      const boughtIds = new Set(so.plan.events.filter((e) => e.kind === "buy").map((e) => e.id));
+      so.not_bought = Object.keys(so.plan.bought).filter((id) => !boughtIds.has(id));   // 2.4 §6 «не куплена ни разу» — по событиям покупки
     }
-  }
+    return so;
+  })();
+
+  // 3) точный поиск у первых финалистов; победитель — среди посчитанных точно
+  mark("exact");
+  await Promise.all(first.map((c) => exactAt(c, q)));
+  if (crit === "K2") await k2For(first);
+  const view = async () => {
+    const all = uniq([...first, ...later]);
+    const sel2 = chooseWinner(all.filter((c) => c.exact[q] && (crit !== "K2" || c.k2exact)), { higherIsBetter: higher });
+    const winner = sel2.winner;
+    const alts = alternatives(all, winner, { higherIsBetter: higher }).filter((c) => c.id !== "D100");
+    const shown = uniq([winner, ...alts, d100].map(ensure));
+    const out = await Promise.all(shown.map(card));
+    return { sel2, winner, out, plan: await planOf(winner, out[0].c_shown) };
+  };
+  mark("cards");
+  let v = await view();
+  mark("self");
+  const selfOut = await selfP;
   const result = () => ({
     self: selfOut,
     ok: true, input: { G, H, A0, cUser, q, criterion, cap, goalType: input.goalType || "any" }, criterion_used: crit, k3_none: k3none,
-    S: pool.S, c0, winner: out[0], tie: sel2.tied.length > 1 && sel2.best !== winner, alternatives: out.filter((x) => x.candidate_id !== out[0].candidate_id && x.candidate_id !== "D100"),
-    d100: out.find((x) => x.candidate_id === "D100") || null,
-    candidates: cands.map(brief), plan, warnings, log, as_of: pool.world.as_of, ms: Date.now() - t0,
+    S: pool.S, c0, winner: v.out[0], tie: v.sel2.tied.length > 1 && v.sel2.best !== v.winner,
+    alternatives: v.out.filter((x) => x.candidate_id !== v.out[0].candidate_id && x.candidate_id !== "D100"),
+    d100: v.out.find((x) => x.candidate_id === "D100") || null,
+    candidates: cands.map(brief), plan: v.plan, warnings, log, as_of: pool.world.as_of, ms: Date.now() - t0, stats,
   });
-  // 7) первый показ; затем точные C_q победителя для остальных q (2.7 §1.7) — второй этап, страница уже показывает результат
+  // 4) первый показ; затем второй этап: точные C_q остальных показанных и D100, другие q победителя (2.7 §1.7)
+  mark("stage2"); stats.ms_partial = Date.now() - t0;
   if (onPartial) onPartial({ ...result(), partial: true });
-  await Promise.all(QS.filter((qq) => qq !== q).map(async (qq) => { winner.exact[qq] = await exactFor(winner, qq); }));
-  out[0] = await card(winner);
-  onProgress({ phase: "done", done: total, total, n: grid.length });
+  await Promise.all([...later.map((c) => exactAt(c, q)), ...QS.filter((qq) => qq !== q).map((qq) => exactAt(v.winner, qq))]);
+  if (crit === "K2") await k2For(later);
+  v = await view();
+  if (QS.some((qq) => !v.winner.exact[qq])) { await Promise.all(QS.map((qq) => exactAt(v.winner, qq))); v = await view(); }   // победитель сменился
+  mark("done");
+  onProgress({ phase: "done", done: Math.max(done, total), total: Math.max(done, total), n: grid.length });
   return result();
 }
 

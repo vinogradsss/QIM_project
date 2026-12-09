@@ -2,16 +2,20 @@
 // и по заданию оркестратора (pool.js) прогоняет кандидата при взносе c. Страница при этом не замирает.
 import { makeWorld, runBatch } from "./calc.js";
 
-let world = null;
+let world = null, raw = null;
+const shared = { sets: new Map(), bases: new Map() };       // сценарии и базы по сроку — на всю жизнь потока (сессию страницы)
 self.onmessage = (e) => {
   const m = e.data;
   try {
     if (m.type === "init") {
-      world = makeWorld(m.raw, m.input, { S: m.S, s0: m.s0, s1: m.s1 });
+      if (m.raw) raw = m.raw;                                 // справочники приходят один раз; повторный init — только ввод
+      world = makeWorld(raw, m.input, { S: m.S, s0: m.s0, s1: m.s1, shared });
       self.postMessage({ type: "ready" });
     } else if (m.type === "run") {
+      const t0 = performance.now();
       const out = runBatch(world, m.job);
-      const transfer = [out.W, out.fees, out.mdd, out.today].filter(Boolean).map((a) => a.buffer);
+      out.ms = performance.now() - t0;
+      const transfer = [out.W, out.W2, out.fees, out.mdd, out.today].filter(Boolean).map((a) => a.buffer);
       self.postMessage({ type: "done", id: m.id, out }, transfer);
     }
   } catch (err) {

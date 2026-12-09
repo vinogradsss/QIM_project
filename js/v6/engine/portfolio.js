@@ -29,7 +29,9 @@ class Bank {
   }
   /** Конец срока в месяце m: продлить / переоткрыть (deposit.js endOfTerm) или вернуть деньги. */
   endTerms(m) {
-    if (!this.tr.some((t) => t.term_end_m === m)) return 0;
+    let any = false;                                       // без замыкания: вызывается каждый месяц для каждого банка
+    for (let k = 0; k < this.tr.length; k++) if (this.tr[k].term_end_m === m) { any = true; break; }
+    if (!any) return 0;
     let released = 0;
     const kept = [];
     for (const t of this.tr) {
@@ -150,7 +152,10 @@ export function runScenario(cfg, sc, c) {
   };
   const buyAll = (m, fx) => {
     for (const s of secs) {
-      if (s.K <= 0 || s.K < s.P * s.erCum * fx) continue;          // не хватает даже на одну бумагу без комиссии (быстрый пропуск)
+      const unit = s.P * s.erCum * fx;
+      if (s.K <= 0 || s.K < unit) continue;                         // не хватает даже на одну бумагу без комиссии (быстрый пропуск)
+      const nm = s.P * s.erCum >= Sec.MIN_PRICE ? Sec.nMin(s.P * s.erCum, tariff) : null;
+      if (nm !== null && s.K < nm * unit) continue;                 // n_min бумаг без комиссии дороже копилки → tryBuy всё равно «ждём»
       const r = Sec.tryBuy(s.K, s.P * s.erCum, fx, tariff);
       if (r.n > 0) {
         const fee = wfee ? wfee * Math.min(r.spentKzt, liqThisMonth) : 0;      // 2.3 §6: снятие с ликвидного, LIFO
