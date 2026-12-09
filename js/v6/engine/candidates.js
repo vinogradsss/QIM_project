@@ -12,6 +12,15 @@ export const N_MAX = 50;
 export const N_MIN = 5;                 // предложение М, ждёт владельца
 export const MIN_HISTORY = 36;
 
+/** 3.2 анкета: потолки по ответам (индекс 0 = «а»), утверждено владельцем. H < 13 → 0; иначе самый осторожный ответ; H ≤ 36 → не больше 0,3. */
+export const CAPS = Object.freeze({ 1: [0.1, 0.4, 0.6, 0.8], 2: [0.3, 0.6, 0.8], 3: [0.5, 0.7, 0.8], 4: [0.3, 0.8] });
+export function riskCap(H, answers) {
+  if (H < 13) return 0;
+  let c = Math.min(...[1, 2, 3, 4].map((n) => CAPS[n][answers[n - 1]] ?? 0));
+  if (H <= 36) c = Math.min(c, 0.3);
+  return c;
+}
+
 const pct = (x) => Math.round(x * 100);
 const pctName = (x) => String(Math.round(x * 1000) / 10);        // десятые через точку: D90_E7.5_S2.5 (Q-М3)
 export const nameOf = (d, e, s) => `D${pctName(d)}_E${pctName(e)}_S${pctName(s)}`;

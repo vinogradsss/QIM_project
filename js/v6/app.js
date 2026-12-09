@@ -4,11 +4,11 @@ import { LANG, LOCALE } from "../lang.js";
 import { calculate, localPool, checkInput } from "./engine/calc.js";
 import { workerPool } from "./engine/pool.js";
 import { SERIES_FILES } from "./engine/data.js";
+import { riskCap } from "./engine/candidates.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const S_PATHS = 10000;
-const CAPS = { 1: [0.1, 0.4, 0.6, 0.8], 2: [0.3, 0.6, 0.8], 3: [0.5, 0.7, 0.8], 4: [0.3, 0.8] };   // 3.2, утверждено владельцем
 const GOAL = { housing: "housing", education: "education", other: "any" };
 let T = {}, RAW = null, state = load();
 
@@ -153,11 +153,8 @@ function renderStep2() {
 
 /** Потолок доли рынка (3.2): H < 13 → 0; иначе самый осторожный ответ; H ≤ 36 → не больше 0,3. */
 function cap() {
-  if (H() < 13) return 0;
   const a = state.answers || {};
-  let c = Math.min(...[1, 2, 3, 4].map((n) => CAPS[n][a[n]] ?? 0));
-  if (H() <= 36) c = Math.min(c, 0.3);
-  return c;
+  return riskCap(H(), [1, 2, 3, 4].map((n) => a[n]));
 }
 
 function renderStep3() {

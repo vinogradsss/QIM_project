@@ -45,7 +45,8 @@ export function exactC(okRaw, cFast, { step = STEP, cap = CAP } = {}) {
   if (ok(0)) return { exact: 0, r3: 0, reason: "цель достигается стартовой суммой", log };
   if (!Number.isFinite(cFast)) return { exact: null, r3: null, reason: "недостижимо при любом взносе", log };
   const grid = (x) => step * Math.floor(x / step);
-  let lo = grid(0.9 * cFast), hi = Math.max(step, step * Math.ceil(1.1 * cFast / step));
+  // 9·C/10 и 11·C/10, а не 0,9·C и 1,1·C: 1,1·100 = 110,00000000000001 в float → ⌈…⌉ даёт 120 (ловушка Т, B3v2)
+  let lo = grid((9 * cFast) / 10), hi = Math.max(step, step * Math.ceil((11 * cFast) / 10 / step));
   while (lo > 0 && ok(lo)) lo = grid(lo / 2);
   while (!ok(hi)) {
     hi = 2 * hi;
