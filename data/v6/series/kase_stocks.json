@@ -41,6 +41,17 @@
  "mu_bar_monthly": 0.009715823650699137,
  "mu_bar_annual": 0.12302635345570301,
  "beta_star_mean": 0.6913643247014509,
+ "trading": {
+  "lot_shares": 1,
+  "lot_source": "KASE, «Регламент торгов и параметры финансовых инструментов», прил. 1, п. 1 «Акции»: мин. лот 1 акция; утв. Правлением 11.06.2026 № 66, действует с 01.07.2026 — https://kase.kz/uploads/reg_par_fin_inst_86c16e9a8d.pdf",
+  "fee_pct": 0.00085,
+  "fee_fixed_kzt": 0.0,
+  "fee_source": "Freedom Broker, тариф «Инвестор»: KASE и AIX, включая IPO — 0,085 % от суммы сделки; фиксированной части и минимума на странице нет; биржевые/депозитарные сборы сверх — не нашли (не учитываем) — https://fbroker.kz/ru/products/tariffs, проверено 09.12.2026",
+  "price_v6_date": "2026-12-09",
+  "price_v6_source": "kase.kz/ru/investors/shares/<тикер>, дневное закрытие (поле c) графика страницы бумаги — как v5 sources_r6.json",
+  "price_v5_date": "2024-12-31",
+  "price_v5_note": "цены v5 (r6_lib.KZ_P0, sources_r6.json) — только для регрессии 2.5 с v5"
+ },
  "params": {
   "kz_hsbk": {
    "N": 60,
@@ -56,6 +67,7 @@
    "se_mean_e": 0.009974346898045907,
    "group": "A",
    "p0_kzt_2024_12": 256.41,
+   "p0_kzt_v6": 380.01,
    "src": {
     "revision": "rev_206c25d61733c46af1343b4490d1b57c",
     "retrieved_at": "2026-11-16",
@@ -80,6 +92,7 @@
    "se_mean_e": 0.008288764719240548,
    "group": "A",
    "p0_kzt_2024_12": 2186.99,
+   "p0_kzt_v6": 5565.0,
    "src": {
     "revision": "rev_24aad53c6a48852259e99be9760d5c90",
     "retrieved_at": "2026-11-16",
@@ -104,6 +117,7 @@
    "se_mean_e": 0.010085166277825547,
    "group": "A",
    "p0_kzt_2024_12": 3432.0,
+   "p0_kzt_v6": 3174.0,
    "src": {
     "revision": "rev_062b050dbc584ebabec7840e35f929db",
     "retrieved_at": "2026-11-16",
@@ -128,6 +142,7 @@
    "se_mean_e": 0.0034505371168320324,
    "group": "A",
    "p0_kzt_2024_12": 1527.0,
+   "p0_kzt_v6": 1532.0,
    "src": {
     "revision": "rev_7d3e7651155e870f178763853c772f62",
     "retrieved_at": "2026-11-16",
@@ -152,6 +167,7 @@
    "se_mean_e": 0.0106868326337312,
    "group": "A",
    "p0_kzt_2024_12": 20180.01,
+   "p0_kzt_v6": 26286.0,
    "src": {
     "revision": "rev_ad370e91f9bbbaaeec7cf37a212746a2",
     "retrieved_at": "2026-11-16",
@@ -176,6 +192,7 @@
    "se_mean_e": 0.008696033560747567,
    "group": "A",
    "p0_kzt_2024_12": 820.0,
+   "p0_kzt_v6": 1362.0,
    "src": {
     "revision": "rev_6e7b44dcaa9b842303b811386b26f3ea",
     "retrieved_at": "2026-11-16",
@@ -200,6 +217,7 @@
    "se_mean_e": 0.014474374111651023,
    "group": "kz_kspi",
    "p0_kzt_2024_12": 54540.0,
+   "p0_kzt_v6": 41178.07,
    "src": {
     "revision": "rev_48d95ccd1830c43d282b6ab965527d5b",
     "retrieved_at": "2026-11-16",
@@ -224,6 +242,7 @@
    "se_mean_e": 0.007605751536911464,
    "group": "kz_kmgz",
    "p0_kzt_2024_12": 14621.0,
+   "p0_kzt_v6": 35928.75,
    "src": {
     "revision": "rev_93539a549c0aa3dcc590e6d77ce7e46d",
     "retrieved_at": "2026-11-16",

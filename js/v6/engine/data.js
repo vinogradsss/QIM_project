@@ -8,7 +8,8 @@ export function kase8Of(ks) {
   const ids = ks.stocks, p = (id) => ks.params[id];
   return { ids, mu: ids.map((id) => p(id).mu_j), beta: ids.map((id) => p(id).beta_star), sem: ids.map((id) => p(id).se_mean_e),
            group: ids.map((id) => p(id).group), resid: ids.map((id) => ks.resid[id]), groups: ks.groups, mu_bar: ks.mu_bar_monthly,
-           p0: ids.map((id) => p(id).p0_kzt_2024_12 ?? null), lot: ids.map((id) => p(id).lot ?? 1), ticker: ids.map((id) => p(id).ticker ?? id.replace(/^kz_/, "").toUpperCase()) };
+           p0: ids.map((id) => p(id).p0_kzt_v6 ?? null), p0_v5: ids.map((id) => p(id).p0_kzt_2024_12 ?? null),
+           lot: ids.map(() => (ks.trading && ks.trading.lot_shares) || 1), fee: (ks.trading && ks.trading.fee_pct) ?? 0.00085, ticker: ids.map((id) => p(id).ticker ?? id.replace(/^kz_/, "").toUpperCase()) };
 }
 
 export function fromSeriesFiles(f) {
