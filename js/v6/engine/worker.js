@@ -10,6 +10,7 @@ self.onmessage = (e) => {
     if (m.type === "init") {
       if (m.raw) raw = m.raw;                                 // справочники приходят один раз; повторный init — только ввод
       world = makeWorld(raw, m.input, { S: m.S, s0: m.s0, s1: m.s1, shared });
+      if (m.med) self.postMessage({ type: "med", key: world.medKey, med: world.medTonia() });   // медиана TONIA для основного потока (2.9)
       self.postMessage({ type: "ready" });
     } else if (m.type === "run") {
       const t0 = performance.now();

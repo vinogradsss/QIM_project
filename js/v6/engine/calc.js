@@ -270,7 +270,8 @@ export function makeWorld(raw, input, { S = PATHS, s0 = 0, s1 = S, shared = null
     return { fx: b.fx, toniaAt: b.toniaAt, liqMonthly: b.liqMonthly, r: buf.r, rKase, infl: b.infl };
   }
 
-  return { series, input, S, s0, s1, H, FX0, set, cfgFor, scenario, products, liquid, transition, admitted, etfs, as_of: series.as_of };
+  return { series, input, S, s0, s1, H, FX0, set, cfgFor, scenario, products, liquid, transition, admitted, etfs, as_of: series.as_of,
+           medTonia, medKey: keyHS + "|med" };
 }
 
 /** Прогон одного задания на срезе сценариев мира. job = {cand, c, cfgC (взнос для конфигурации), metrics, idx?: номера сценариев среза}.
@@ -379,6 +380,7 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
   const c0 = Number.isFinite(fD.cq[q]) && fD.cq[q] > 0 ? Math.ceil(fD.cq[q] / 10) * 10 : C0_DEFAULT;
   const cands = [];
   const seen = new Map();
+  if (pool.medReady) await pool.medReady;                   // медиана TONIA считается в потоке (пул), главный поток не замирает (2.9)
   for (const cand of grid) {
     const cfg = pool.world.cfgFor(cand, c0);
     if (seen.has(cfg.sig)) { seen.get(cfg.sig).labels.push(`= ${cand.id}`); continue; }   // слился с другим (акции → ETF)
