@@ -76,13 +76,20 @@ function banner() {
   const endOf = (ym) => { const [y, m] = ym.split("-").map(Number); return new Date(y, m, 0); };
   const age = (dt) => (Date.now() - dt.getTime()) / 864e5;
   const msgs = [];
-  if (age(endOf(fxMonth)) > 3) msgs.push(t("stale.fx", { date: dateStr(fxMonth) }));
+  if (age(endOf(fxMonth)) > 45) msgs.push(t("stale.fx", { date: dateStr(fxMonth) }));   // М 10.12 22:15: курс месячный — порог как у stale.series
   if (age(endOf(s.etf_usd.as_of)) > 45) msgs.push(t("stale.series", { date: dateStr(s.etf_usd.as_of) }));
   if (d.as_of && age(new Date(d.as_of)) > 30) msgs.push(t("stale.rates", { date: dateStr(d.as_of) }));
   const b = $("#banner");
   b.innerHTML = msgs.map((m) => `<p>${esc(m)}</p>`).join("");
   b.hidden = !msgs.length;
-  $("#stamp").innerHTML = esc(t("data.date", { date: dateStr(fxMonth) }));
+  // шапка дат (М 10.12 22:15): курс — месяц ряда; цены акций — диапазон price_date из stocks.json (08–09.12.2026; одна дата — одна)
+  const pds = ((RAW.stocks && RAW.stocks.stocks) || []).map((x) => x.price_date).filter(Boolean).sort();
+  let pd = null;
+  if (pds.length) {
+    const lo = pds[0], hi = pds[pds.length - 1];
+    pd = lo === hi ? dateStr(lo) : lo.slice(0, 7) === hi.slice(0, 7) ? `${lo.slice(8, 10)}–${dateStr(hi)}` : `${dateStr(lo)}–${dateStr(hi)}`;
+  }
+  $("#stamp").innerHTML = esc(t("data.fx", { date: dateStr(fxMonth) }) + (pd ? "; " + t("data.stocks", { date: pd }) : ""));
   $("#foot-date").textContent = `${t("data.checked", { date: dateStr(d.as_of) })} · ${t("data.source", { source: LANG === "en" ? "NBK, KASE, BNS, Vanguard, Kazakhstan banks, Freedom" : "НБК, KASE, БНС, Vanguard, банки РК, Freedom" })}`;
 }
 
