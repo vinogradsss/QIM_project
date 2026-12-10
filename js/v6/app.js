@@ -34,9 +34,8 @@ async function init() {
   document.documentElement.lang = LANG;
   document.title = `QIM — ${t("app.title")}`;
   const ln = $("#lang"); ln.textContent = LANG === "en" ? "RU" : "EN"; ln.href = LANG === "en" ? "?lang=ru" : "?lang=en";
-  // меню (владелец 11.12): ссылок в v5 нет, «Анализ» остаётся; язык — в адресе каждой ссылки
+  // меню (владелец 11.12): ссылок в v5 нет («Анализ» убран 02:00, страница — по прямой ссылке); язык — в адресе каждой ссылки
   for (const a of document.querySelectorAll("header a[href^='./calc.html']")) a.href = `./calc.html?lang=${LANG}`;
-  const an = $("[data-analysis]"); if (an) { an.href = `./index.html?lang=${LANG}#analysis`; if (LANG === "en") an.textContent = "Analysis"; }
   if (LANG === "en") {                                      // приёмка Т 5.5 №7: подписи для экранного диктора
     const nav = $("header nav"); if (nav) nav.setAttribute("aria-label", "Sections");
     const th = $("#theme"); if (th) { th.setAttribute("aria-label", "Toggle theme"); th.title = "Toggle theme"; }
