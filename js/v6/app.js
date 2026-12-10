@@ -46,7 +46,10 @@ async function init() {
   renderStep1();
   showStep(1);
   $("nav a[href='#method']").onclick = (e) => { e.preventDefault(); const m = $("#method"); m.hidden = !m.hidden; if (!m.hidden) m.scrollIntoView({ behavior: "smooth" }); };
-  $("#method").innerHTML = `<h2>${esc(t("nav.method"))}</h2><p>${esc(t("disclaimer.full"))}</p><p class="v6-help">${esc(t("gesv.help"))}</p>`;
+  // «Методика» (М 11.12): готовый текст method_{ru,en}.html — наш файл из репозитория, не ввод пользователя; нет файла — остаются короткие строки
+  const methodHtml = await fetch(`data/v6/texts/method_${LANG}.html`).then((r) => (r.ok ? r.text() : "")).catch(() => "");
+  $("#method").innerHTML = `<h2>${esc(t("nav.method"))}</h2>${methodHtml}<p>${esc(t("disclaimer.full"))}</p><p class="v6-help">${esc(t("gesv.help"))}</p>`;
+  if (location.hash === "#method") { $("#method").hidden = false; $("#method").scrollIntoView(); }
 }
 
 async function loadRaw() {
