@@ -276,7 +276,7 @@ function render(res, input) {
   <div class="v6-meta">${depositCard(w)}${secsCard(w)}</div>
   <div class="section-title"><h2>${esc(t("r.alt.title"))}</h2></div>
   ${res.self ? `<p class="aside-note">${esc(modelLead(res, input))}</p>` : ""}
-  <div class="paper"><table class="v6-table"><thead><tr><th>${esc(t("r.alt.option"))}</th><th>${esc(t("r.alt.c"))}</th><th>${esc(t("r.alt.share"))}</th><th>${esc(t("r.alt.mdd"))}</th><th>${esc(t("r.alt.fees"))}</th><th>${esc(t("r.alt.real"))}</th></tr></thead>
+  <div class="paper"><table class="v6-table v6-alt"><thead><tr><th>${esc(t("r.alt.option"))}</th><th>${esc(t("r.alt.c"))}</th><th>${esc(t("r.alt.share"))}</th><th>${esc(t("r.alt.mdd"))}</th><th>${esc(t("r.alt.fees"))}</th><th>${esc(t("r.alt.real"))}</th></tr></thead>
   <tbody>${uniqRows([w, ...(res.self ? [res.winner] : []), ...res.alternatives, res.d100]).map((c) => altRow(c, qk, c === w)).join("")}</tbody></table></div>
   ${res.self && res.self.not_bought && res.self.not_bought.length ? res.self.not_bought.map((x) => `<p class="v6-note">${esc(t("self.not_bought", { ticker: x }))}</p>`).join("") : ""}
   ${res.self && res.self.early ? `<p class="v6-note">${esc(t("self.warn.term", { term: res.self.early.term, early: earlyText(res.self.early.early_rate) }))}</p>` : ""}`;
@@ -319,8 +319,8 @@ const mddTxt = (x) => (Math.round(-x * 100) === 0 ? "0 %" : `−${pct(-x)} %`);
 function altRow(c, qk, win) {
   const x = c.c_q[qk] || {};
   const cShow = x.approx ? x.r3 : x.r3;
-  return `<tr class="${win ? "win" : ""}"><th>${esc(nameOf(c))}${win ? `<small>${esc(t("r.title"))}</small>` : ""}</th><td class="payment">${kzt(cShow)}${x.approx ? `<small title="${esc(t("r.approx"))}">≈</small>` : ""}</td>
-  <td>${pct(c.share_success)} %</td><td>${mddTxt(c.mdd_median)}</td><td>${kzt(c.fees_median_kzt)}</td><td>${kzt(c.wealth_p50_today)}</td></tr>`;
+  return `<tr class="${win ? "win" : ""}"><th>${esc(nameOf(c))}${win ? `<small>${esc(t("r.title"))}</small>` : ""}</th><td class="payment" data-label="${esc(t("r.alt.c"))}"><span>${kzt(cShow)}${x.approx ? `<small title="${esc(t("r.approx"))}">≈</small>` : ""}</span></td>
+  <td data-label="${esc(t("r.alt.share"))}">${pct(c.share_success)} %</td><td data-label="${esc(t("r.alt.mdd"))}">${mddTxt(c.mdd_median)}</td><td data-label="${esc(t("r.alt.fees"))}">${kzt(c.fees_median_kzt)}</td><td data-label="${esc(t("r.alt.real"))}">${kzt(c.wealth_p50_today)}</td></tr>`;
 }
 
 // ---------- 4.6 план ----------
