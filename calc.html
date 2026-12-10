@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/v6.css"><script type="module" src="js/v6/app.js"></script>
 </head>
 <body>
-<header><div class="shell mast"><a class="brand" href="./calc.html" aria-label="QIM"><i class="mark" aria-hidden="true"><b></b><b></b><b></b></i>QIM</a><nav aria-label="Разделы"><a href="./calc.html" aria-current="page" data-t="app.title">Калькулятор цели</a><a href="#method" data-t="nav.method">Как считает модель</a><a href="#risk" data-tab="risk">Риски</a><a href="#proof" data-tab="proof">Проверка расчёта</a></nav><a id="lang" class="lang" href="?lang=en">EN</a><button id="theme" class="theme" aria-label="Переключить тему" title="Переключить тему">◐</button></div></header>
+<header><div class="shell mast"><a class="brand" href="./calc.html" aria-label="QIM"><i class="mark" aria-hidden="true"><b></b><b></b><b></b></i>QIM</a><nav aria-label="Разделы"><a href="./calc.html" aria-current="page" data-t="app.title">Калькулятор цели</a><a href="#method" data-t="nav.method">Как считает модель</a><a href="#risk" data-tab="risk" data-t="nav.risk">Риски</a><a href="#proof" data-tab="proof">Проверка расчёта</a></nav><a id="lang" class="lang" href="?lang=en">EN</a><button id="theme" class="theme" aria-label="Переключить тему" title="Переключить тему">◐</button></div></header>
 <main class="shell"><noscript><p>Для расчёта включите JavaScript.</p></noscript>
 <div class="page-title"><h1 data-t="app.title">Калькулятор цели</h1><span class="stamp" id="stamp"></span></div>
 <p class="v6-sub" data-t="app.subtitle"></p>
@@ -19,6 +19,7 @@
 <section id="result" hidden></section>
 <section id="plan" hidden></section>
 <section id="method" class="paper method-copy" hidden></section>
+<section id="analysis" class="v6-tab" hidden></section>
 <section id="risk" class="v6-tab" hidden></section>
 <section id="proof" class="v6-tab paper method-copy" hidden></section>
 <p class="v6-disclaimer" data-t="disclaimer.short"></p>

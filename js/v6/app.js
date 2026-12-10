@@ -34,13 +34,10 @@ async function init() {
   document.documentElement.lang = LANG;
   document.title = `QIM — ${t("app.title")}`;
   const ln = $("#lang"); ln.textContent = LANG === "en" ? "RU" : "EN"; 
-  const langHref = () => { ln.href = (LANG === "en" ? "?lang=ru" : "?lang=en") + location.hash; };   // язык сохраняет открытую вкладку
-  langHref(); addEventListener("hashchange", langHref);
   // меню (владелец 11.12): ссылок в v5 нет («Анализ» убран 02:00, страница — по прямой ссылке); язык — в адресе каждой ссылки
   for (const a of document.querySelectorAll("header a[href^='./calc.html']")) a.href = `./calc.html?lang=${LANG}`;
   if (LANG === "en") {                                      // приёмка Т 5.5 №7: подписи для экранного диктора
     const nav = $("header nav"); if (nav) nav.setAttribute("aria-label", "Sections");
-    $("nav a[data-tab='risk']").textContent = "Risks";
     $("nav a[data-tab='proof']").textContent = "Calculation checks";
     const th = $("#theme"); if (th) { th.setAttribute("aria-label", "Toggle theme"); th.title = "Toggle theme"; }
   }
@@ -60,19 +57,23 @@ async function init() {
 // ---------- вкладки по адресу (#risk): показать раздел вместо калькулятора; в меню — только после «зелёного» Т (владелец 11.12 02:00) ----------
 let openTabName = null;
 const TABS = {
-  risk: async (el) => {
-    const [{ study }, data] = await Promise.all([import("../studies.js"), fetch(`data/v6/tabs/risk_${LANG}.json`).then((r) => { if (!r.ok) throw new Error(`risk: ${r.status}`); return r.json(); })]);
-    for (const c of data.flatMap((d) => d.charts ?? [])) if (c.x) c.x = c.x.map((s) => String(s).replace(" / ", "/"));   // подпись столбца ≤ 12 знаков: длиннее обрежет studies.js (v5)
-    el.innerHTML = `<div class="page-title"><h1>${LANG === "en" ? "Risks" : "Риски"}</h1></div>${data.map((d) => study(d, true, "v6")).join("")}`;
-  },
+  risk: (el) => studyTab(el, "risk", t("nav.risk"), "", true),
+  analysis: (el) => studyTab(el, "analysis", t("nav.analysis"), t("an.intro"), false),
   proof: async (el) => {                                     // «Проверка расчёта»: готовый текст М, наш файл
     const r = await fetch(`data/v6/texts/proof_${LANG}.html`); if (!r.ok) throw new Error(`proof: ${r.status}`);
     el.innerHTML = await r.text();
   },
 };
+// раздел из готового JSON (М) отрисовкой v5 (studies.js); open = все блоки раскрыты, иначе только первый
+async function studyTab(el, name, title, intro, open) {
+  const [{ study }, data] = await Promise.all([import("../studies.js"), fetch(`data/v6/tabs/${name}_${LANG}.json`).then((r) => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.json(); })]);
+  for (const c of data.flatMap((d) => d.charts ?? [])) if (c.x) c.x = c.x.map((s) => String(s).replace(" / ", "/"));   // подпись столбца ≤ 12 знаков: длиннее обрежет studies.js (v5)
+  el.innerHTML = `<div class="page-title"><h1>${esc(title)}</h1></div>${intro ? `<p class="studies-intro">${esc(intro)}</p>` : ""}${data.map((d, i) => study(d, open || i === 0, "v6")).join("")}`;
+}
 function openTab() {
   const name = location.hash.slice(1);
   openTabName = Object.hasOwn(TABS, name) ? name : null;
+  $("#lang").href = (LANG === "en" ? "?lang=ru" : "?lang=en") + location.hash;   // язык сохраняет открытую вкладку
   $("main").classList.toggle("v6-tabbed", !!openTabName);
   for (const k of Object.keys(TABS)) $(`#${k}`).hidden = k !== openTabName;
   for (const a of document.querySelectorAll("header nav a")) {                                  // активный пункт меню = открытая вкладка (Т 11.12)
