@@ -588,9 +588,12 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
   }
   const view = async () => {
     const all = uniq([...first, ...later]);
-    const sel2 = chooseWinner(all.filter((c) => c.exact[q] && (crit !== "K2" || c.k2exact)), { higherIsBetter: higher });
+    // R13 (Т 10.12): при K3 выбор и альтернативы — только из пула (C_q ≤ c_u, как k3Pool); вне пула (в т. ч. D100) X = C_q, не MDD,
+    // и «больше лучше» вытащило бы их наверх. D100 показывается отдельной строкой «просто вклад».
+    const inPool = (c) => crit !== "K3" || (Number.isFinite(c.X) && c.cq !== null && c.cq <= cUser);
+    const sel2 = chooseWinner(all.filter((c) => c.exact[q] && (crit !== "K2" || c.k2exact) && inPool(c)), { higherIsBetter: higher });
     const winner = sel2.winner;
-    const alts = alternatives(all, winner, { higherIsBetter: higher }).filter((c) => c.id !== "D100");
+    const alts = alternatives(all.filter(inPool), winner, { higherIsBetter: higher }).filter((c) => c.id !== "D100");
     const shown = uniq([winner, ...alts, d100].map(ensure));
     const out = await Promise.all(shown.map(card));
     return { sel2, winner, out, plan: await planOf(winner, out[0].c_shown) };
