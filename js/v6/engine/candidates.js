@@ -151,7 +151,8 @@ export function chooseWinner(cands, { higherIsBetter = false, seOverride = null 
   const tied = ok.filter((c) => {
     if (c === best) return true;
     const se = seOverride ? seOverride(c, best) : pairedSE(c.batches, best.batches);
-    return Math.abs(c.X - best.X) < 2 * se;
+    const d = Math.abs(c.X - best.X);
+    return d === 0 || d < 2 * se;             // равные X — ничья при любом SE (Q-Т4, владелец 23:30 / 10.12)
   });
   const winner = [...tied].sort(tieOrder)[0];
   return { winner, best, tied };

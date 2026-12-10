@@ -159,9 +159,21 @@ export function runScenario(cfg, sc, c) {
     if (chain) { let b = b1; for (const x of bc) if (m >= x.from) b = x.bank; return b; }
     return b2 && cfg.kdifSwitch !== null && cfg.kdifSwitch !== undefined && m >= cfg.kdifSwitch ? b2 : b1;
   };
+  let mainOpen = false;
   const toDeposit = (m, amount) => {
     if (flows && amount > 0) flows.push({ m, amount });
-    const left = depBank(m).place(m, amount); liq += left; liqThisMonth += left;
+    const bank = depBank(m), had = bank.tr.length > 0;
+    const left = bank.place(m, amount); liq += left; liqThisMonth += left;
+    // 2.5 §8 п. 1 (М, владелец 10.12, R10): пока основной вклад не открыт (мин. сумма, D45a), доля вклада ждёт на ликвидном;
+    // в месяц открытия вся она (с процентами) переводится в открытый вклад. Комиссия снятия — как у покупок (LIFO, деньги этого месяца).
+    if (!mainOpen && !had && bank.tr.length > 0) {
+      mainOpen = true;
+      if (liq > 0 && m < H - TRANSITION) {
+        const fee = wfee ? wfee * Math.min(liq, liqThisMonth) : 0, mv = liq - fee;
+        bank.tr[bank.tr.length - 1].principal += mv; feesWithdraw += fee; liq = 0; liqThisMonth = 0;
+        if (events) events.push({ m, kind: "plan", text: "перевести с ликвидного", amount: mv, bank: bank.spec.product.bank ?? null, product: bank.spec.product.id });
+      }
+    } else if (had || bank.tr.length > 0) mainOpen = true;
   };
   const secValue = (s, fx) => s.n * s.P * s.erCum * (s.kzt ? 1 : fx);
   const classValues = (fx) => {
@@ -248,6 +260,7 @@ export function runScenario(cfg, sc, c) {
       for (const b of banks) if (b.early && !isTr(b)) cash += b.closeEarly(m);
       if (flows && cash > 0) flows.push({ m, amount: cash, transition: true });
       liq += placeTr(m, cash);
+      if (events) events.push({ m, kind: "plan", text: "переход во вклад за 13 месяцев до цели", amount: cash });   // R12 а: строка плана
     }
     if (!depOnly && m === H - TRANSITION) {
       let cash = liq; liq = 0;

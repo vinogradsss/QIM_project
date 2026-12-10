@@ -6,7 +6,7 @@ import { makeScenarios, fxPath, toniaOnDate, kasePart, kaseStock, PATHS } from "
 import { runScenario, TRANSITION } from "./portfolio.js";
 import { monthlyRate, spreadFor, kdifLimit, fitsTerm, FLOOR } from "./deposit.js";
 import { INVESTOR, MIN_PRICE } from "./securities.js";
-import { buildGrid, pickDeposit, etfSet, admitStocks, stockCount, pickStocks, chooseWinner, alternatives, k3Pool, tieOrder } from "./candidates.js";
+import { buildGrid, nameOf, pickDeposit, etfSet, admitStocks, stockCount, pickStocks, chooseWinner, alternatives, k3Pool, tieOrder } from "./candidates.js";
 import { fastC, cOf, kth, kIndex, exactC, roundUpR3, seOfBatches } from "./required.js";
 import { shareSuccess, worst10GoalShare, median } from "./metrics.js";
 import { fromSeriesFiles } from "./data.js";
@@ -341,8 +341,8 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
   const log = [], warnings = [];
   const grid = buildGrid({ H, cap, ...(input.grid ? { grid: input.grid } : {}) });     // 3.6: другая сетка — только пакетный прогон
   const d100 = grid.find((c) => c.id === "D100");
-  let done = 0, total = 2 * grid.length + 6 * 14;
-  const tick = (phase) => onProgress({ phase, done: ++done, total: Math.max(total, done + 1), n: grid.length });
+  let done = 0, total = 2 * grid.length + 6 * 14, nShown = grid.length;
+  const tick = (phase) => onProgress({ phase, done: ++done, total: Math.max(total, done + 1), n: nShown });
   // (кандидат, c, cfgC) → обещание прогона на всех S; независимые прогоны подаются сразу — потоки не простаивают
   const cache = new Map();
   let phase = "fast";
@@ -402,20 +402,24 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
   let crit = criterion, k3none = false;
   const pick = (list, higher) => chooseWinner(list, { higherIsBetter: higher });
   let sel;
-  if (crit === "K2" && cUser !== null) {
-    for (const c of cands) { c.X = c.fast.share; c.batches = c.fast.bs; }
-    sel = pick(cands, true);
-  } else if (crit === "K3" && cUser !== null) {
-    const poolK3 = k3Pool(cands, cUser);
-    if (!poolK3.length) { k3none = true; crit = "K1"; sel = pick(cands, false); }
-    else {
-      await Promise.all(poolK3.map(async (c) => {
-        const r = await run(c, cUser, cUser, true);
-        c.X = median(r.mdd); c.batches = batchesOf(r.mdd, median);
-      }));
-      sel = pick(poolK3, true);
-    }
-  } else { crit = "K1"; sel = pick(cands, false); }
+  const selectAll = async () => {
+    crit = criterion; k3none = false;
+    if (crit === "K2" && cUser !== null) {
+      for (const c of cands) { c.X = c.fast.share; c.batches = c.fast.bs; }
+      sel = pick(cands, true);
+    } else if (crit === "K3" && cUser !== null) {
+      const poolK3 = k3Pool(cands, cUser);
+      if (!poolK3.length) { k3none = true; crit = "K1"; for (const c of cands) { c.X = c.cq; c.batches = c.fast.bq; } sel = pick(cands, false); }
+      else {
+        await Promise.all(poolK3.map(async (c) => {
+          const r = await run(c, cUser, cUser, true);
+          c.X = median(r.mdd); c.batches = batchesOf(r.mdd, median);
+        }));
+        sel = pick(poolK3, true);
+      }
+    } else { crit = "K1"; for (const c of cands) { c.X = c.cq; c.batches = c.fast.bq; } sel = pick(cands, false); }
+  };
+  await selectAll();
   if (!sel.winner) return { ok: false, reason: "недостижимо при любом взносе", candidates: cands.map(brief), log, ms: Date.now() - t0 };
   const higher = crit !== "K1";
   const pool3 = crit === "K3" ? cands.filter((c) => Number.isFinite(c.X) && c.cq <= cUser) : cands;
@@ -549,6 +553,39 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
   mark("exact");
   await Promise.all(first.map((c) => exactAt(c, q)));
   if (crit === "K2") await k2For(first);
+  // второй проход сетки (3.1, конец; правило плана 3.6, подтверждено владельцем 10.12): вокруг победителя после точного C_q —
+  // D_win ± 5 п.п. вклада с той же пропорцией ETF/акции, в границах 20…95 % вклада (D100 уже есть) и потолка анкеты;
+  // считаются как все (быстрая оценка, точный C_q, показатель критерия) и выбор заново с той же ничьей 3.4.
+  // Нет прохода для D100, M4, M5 и для пакетного прогона с другой сеткой (input.grid, 3.6).
+  const exactOk = (c) => c.exact[q] && (crit !== "K2" || c.k2exact);
+  const w0 = chooseWinner(first.filter(exactOk), { higherIsBetter: higher }).winner;
+  if (w0 && w0.kind === "grid" && w0.w.dep < 1 && !input.grid && input.pass2 !== false) {
+    const mk = w0.w.etf + w0.w.stk, fe = mk > 0 ? w0.w.etf / mk : 1, extra = [];
+    for (const dd of [-0.05, 0.05]) {
+      const d = Math.round((w0.w.dep + dd) * 100) / 100;
+      if (d < 0.2 - 1e-9 || d > 0.95 + 1e-9 || Math.round((1 - d) * 100) > Math.round(cap * 100)) continue;
+      const cand = { id: nameOf(d, (1 - d) * fe, (1 - d) * (1 - fe)), w: { dep: d, etf: (1 - d) * fe, stk: (1 - d) * (1 - fe), kase: 0 }, labels: ["второй проход"], kind: "grid", pass2: true };
+      if (cands.some((x) => x.id === cand.id)) continue;
+      const cfg = pool.world.cfgFor(cand, c0);
+      if (seen.has(cfg.sig)) continue;                      // слился с имеющимся (акции → ETF)
+      seen.set(cfg.sig, cand); extra.push(cand);
+    }
+    if (extra.length) {
+      nShown = grid.length + extra.length; total += 17 * extra.length;
+      await Promise.all(extra.map(async (row) => {
+        const f = await fast(row, c0);
+        Object.assign(row, { fast: f, cq: f.cq[q], X: f.cq[q], batches: f.bq, exact: {} });
+        if (crit === "K3") {                                  // K3: в пуле — при C_q ≤ c_u (быстрая оценка, как у всех)
+          if (row.cq !== null && row.cq <= cUser) { const r = await run(row, cUser, cUser, true); row.X = median(r.mdd); row.batches = batchesOf(r.mdd, median); }
+          else row.X = NaN;
+        }
+        await exactAt(row, q);
+      }));
+      if (crit === "K2") await k2For(extra);
+      cands.push(...extra); first.push(...extra);
+      log.push(`второй проход: ${extra.map((x) => x.id).join(", ")} вокруг ${w0.id}`);
+    }
+  }
   const view = async () => {
     const all = uniq([...first, ...later]);
     const sel2 = chooseWinner(all.filter((c) => c.exact[q] && (crit !== "K2" || c.k2exact)), { higherIsBetter: higher });
@@ -578,7 +615,7 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
   v = await view();
   if (QS.some((qq) => !v.winner.exact[qq])) { await Promise.all(QS.map((qq) => exactAt(v.winner, qq))); v = await view(); }   // победитель сменился
   mark("done");
-  onProgress({ phase: "done", done: Math.max(done, total), total: Math.max(done, total), n: grid.length });
+  onProgress({ phase: "done", done: Math.max(done, total), total: Math.max(done, total), n: nShown });
   return result();
 }
 

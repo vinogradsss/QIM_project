@@ -234,7 +234,10 @@ async function run() {
 }
 
 // ---------- 4.5 результат ----------
-const prodOf = (id) => RAW.deposits.products.find((p) => p.id === id) || { name: id };   // названия вкладов — как у банка, без перевода (владелец 23:30)
+const prodOf = (id) => {                                   // названия вкладов — как у банка, без перевода (владелец 09.12 23:30);
+  const p = RAW.deposits.products.find((x) => x.id === id) || { name: id };   // в EN — официальное name_en банка, если М его внесла (М 23:34)
+  return LANG === "en" && p.name_en ? { ...p, name: p.name_en } : p;
+};
 const earlyText = (rate) => (rate !== null && rate !== undefined ? t("self.early.rate", { rate: pct(rate, 2) }) : t("self.early.none"));
 const mixText = (w) => (w.kase > 0 ? t("r.mix.kase", { dep: Math.round(w.dep * 100), etf: Math.round(w.etf * 100), kase: Math.round(w.kase * 100) })
                                    : t("r.mix", { dep: Math.round(w.dep * 100), etf: Math.round(w.etf * 100), stk: Math.round(w.stk * 100) }));
@@ -320,19 +323,30 @@ function renderPlan(res, input) {
   const src = (p) => (p ? `${esc(p.bank || "")}, ${esc(t("data.checked", { date: dateStr(p.verified_at) }))}` : `Freedom, ${esc(t("data.checked", { date: dateStr(RAW.etfs.as_of) }))}`);
   const ev = ((res.self ? res.self.plan : res.plan) || {}).events || [];
   const market = w.weights.dep < 1 && w.secs && w.secs.length;
-  if (input.A0 > 0 && dep) rows.push([t("p.m0"), t("p.m0.dep", { product: dep.name, bank: dep.bank, term: w.deposit.term, amount: int(input.A0 * w.weights.dep) }), src(dep), 0]);
-  // старт 0 (Т 5.5 №1): вклад открывается, когда набирается мин. сумма — месяц первого события «открыть вклад» основного банка
-  const open1 = input.A0 > 0 ? null : ev.find((e) => e.kind === "plan" && e.text === "открыть вклад" && (!dep || !e.bank || e.bank === dep.bank));
-  if (open1 && dep) rows.push([t("p.buy", { m: `${open1.m} (${monthName(open1.m)})` }), t("p.m0.dep", { product: dep.name, bank: dep.bank, term: w.deposit.term, amount: int(open1.amount) }), src(dep), open1.m - 0.5]);
+  const LIQ = prodOf("kaspi_deposit");                       // ликвидный вклад портфеля (2.3 §5)
+  const openEv = dep ? ev.find((e) => e.kind === "plan" && e.text === "открыть вклад" && e.bank === dep.bank) : null;
+  if (input.A0 > 0 && dep && (!openEv || openEv.m === 0)) rows.push([t("p.m0"), t("p.m0.dep", { product: dep.name, bank: dep.bank, term: w.deposit.term, amount: int(input.A0 * w.weights.dep) }), src(dep), 0]);
+  // R10 (2.5 §8 п. 1): основной вклад открывается позже (мин. сумма, срок к цели — D45a) → до этого доля вклада ждёт на ликвидном;
+  // в месяц открытия — перевести туда всё накопленное (событие движка «перевести с ликвидного») вместе со взносом месяца
+  const open1 = openEv && openEv.m > 0 ? openEv : null;
+  if (open1 && dep) {
+    const mv = ev.find((e) => e.kind === "plan" && e.text === "перевести с ликвидного" && e.m === open1.m);
+    if (open1.m > 1) rows.push([t("p.liq", { m: open1.m - 1 }), t("p.liq.do", { amount: int(market ? c * w.weights.dep : c), product: LIQ.name, bank: LIQ.bank, main: dep.name }), src(LIQ), 0.9]);
+    const doTxt = mv ? t("p.open.move", { product: dep.name, bank: dep.bank, term: w.deposit.term, amount: int(open1.amount + mv.amount), liq: LIQ.name })
+                     : t("p.m0.dep", { product: dep.name, bank: dep.bank, term: w.deposit.term, amount: int(open1.amount) });
+    rows.push([t("p.buy", { m: `${open1.m} (${monthName(open1.m)})` }), doTxt, src(dep), open1.m - 0.5]);
+  }
   for (const e of ev.filter((e) => e.kind === "buy" && e.m === 0)) rows.push([t("p.m0"), t("p.m0.broker", { n: e.n, ticker: e.id }), src(null), 0]);
   if (c > 0 && dep) {
     rows.push([t("p.monthly"), t("p.monthly.dep", { product: dep.name, amount: int(market ? c * w.weights.dep : c) }), src(dep), open1 ? open1.m : 1, "monthly"]);
-    if (market) rows.push([t("p.monthly"), t("p.monthly.save", { product: prodOf("kaspi_deposit").name, amount: int(c * (1 - w.weights.dep)), ticker: w.secs.map((s) => s.id).join(", ") }), src(prodOf("kaspi_deposit")), 1, "monthly"]);
+    if (market) rows.push([t("p.monthly"), t("p.monthly.save", { product: LIQ.name, amount: int(c * (1 - w.weights.dep)), ticker: w.secs.map((s) => s.id).join(", ") }), src(LIQ), 1, "monthly"]);
   }
   const buys = ev.filter((e) => e.kind === "buy" && e.m > 0).slice(0, 6);
   for (const e of buys) rows.push([t("p.buy", { m: `${e.m} (${monthName(e.m)})` }), t("p.buy.do", { n: e.n, ticker: e.id, amount: int(e.kzt) }), src(null), e.m]);
   // концы срока (Т 5.5 №2): все «продление» и «переоткрыть вклад»; больше 4 — одна строка со списком месяцев
-  const ends = ev.filter((e) => e.kind === "plan" && (e.text === "продление" || e.text === "переоткрыть вклад") && e.m < Hm);
+  // R11 (владелец 10.12 14:40): после месяца перехода концы срока старого вклада не показываются — строка перехода говорит, что он остаётся до цели
+  const endCut = market && Hm >= 14 ? Hm - 13 : Hm - 1;
+  const ends = ev.filter((e) => e.kind === "plan" && (e.text === "продление" || e.text === "переоткрыть вклад") && e.m <= endCut);
   const endMs = [...new Set(ends.map((e) => e.m))].sort((a, b) => a - b);
   if (endMs.length > 4) rows.push([t("p.term_end", { product: dep ? dep.name : "", month: endMs.map(monthName).join(", ") }), t("p.term_end.do", { rate: pct(w.deposit.rate, 2) }), src(dep), endMs[0]]);
   else for (const m of endMs) rows.push([t("p.term_end", { product: dep ? dep.name : "", month: monthName(m) }), t("p.term_end.do", { rate: pct(w.deposit.rate, 2) }), src(dep), m]);
@@ -344,14 +358,22 @@ function renderPlan(res, input) {
     const doTxt = T["p.early.do"] ? t("p.early.do", { product: dep ? dep.name : "", early }) : t("self.warn.term", { term: se.term, early });
     rows.push([T["p.early"] ? t("p.early", { month: monthName(se.m) }) : t("p.buy", { m: `${se.m} (${monthName(se.m)})` }), doTxt, src(dep), se.m]);
   }
-  for (const x of (w.warnings || []).filter((x) => x.key === "p.kdif.short")) rows.push([t("p.m0"), t("p.kdif.short", { amount: int(x.amount) }), "kdif.kz", 0]);
+  for (const x of (w.warnings || []).filter((x) => x.key === "p.kdif.short")) rows.push([t("p.m0"), t("p.kdif.short", { amount: int(x.amount) }), "kdif.kz", -1]);      // R12 б: первая строка плана (2.5 §8 п. 4)
   if (market && Hm - 13 > 12) rows.push([t("p.rebal", { month: monthName(12) }), t("p.rebal.do"), "", 12, "yearly"]);
   rows.push([t("p.nbk"), t("p.nbk.do"), "nationalbank.kz", 1]);
   if (market && Hm >= 14) {
     // вклад перехода — внутри цепочки КФГД (2.5 §4); несколько банков — через «», «» с долями
     const trs = (w.transition && w.transition.length ? w.transition : [{ product: "freedom_moneybox", share: 1 }]).map((x) => ({ ...x, p: prodOf(x.product) })).filter((x) => x.p);
     const name = trs.length === 1 ? trs[0].p.name : trs.map((x) => `${x.p.name} (${x.p.bank}, ${pct(x.share)} %)`).join("», «");
-    rows.push([t("p.switch", { month: monthName(Hm - 13) }), t("p.switch.do", { product: name }), trs.map((x) => src(x.p)).join("; "), Hm - 13]);
+    // R11 (2.5 §8 п. 2): основной вклад со сроком ровно к цели не закрывается — так и сказать
+    const closed = ev.some((e) => e.kind === "early" && dep && e.product === dep.id);
+    const keep = dep && !closed ? ` ${t("p.switch.keep", { main: dep.name })}` : "";
+    rows.push([t("p.switch", { month: monthName(Hm - 13) }), t("p.switch.do", { product: name }) + keep, trs.map((x) => src(x.p)).join("; "), Hm - 13]);
+  } else if (!market) {
+    // R12 а (2.5 §8 п. 3): «только вклад» — если в H − 13 деньги переходят во вклад перехода, строка с суммой; иначе строки нет
+    const te = ev.find((e) => e.kind === "plan" && e.text === "переход во вклад за 13 месяцев до цели" && e.amount > 0);
+    const tp = te && w.transition && w.transition.length ? prodOf(w.transition[0].product) : null;
+    if (te && tp) rows.push([t("p.switch", { month: monthName(te.m) }), t("p.switch.dep", { product: tp.name, bank: tp.bank, amount: int(te.amount) }), src(tp), te.m + 0.1]);
   }
   rows.push([t("p.goal", { month: monthName(Hm) }), t("p.goal.do"), "", Hm]);
   rows.sort((a, b) => a[3] - b[3]);
