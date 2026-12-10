@@ -62,6 +62,10 @@ const TABS = {
     const [{ study }, data] = await Promise.all([import("../studies.js"), fetch(`data/v6/tabs/risk_${LANG}.json`).then((r) => { if (!r.ok) throw new Error(`risk: ${r.status}`); return r.json(); })]);
     el.innerHTML = `<div class="page-title"><h1>${LANG === "en" ? "Risks" : "Риски"}</h1></div>${data.map((d) => study(d, true, "v6")).join("")}`;
   },
+  proof: async (el) => {                                     // «Проверка расчёта»: готовый текст М, наш файл
+    const r = await fetch(`data/v6/texts/proof_${LANG}.html`); if (!r.ok) throw new Error(`proof: ${r.status}`);
+    el.innerHTML = await r.text();
+  },
 };
 function openTab() {
   const name = location.hash.slice(1);
