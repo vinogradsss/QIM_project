@@ -33,7 +33,9 @@ async function init() {
   T = await (await fetch(`data/v6/texts/calc_${LANG}.json`)).json();
   document.documentElement.lang = LANG;
   document.title = `QIM — ${t("app.title")}`;
-  const ln = $("#lang"); ln.textContent = LANG === "en" ? "RU" : "EN"; ln.href = LANG === "en" ? "?lang=ru" : "?lang=en";
+  const ln = $("#lang"); ln.textContent = LANG === "en" ? "RU" : "EN"; 
+  const langHref = () => { ln.href = (LANG === "en" ? "?lang=ru" : "?lang=en") + location.hash; };   // язык сохраняет открытую вкладку
+  langHref(); addEventListener("hashchange", langHref);
   // меню (владелец 11.12): ссылок в v5 нет («Анализ» убран 02:00, страница — по прямой ссылке); язык — в адресе каждой ссылки
   for (const a of document.querySelectorAll("header a[href^='./calc.html']")) a.href = `./calc.html?lang=${LANG}`;
   if (LANG === "en") {                                      // приёмка Т 5.5 №7: подписи для экранного диктора
@@ -41,15 +43,37 @@ async function init() {
     const th = $("#theme"); if (th) { th.setAttribute("aria-label", "Toggle theme"); th.title = "Toggle theme"; }
   }
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
+  addEventListener("hashchange", openTab); addEventListener("popstate", openTab); openTab();   // до загрузки данных калькулятора: вкладке они не нужны
   RAW = await loadRaw();
   banner();
   renderStep1();
   showStep(1);
-  $("nav a[href='#method']").onclick = (e) => { e.preventDefault(); const m = $("#method"); m.hidden = !m.hidden; if (!m.hidden) m.scrollIntoView({ behavior: "smooth" }); };
+  $("nav a[href='#method']").onclick = (e) => { e.preventDefault(); if (openTabName) { history.pushState(null, "", location.pathname + location.search); openTab(); } const m = $("#method"); m.hidden = !m.hidden; if (!m.hidden) m.scrollIntoView({ behavior: "smooth" }); };
   // «Методика» (М 11.12): готовый текст method_{ru,en}.html — наш файл из репозитория, не ввод пользователя; нет файла — остаются короткие строки
   const methodHtml = await fetch(`data/v6/texts/method_${LANG}.html`).then((r) => (r.ok ? r.text() : "")).catch(() => "");
   $("#method").innerHTML = `<h2>${esc(t("nav.method"))}</h2>${methodHtml}<p>${esc(t("disclaimer.full"))}</p><p class="v6-help">${esc(t("gesv.help"))}</p>`;
   if (location.hash === "#method") { $("#method").hidden = false; $("#method").scrollIntoView(); }
+}
+
+// ---------- вкладки по адресу (#risk): показать раздел вместо калькулятора; в меню — только после «зелёного» Т (владелец 11.12 02:00) ----------
+let openTabName = null;
+const TABS = {
+  risk: async (el) => {
+    const [{ study }, data] = await Promise.all([import("../studies.js"), fetch(`data/v6/tabs/risk_${LANG}.json`).then((r) => { if (!r.ok) throw new Error(`risk: ${r.status}`); return r.json(); })]);
+    el.innerHTML = `<div class="page-title"><h1>${LANG === "en" ? "Risks" : "Риски"}</h1></div>${data.map((d) => study(d, true, "v6")).join("")}`;
+  },
+};
+function openTab() {
+  const name = location.hash.slice(1);
+  openTabName = Object.hasOwn(TABS, name) ? name : null;
+  $("main").classList.toggle("v6-tabbed", !!openTabName);
+  for (const k of Object.keys(TABS)) $(`#${k}`).hidden = k !== openTabName;
+  if (!openTabName) return;
+  window.scrollTo(0, 0);
+  const el = $(`#${openTabName}`);
+  if (el.dataset.done) return;
+  el.dataset.done = "1";
+  TABS[openTabName](el).catch((err) => { console.error(err); delete el.dataset.done; el.innerHTML = `<p role="alert" class="v6-note">${LANG === "en" ? "Could not load this section. Reload the page." : "Раздел не загрузился. Обновите страницу."}</p>`; });
 }
 
 async function loadRaw() {
