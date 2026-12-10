@@ -344,18 +344,29 @@ function renderPlan(res, input) {
   const buys = ev.filter((e) => e.kind === "buy" && e.m > 0).slice(0, 6);
   for (const e of buys) rows.push([t("p.buy", { m: `${e.m} (${monthName(e.m)})` }), t("p.buy.do", { n: e.n, ticker: e.id, amount: int(e.kzt) }), src(null), e.m]);
   // концы срока (Т 5.5 №2): все «продление» и «переоткрыть вклад»; больше 4 — одна строка со списком месяцев
-  // R11 (владелец 10.12 14:40): после месяца перехода концы срока старого вклада не показываются — строка перехода говорит, что он остаётся до цели
-  const endCut = market && Hm >= 14 ? Hm - 13 : Hm - 1;
-  const ends = ev.filter((e) => e.kind === "plan" && (e.text === "продление" || e.text === "переоткрыть вклад") && e.m <= endCut);
-  const endMs = [...new Set(ends.map((e) => e.m))].sort((a, b) => a - b);
-  if (endMs.length > 4) rows.push([t("p.term_end", { product: dep ? dep.name : "", month: endMs.map(monthName).join(", ") }), t("p.term_end.do", { rate: pct(w.deposit.rate, 2) }), src(dep), endMs[0]]);
-  else for (const m of endMs) rows.push([t("p.term_end", { product: dep ? dep.name : "", month: monthName(m) }), t("p.term_end.do", { rate: pct(w.deposit.rate, 2) }), src(dep), m]);
+  // R11 (решение владельца, 2.5 §8 п. 2, М 10.12 21:08): после месяца перехода концы срока ОСТАЮТСЯ у основного вклада со сроком
+  // ровно к цели и у вкладов, открытых в H − 13 и позже; убираются только у вкладов, закрытых в месяц перехода. Строки — по вкладу.
+  const swM = market && Hm >= 14 ? Hm - 13 : null;
+  const closedAtSw = new Set(ev.filter((e) => e.kind === "early" && swM !== null && e.m === swM).map((e) => e.product));
+  const ends = ev.filter((e) => e.kind === "plan" && (e.text === "продление" || e.text === "переоткрыть вклад") && e.m <= Hm - 1 &&
+                                !(swM !== null && e.m > swM && closedAtSw.has(e.product ?? (dep ? dep.id : null))));
+  const byProd = new Map();
+  for (const e of ends) { const k = e.product ?? (dep ? dep.id : null); if (!byProd.has(k)) byProd.set(k, []); byProd.get(k).push(e); }
+  for (const [pid, list] of byProd) {
+    const main = !pid || (dep && pid === dep.id), pp = main ? dep : prodOf(pid);
+    const rate = main ? w.deposit.rate : ((w.transition || []).find((x) => x.product === pid) || {}).rate ?? list[0].rate;
+    const endMs = [...new Set(list.map((e) => e.m))].sort((a, b) => a - b), name = pp ? pp.name : "";
+    if (endMs.length > 4) rows.push([t("p.term_end", { product: name, month: endMs.map(monthName).join(", ") }), t("p.term_end.do", { rate: pct(rate, 2) }), src(pp), endMs[0]]);
+    else for (const m of endMs) rows.push([t("p.term_end", { product: name, month: monthName(m) }), t("p.term_end.do", { rate: pct(rate, 2) }), src(pp), m]);
+  }
   // смена банка КФГД (Т 5.5 №3): источник — новый банк
   for (const e of ev.filter((e) => e.kind === "kdif")) rows.push([t("p.kdif", { bank: e.bank }), t("p.kdif.do", { bank2: e.bank2, product2: e.product2 }), src(e.product2_id ? prodOf(e.product2_id) : dep), e.m]);
   // «Выберу сам», срок не к цели (Т 5.5 №8): строка досрочного закрытия в месяц события (текст М — p.early, пока его нет — self.warn.term)
   if (res.self && res.self.early) {
     const se = res.self.early, early = earlyText(se.early_rate);
-    const doTxt = T["p.early.do"] ? t("p.early.do", { product: dep ? dep.name : "", early }) : t("self.warn.term", { term: se.term, early });
+    // М 10.12 21:08: закрытие в месяц перехода — деньги идут во вклад перехода (p.early.do.switch); «направить на цель» — только в месяц цели
+    const eKey = se.m < Hm && T["p.early.do.switch"] ? "p.early.do.switch" : "p.early.do";
+    const doTxt = T[eKey] ? t(eKey, { product: dep ? dep.name : "", early }) : t("self.warn.term", { term: se.term, early });
     rows.push([T["p.early"] ? t("p.early", { month: monthName(se.m) }) : t("p.buy", { m: `${se.m} (${monthName(se.m)})` }), doTxt, src(dep), se.m]);
   }
   for (const x of (w.warnings || []).filter((x) => x.key === "p.kdif.short")) rows.push([t("p.m0"), t("p.kdif.short", { amount: int(x.amount) }), "kdif.kz", -1]);      // R12 б: первая строка плана (2.5 §8 п. 4)

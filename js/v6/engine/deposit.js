@@ -125,12 +125,12 @@ export function endOfTerm(tr, m, ctx) {
     t = { ...t, rate_eff: rate, term_start_m: m, term_end_m: m + t.term_months, term_start_principal: t.principal,
           topups: [], prolongations_done: t.prolongations_done + 1,
           nominal: t.capitalization === "none" ? derivedNominal(rate) : t.nominal };
-    events.push({ m, kind: "plan", text: "продление", rate });
+    events.push({ m, kind: "plan", text: "продление", rate, product: product.id });
     return { tranche: t, released: 0, events };
   }
   if (t.principal >= (product.min_amount_kzt || 0) && fitsTerm(H, m, t.term_months)) {
     const o = openTranche({ product, amount: t.principal, m, term: t.term_months, rate });
-    events.push({ m, kind: "plan", text: "переоткрыть вклад", rate }, ...o.events);
+    events.push({ m, kind: "plan", text: "переоткрыть вклад", rate, product: product.id }, ...o.events);
     return { tranche: o.tranche, released: 0, events };
   }
   events.push({ m, kind: "plan", text: "вклад закрыт — деньги на ликвидный вклад" });

@@ -2,7 +2,7 @@
  "as_of": "2026-12-08",
  "source": "companiesmarketcap.com (США, по капитализации, стр. 1-3, копии от 2026-12-05/06); kase.kz/en/shares/",
  "model_version": "v6.0",
- "status": "51 бумага ждёт проверки владельцем в приложении Freedom; список 50 — предварительный (все 51 условно доступны)",
+ "status": "51 бумага в списке, в модели 50 (AMD убрана, решение владельца); наличие у брокера Freedom не подтверждено — строка «наличие у брокера не подтверждено» на экране",
  "rule_to_50": {
   "text": "Сначала убираем бумаги, недоступные у Freedom; если доступны все 51 — убираем AMD, если сектор «Information Technology» самый большой, иначе бумагу самого крупного сектора из тройки AMD / MS / AMGN (решение владельца, раздел 5 «Общего»). Затем — бумаги с историей < 36 мес. (spec 2.2) уходят из расчёта, но остаются в поиске с пометкой.",
   "tie_note": "Сейчас IT, Financials и Health Care — по 6 бумаг (ничья). М применяет первую ветку: IT среди самых больших → убираем AMD. Ждёт подтверждения владельца.",
@@ -12,11 +12,11 @@
  "notes": [
   "Сектор GICS присвоен вручную по знанию модели, в источнике сектора нет — проверить.",
   "rank_in_sector — место среди бумаг сектора в топ-300 США на дату; считалось вручную по списку, не взято из источника.",
-  "history_start (год IPO/начала торгов) — по знанию модели, не проверено по источнику; null где не уверен.",
+  "history_start — первый месяц ряда Alpha Vantage (prices_2026-12-10.json), обновлено Р 10.12.",
   "on_kase_global: список KASE Global не найден (страница kase.kz/en/shares не выделяет такой раздел); для всех американских акций null.",
   "Сектор Education: крупной публичной компании в топ-300 не найдено.",
   "Часть строк источника (SpaceX, Anthropic, Vivmark, Vylor и др.) не использована: нет подтверждения.",
-  "history_start обнулён у всех бумаг 06.12: значения были без источника (правило 9). Заполнит скрипт fetch_prices.py по первой цене."
+  "history_start — первый месяц ряда Alpha Vantage (prices_2026-12-10.json), обновлено Р 10.12."
  ],
  "stocks": [
   {
@@ -28,17 +28,18 @@
    "rank_in_sector": 1,
    "market_cap_usd_b": 5026,
    "rank_us_overall": 1,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 354.05,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "NVDA",
@@ -49,17 +50,18 @@
    "rank_in_sector": 2,
    "market_cap_usd_b": 3351,
    "rank_us_overall": 3,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 129.86,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "MSFT",
@@ -70,17 +72,18 @@
    "rank_in_sector": 3,
    "market_cap_usd_b": 3341,
    "rank_us_overall": 4,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 476.88,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "AVGO",
@@ -91,17 +94,18 @@
    "rank_in_sector": 4,
    "market_cap_usd_b": 1514,
    "rank_us_overall": 10,
-   "history_start": null,
+   "history_start": "2009-09",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 312.04,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "MU",
@@ -112,17 +116,18 @@
    "rank_in_sector": 5,
    "market_cap_usd_b": 825.18,
    "rank_us_overall": 15,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 665.15,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "AMD",
@@ -133,17 +138,18 @@
    "rank_in_sector": 6,
    "market_cap_usd_b": 746.66,
    "rank_us_overall": 17,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": false
+   "in_model_50": false,
+   "price_usd": 418.96,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "GOOG",
@@ -154,17 +160,18 @@
    "rank_in_sector": 1,
    "market_cap_usd_b": 3463,
    "rank_us_overall": 2,
-   "history_start": null,
+   "history_start": "2014-04",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 280.06,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "META",
@@ -175,17 +182,18 @@
    "rank_in_sector": 2,
    "market_cap_usd_b": 1599,
    "rank_us_overall": 9,
-   "history_start": null,
+   "history_start": "2012-06",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 660.62,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "NFLX",
@@ -196,17 +204,18 @@
    "rank_in_sector": 3,
    "market_cap_usd_b": 238.08,
    "rank_us_overall": 49,
-   "history_start": null,
+   "history_start": "2002-06",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 59.46,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "DIS",
@@ -217,17 +226,18 @@
    "rank_in_sector": 4,
    "market_cap_usd_b": 222.09,
    "rank_us_overall": 52,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 133.07,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "VZ",
@@ -238,17 +248,18 @@
    "rank_in_sector": 5,
    "market_cap_usd_b": 200.8,
    "rank_us_overall": 57,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 49.03,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "AMZN",
@@ -259,17 +270,18 @@
    "rank_in_sector": 1,
    "market_cap_usd_b": 2752,
    "rank_us_overall": 5,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 259.43,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "TSLA",
@@ -280,17 +292,18 @@
    "rank_in_sector": 2,
    "market_cap_usd_b": 1623,
    "rank_us_overall": 8,
-   "history_start": null,
+   "history_start": "2010-07",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 364.7,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "HD",
@@ -301,17 +314,18 @@
    "rank_in_sector": 3,
    "market_cap_usd_b": 356.02,
    "rank_us_overall": 30,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 348.43,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "MCD",
@@ -322,17 +336,18 @@
    "rank_in_sector": 4,
    "market_cap_usd_b": 200.89,
    "rank_us_overall": 56,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 283.35,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "TJX",
@@ -343,17 +358,18 @@
    "rank_in_sector": 5,
    "market_cap_usd_b": 151.89,
    "rank_us_overall": 76,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 136.87,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "WMT",
@@ -364,17 +380,18 @@
    "rank_in_sector": 1,
    "market_cap_usd_b": 1003,
    "rank_us_overall": 13,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 126.31,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "COST",
@@ -385,17 +402,18 @@
    "rank_in_sector": 2,
    "market_cap_usd_b": 489.67,
    "rank_us_overall": 22,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 1085.86,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "KO",
@@ -406,17 +424,18 @@
    "rank_in_sector": 3,
    "market_cap_usd_b": 411.77,
    "rank_us_overall": 26,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 97.05,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "PG",
@@ -427,17 +446,18 @@
    "rank_in_sector": 4,
    "market_cap_usd_b": 407.65,
    "rank_us_overall": 27,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 177.08,
+   "price_date": "2026-12-08"
   },
   {
    "ticker": "PM",
@@ -448,17 +468,18 @@
    "rank_in_sector": 5,
    "market_cap_usd_b": 297.11,
    "rank_us_overall": 36,
-   "history_start": null,
+   "history_start": "2008-04",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 187.47,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "XOM",
@@ -469,17 +490,18 @@
    "rank_in_sector": 1,
    "market_cap_usd_b": 662.05,
    "rank_us_overall": 18,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 163.31,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "CVX",
@@ -490,17 +512,18 @@
    "rank_in_sector": 2,
    "market_cap_usd_b": 414.27,
    "rank_us_overall": 25,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 212.37,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "COP",
@@ -511,17 +534,18 @@
    "rank_in_sector": 3,
    "market_cap_usd_b": 162.37,
    "rank_us_overall": 73,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 136.12,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "WMB",
@@ -532,17 +556,18 @@
    "rank_in_sector": 4,
    "market_cap_usd_b": 91.38,
    "rank_us_overall": 133,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 73.34,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "BRK-B",
@@ -553,17 +578,18 @@
    "rank_in_sector": 1,
    "market_cap_usd_b": 1236,
    "rank_us_overall": 12,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 571.49,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "JPM",
@@ -574,17 +600,18 @@
    "rank_in_sector": 2,
    "market_cap_usd_b": 844.08,
    "rank_us_overall": 14,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 312.69,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "V",
@@ -595,17 +622,18 @@
    "rank_in_sector": 3,
    "market_cap_usd_b": 804.1,
    "rank_us_overall": 16,
-   "history_start": null,
+   "history_start": "2008-04",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 439.72,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "MA",
@@ -616,17 +644,18 @@
    "rank_in_sector": 4,
    "market_cap_usd_b": 581.99,
    "rank_us_overall": 20,
-   "history_start": null,
+   "history_start": "2006-06",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 676.7,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "BAC",
@@ -637,17 +666,18 @@
    "rank_in_sector": 5,
    "market_cap_usd_b": 322.92,
    "rank_us_overall": 33,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 46.44,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "MS",
@@ -658,17 +688,18 @@
    "rank_in_sector": 6,
    "market_cap_usd_b": 265.56,
    "rank_us_overall": 40,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 168.44,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "LLY",
@@ -679,17 +710,18 @@
    "rank_in_sector": 1,
    "market_cap_usd_b": 1268,
    "rank_us_overall": 11,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 1407.69,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "JNJ",
@@ -700,17 +732,18 @@
    "rank_in_sector": 2,
    "market_cap_usd_b": 645.85,
    "rank_us_overall": 19,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 266.58,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "ABBV",
@@ -721,17 +754,18 @@
    "rank_in_sector": 3,
    "market_cap_usd_b": 511.81,
    "rank_us_overall": 21,
-   "history_start": null,
+   "history_start": "2013-02",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 291.54,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "MRK",
@@ -742,17 +776,18 @@
    "rank_in_sector": 4,
    "market_cap_usd_b": 356.37,
    "rank_us_overall": 29,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 141.91,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "UNH",
@@ -763,17 +798,18 @@
    "rank_in_sector": 5,
    "market_cap_usd_b": 324.5,
    "rank_us_overall": 32,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 359.68,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "AMGN",
@@ -784,17 +820,18 @@
    "rank_in_sector": 6,
    "market_cap_usd_b": 262.53,
    "rank_us_overall": 41,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 481.92,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "GE",
@@ -805,17 +842,18 @@
    "rank_in_sector": 1,
    "market_cap_usd_b": 348.05,
    "rank_us_overall": 31,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 346.12,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "RTX",
@@ -826,17 +864,18 @@
    "rank_in_sector": 2,
    "market_cap_usd_b": 278.33,
    "rank_us_overall": 37,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 205.62,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "CAT",
@@ -847,17 +886,18 @@
    "rank_in_sector": 3,
    "market_cap_usd_b": 268.35,
    "rank_us_overall": 39,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 574.87,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "DE",
@@ -868,17 +908,18 @@
    "rank_in_sector": 4,
    "market_cap_usd_b": 180.69,
    "rank_us_overall": 64,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 663.88,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "UNP",
@@ -889,17 +930,18 @@
    "rank_in_sector": 5,
    "market_cap_usd_b": 179.6,
    "rank_us_overall": 66,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 293.05,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "SCCO",
@@ -910,17 +952,18 @@
    "rank_in_sector": 1,
    "market_cap_usd_b": 130.3,
    "rank_us_overall": 92,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 151.96,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "NEM",
@@ -931,17 +974,18 @@
    "rank_in_sector": 2,
    "market_cap_usd_b": 118.91,
    "rank_us_overall": 101,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 114.58,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "ECL",
@@ -952,17 +996,18 @@
    "rank_in_sector": 3,
    "market_cap_usd_b": 87.87,
    "rank_us_overall": 140,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 309.81,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "NEE",
@@ -973,17 +1018,18 @@
    "rank_in_sector": 1,
    "market_cap_usd_b": 183.38,
    "rank_us_overall": 63,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 84.91,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "SO",
@@ -994,17 +1040,18 @@
    "rank_in_sector": 2,
    "market_cap_usd_b": 111.55,
    "rank_us_overall": 106,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 94.54,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "DUK",
@@ -1015,17 +1062,18 @@
    "rank_in_sector": 3,
    "market_cap_usd_b": 103.05,
    "rank_us_overall": 113,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 129.78,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "WELL",
@@ -1036,17 +1084,18 @@
    "rank_in_sector": 1,
    "market_cap_usd_b": 186.41,
    "rank_us_overall": 62,
-   "history_start": null,
+   "history_start": "2001-02",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "history_start",
     "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 252.41,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "PLD",
@@ -1057,17 +1106,18 @@
    "rank_in_sector": 2,
    "market_cap_usd_b": 124.81,
    "rank_us_overall": 96,
-   "history_start": null,
+   "history_start": "1999-12",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 127.3,
+   "price_date": "2026-12-09"
   },
   {
    "ticker": "EQIX",
@@ -1078,17 +1128,18 @@
    "rank_in_sector": 3,
    "market_cap_usd_b": 100.42,
    "rank_us_overall": 119,
-   "history_start": null,
+   "history_start": "2000-09",
    "on_kase_global": null,
    "source_url": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
    "verified_at": "2026-12-06",
    "not_found": [
-    "on_kase_global",
-    "history_start"
+    "on_kase_global"
    ],
    "freedom_available": null,
    "freedom_checked_at": null,
-   "in_model_50": true
+   "in_model_50": true,
+   "price_usd": 1015.58,
+   "price_date": "2026-12-09"
   }
  ],
  "extended": [
@@ -2303,5 +2354,13 @@
    "note": "тикер подтверждён списком KASE (класс 1 ликвидности, торги 03.12.2026); сектор — оценка, не из источника. Депозитарные расписки на KASE: KSPId, HSBKd, KZAPd, AIRAd."
   }
  ],
- "extended_note": "Расширенный список — только для поиска по тикеру; наличие у брокера не подтверждено; бумага считается, если история ≥ 36 мес. (цены — fetch_prices.py)."
+ "extended_note": "Расширенный список — только для поиска по тикеру; наличие у брокера не подтверждено; бумага считается, если история ≥ 36 мес. (цены — fetch_prices.py).",
+ "prices": {
+  "file": "prices_2026-12-10.json",
+  "source": "Alpha Vantage, TIME_SERIES_MONTHLY_ADJUSTED",
+  "source_url": "https://www.alphavantage.co/documentation/#monthlyadj",
+  "as_of": "2026-12-09",
+  "note": "price_usd — цена закрытия на price_date (last_date), history_start — первый месяц ряда; AMD не в модели (in_model_50 = false)"
+ },
+ "prices_as_of": "2026-12-09"
 }

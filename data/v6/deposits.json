@@ -52,7 +52,9 @@
       "prev_2026_10_unconfirmed": {
         "kdif_type": "nesrochny"
       },
-      "changes_vs_2026_10": "ставки те же; дата страницы 03.11.2026 вместо 02.10.2026"
+      "changes_vs_2026_10": "ставки те же; дата страницы 03.11.2026 вместо 02.10.2026",
+      "name_en": null,
+      "name_en_url": null
     },
     {
       "id": "kaspi_savings",
@@ -95,7 +97,9 @@
       "prev_2026_10_unconfirmed": {
         "kdif_type": "srochny"
       },
-      "changes_vs_2026_10": "без изменений"
+      "changes_vs_2026_10": "без изменений",
+      "name_en": null,
+      "name_en_url": null
     },
     {
       "id": "halyk_universal",
@@ -145,7 +149,9 @@
       "prev_2026_10_unconfirmed": {
         "kdif_type": "nesrochny"
       },
-      "changes_vs_2026_10": "ставки те же"
+      "changes_vs_2026_10": "ставки те же",
+      "name_en": null,
+      "name_en_url": null
     },
     {
       "id": "halyk_maximal",
@@ -197,7 +203,9 @@
         "early_rate": 0.0,
         "kdif_type": "sberegatelny"
       },
-      "changes_vs_2026_10": "ставки те же"
+      "changes_vs_2026_10": "ставки те же",
+      "name_en": null,
+      "name_en_url": null
     },
     {
       "id": "halyk_qorjin",
@@ -249,7 +257,9 @@
         "early_rate": 0.001,
         "kdif_type": "srochny"
       },
-      "changes_vs_2026_10": "ставки те же"
+      "changes_vs_2026_10": "ставки те же",
+      "name_en": null,
+      "name_en_url": null
     },
     {
       "id": "freedom_strategy",
@@ -307,7 +317,9 @@
         "early_rate": 0.001,
         "kdif_type": "sberegatelny"
       },
-      "changes_vs_2026_10": "3 мес.: ГЭСВ 19,5%→19,2%, номинальная 18,09%→17,45% (ALM № 256, с 09.11.2026); 6 и 12 мес. отличаются на 0,01 п.п. (вероятно округление); 24 мес. то же"
+      "changes_vs_2026_10": "3 мес.: ГЭСВ 19,5%→19,2%, номинальная 18,09%→17,45% (ALM № 256, с 09.11.2026); 6 и 12 мес. отличаются на 0,01 п.п. (вероятно округление); 24 мес. то же",
+      "name_en": null,
+      "name_en_url": null
     },
     {
       "id": "freedom_moneybox",
@@ -375,7 +387,9 @@
       "prev_2026_10_unconfirmed": {
         "kdif_type": "nesrochny"
       },
-      "changes_vs_2026_10": "12 мес.: ГЭСВ 15,95%→15,45%, номинальная 14,9%→14,46% (с 09.11.2026); 13 мес.: 16,31→16,30; 6 мес.: 14,75→14,74"
+      "changes_vs_2026_10": "12 мес.: ГЭСВ 15,95%→15,45%, номинальная 14,9%→14,46% (с 09.11.2026); 13 мес.: 16,31→16,30; 6 мес.: 14,75→14,74",
+      "name_en": null,
+      "name_en_url": null
     },
     {
       "id": "freedom_capital",
@@ -445,7 +459,9 @@
         "early_rate": 0.001,
         "kdif_type": "sberegatelny"
       },
-      "changes_vs_2026_10": "3 мес.: ГЭСВ 18%→17,5%, номинальная 16,8%→16,02% (с 09.11.2026); 1 мес. номинальная 16,94%→16,99%; 6 мес. 16,62→16,63"
+      "changes_vs_2026_10": "3 мес.: ГЭСВ 18%→17,5%, номинальная 16,8%→16,02% (с 09.11.2026); 1 мес. номинальная 16,94%→16,99%; 6 мес. 16,62→16,63",
+      "name_en": null,
+      "name_en_url": null
     },
     {
       "id": "forte_savings",
@@ -526,7 +542,9 @@
         "kdif_type": "sberegatelny"
       },
       "changes_vs_2026_10": "3 мес.: ГЭСВ 18,1 % (было 19,0 %), номинал 16,75 %; 6/12/24 мес. — без изменений",
-      "rates_effective_from": null
+      "rates_effective_from": null,
+      "name_en": null,
+      "name_en_url": null
     },
     {
       "id": "forte_withdrawable",
@@ -574,7 +592,9 @@
         "prolongation": "auto",
         "kdif_type": "nesrochny"
       },
-      "changes_vs_2026_10": "ставки те же; внутреннее расхождение с метаданными страницы"
+      "changes_vs_2026_10": "ставки те же; внутреннее расхождение с метаданными страницы",
+      "name_en": null,
+      "name_en_url": null
     },
     {
       "id": "eurasian_turbo_savings",
@@ -667,7 +687,9 @@
         "12": "2026-05-01",
         "24": "2026-05-01",
         "36": "2026-05-01"
-      }
+      },
+      "name_en": null,
+      "name_en_url": null
     },
     {
       "id": "rbk_dream",
@@ -734,7 +756,9 @@
         "early_rate": 0.0,
         "kdif_type": "srochny"
       },
-      "changes_vs_2026_10": "ставки те же"
+      "changes_vs_2026_10": "ставки те же",
+      "name_en": null,
+      "name_en_url": null
     },
     {
       "id": "halyk_aqyl",
@@ -784,7 +808,9 @@
         "kdif_type"
       ],
       "changes_vs_2026_10": "новый продукт (в 10.2026 был в excluded)",
-      "state_premium": "5% (7% приоритетная категория)"
+      "state_premium": "5% (7% приоритетная категория)",
+      "name_en": null,
+      "name_en_url": null
     },
     {
       "id": "otbasy_baspana",
@@ -824,7 +850,9 @@
         "kdif_type"
       ],
       "changes_vs_2026_10": "новый продукт (в 10.2026 в excluded был «Жилищные сбережения»)",
-      "state_premium": "20% в год до 200 МРП"
+      "state_premium": "20% в год до 200 МРП",
+      "name_en": null,
+      "name_en_url": null
     }
   ],
   "tonia_today": {
@@ -865,5 +893,6 @@
     "verified_by": "М (ИИ-агент), чтение страниц КФГД",
     "facts": "сберегательные в тенге — 20 млн; прочие вклады и счета в тенге — 10 млн; в валюте — 5 млн (эквивалент); лимит на вкладчика в каждом банке отдельно; по нескольким видам в одном банке — всего не более 20 млн",
     "not_found": "дата вступления в силу на страницах не указана"
-  }
+  },
+  "name_en_rule": "Решение владельца 09.12, 23:30: в английской версии название вклада — как у банка, без перевода (поле name). name_en — только официальное английское название с сайта банка, со ссылкой name_en_url; пока не заполнено (null)."
 }
