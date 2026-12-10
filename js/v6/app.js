@@ -40,6 +40,7 @@ async function init() {
   for (const a of document.querySelectorAll("header a[href^='./calc.html']")) a.href = `./calc.html?lang=${LANG}`;
   if (LANG === "en") {                                      // приёмка Т 5.5 №7: подписи для экранного диктора
     const nav = $("header nav"); if (nav) nav.setAttribute("aria-label", "Sections");
+    $("nav a[data-tab='risk']").textContent = "Risks";
     $("nav a[data-tab='proof']").textContent = "Calculation checks";
     const th = $("#theme"); if (th) { th.setAttribute("aria-label", "Toggle theme"); th.title = "Toggle theme"; }
   }
@@ -61,6 +62,7 @@ let openTabName = null;
 const TABS = {
   risk: async (el) => {
     const [{ study }, data] = await Promise.all([import("../studies.js"), fetch(`data/v6/tabs/risk_${LANG}.json`).then((r) => { if (!r.ok) throw new Error(`risk: ${r.status}`); return r.json(); })]);
+    for (const c of data.flatMap((d) => d.charts ?? [])) if (c.x) c.x = c.x.map((s) => String(s).replace(" / ", "/"));   // подпись столбца ≤ 12 знаков: длиннее обрежет studies.js (v5)
     el.innerHTML = `<div class="page-title"><h1>${LANG === "en" ? "Risks" : "Риски"}</h1></div>${data.map((d) => study(d, true, "v6")).join("")}`;
   },
   proof: async (el) => {                                     // «Проверка расчёта»: готовый текст М, наш файл
