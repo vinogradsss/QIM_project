@@ -60,6 +60,7 @@
 @media(max-width:720px){.v6-plan tbody tr{grid-template-columns:1fr}.v6-plan td:first-child{width:auto;max-width:none}.v6-table tbody tr{grid-template-columns:1fr auto}
 .v6-alt tbody tr{grid-template-columns:minmax(0,1fr)}.v6-alt tbody tr>*:nth-child(n){grid-column:1;grid-row:auto}
 .v6-alt tbody td{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:3px 0;text-align:right}.v6-alt tbody th{padding:0 0 6px}.v6-alt tbody th small{margin-left:0}.v6-alt tbody td::before{content:attr(data-label);color:var(--dim);font-size:13px;font-weight:450;text-align:left}}
+header nav{scrollbar-width:none}
 .v6-tabbed>:not(.v6-tab){display:none!important}
 .method-copy ul{margin:10px 0;padding-left:1.3em}.method-copy li+li{margin-top:8px}.method-copy a{overflow-wrap:anywhere}
 .method-copy .table-wrap{overflow-x:auto;margin:16px 0}.method-copy .table-wrap table{display:table;min-width:560px;line-height:1.5}.method-copy .table-wrap thead{display:table-header-group;position:static;clip-path:none;width:auto;height:auto}.method-copy .table-wrap tbody{display:table-row-group}.method-copy .table-wrap tr{display:table-row}.method-copy .table-wrap th,.method-copy .table-wrap td{display:table-cell;padding:10px 12px;font-size:14px;border-bottom:1px solid var(--rule)}

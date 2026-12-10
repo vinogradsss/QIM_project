@@ -40,6 +40,7 @@ async function init() {
   for (const a of document.querySelectorAll("header a[href^='./calc.html']")) a.href = `./calc.html?lang=${LANG}`;
   if (LANG === "en") {                                      // приёмка Т 5.5 №7: подписи для экранного диктора
     const nav = $("header nav"); if (nav) nav.setAttribute("aria-label", "Sections");
+    $("nav a[data-tab='proof']").textContent = "Calculation checks";
     const th = $("#theme"); if (th) { th.setAttribute("aria-label", "Toggle theme"); th.title = "Toggle theme"; }
   }
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
@@ -72,6 +73,9 @@ function openTab() {
   openTabName = Object.hasOwn(TABS, name) ? name : null;
   $("main").classList.toggle("v6-tabbed", !!openTabName);
   for (const k of Object.keys(TABS)) $(`#${k}`).hidden = k !== openTabName;
+  for (const a of document.querySelectorAll("header nav a")) {                                  // активный пункт меню = открытая вкладка (Т 11.12)
+    if (openTabName ? a.dataset.tab === openTabName : a.dataset.t === "app.title") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  }
   if (!openTabName) return;
   window.scrollTo(0, 0);
   const el = $(`#${openTabName}`);
