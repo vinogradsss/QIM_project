@@ -195,5 +195,7 @@
  "p.goal.do": "Put this month's contribution straight towards the goal.",
  "p.download.pdf": "Download plan (PDF)",
  "p.download.ics": "Add reminders to calendar (.ics)",
- "p.saved": "The plan is saved only in this browser; nothing is sent to a server."
+ "p.saved": "The plan is saved only in this browser; nothing is sent to a server.",
+ "r.ev.goal": "goal",
+ "r.ev.se": "whiskers: ±2 standard errors of the contribution estimate"
 }

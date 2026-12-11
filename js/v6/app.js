@@ -325,8 +325,6 @@ function render(res, input) {
 
 
 // ---------- графики результата (QIM Evidence): только поля, которые экран уже получает ----------
-const DRAFT = { goal: { ru: "цель", en: "goal" }, se: { ru: "усы — ±2 станд. ошибки оценки взноса", en: "whiskers — ±2 standard errors of the estimate" } };  // черновые подписи — на согласование М
-const dt = (k) => DRAFT[k][LANG === "en" ? "en" : "ru"];
 const edge = (pc) => (pc < 14 ? " l" : pc > 86 ? " r" : "");   // подписи у краёв не обрезаются
 const SEG = [["dep", "ev-dep"], ["etf", "ev-etf"], ["stk", "ev-stk"], ["kase", "ev-kase"]];
 function evMix(W) {
@@ -341,6 +339,9 @@ function evBand(w, input) {
   if (![p10, p50, p90].every(Number.isFinite)) return "";
   const lo0 = Math.min(p10, G), hi0 = Math.max(p90, G), pad = (hi0 - lo0) * 0.12 || hi0 * 0.05;
   const lo = lo0 - pad, hi = hi0 + pad, x = (v) => ((v - lo) / (hi - lo)) * 100;
+  const quantiles = [[p10, "lo"], [p50, "mid"], [p90, "hi"]]
+    .filter(([value, label]) => label === "mid" || value !== p50);
+  const crowded = quantiles.some(([value], i) => i > 0 && x(value) - x(quantiles[i - 1][0]) < 32);
   const lab = (v, cls, txt) => `<span class="ev-lab ${cls}${edge(x(v))}" style="left:${x(v).toFixed(2)}%">${txt}</span>`;
   return `<figure class="ev-band"><figcaption>${esc(t("r.band", { p10: int(p10), p90: int(p90) }))}</figcaption>
     <div class="ev-track" role="img" aria-label="${esc(t("r.band", { p10: int(p10), p90: int(p90) }))}. ${esc(t("r.mid", { p50: int(p50) }))}">
@@ -350,23 +351,50 @@ function evBand(w, input) {
         <line x1="${x(p50).toFixed(2)}" x2="${x(p50).toFixed(2)}" y1="6" y2="34" class="ev-med" vector-effect="non-scaling-stroke"/>
         <line x1="${x(G).toFixed(2)}" x2="${x(G).toFixed(2)}" y1="0" y2="40" class="ev-goal" vector-effect="non-scaling-stroke"/>
       </svg>
-      ${lab(G, "goal", `${esc(dt("goal"))} ${int(G)}`)}
+      ${lab(G, "goal", `${esc(t("r.ev.goal"))} ${int(G)}`)}
     </div>
-    <div class="ev-ticks">${lab(p10, "lo", int(p10))}${lab(p50, "mid", int(p50))}${lab(p90, "hi", int(p90))}</div></figure>`;
+    <div class="ev-ticks${crowded ? " crowded" : ""}">${quantiles.map(([value, label]) => lab(value, label, int(value))).join("")}</div></figure>`;
 }
 function evDots(rows, qk, win) {
-  const pts = rows.map((c) => ({ c, r: (c.c_q[qk] || {}).r3, se: (c.c_q[qk] || {}).se || 0 })).filter((p) => Number.isFinite(p.r));
-  if (pts.length < 2) return "";
-  const lo0 = Math.min(...pts.map((p) => p.r - 2 * p.se)), hi0 = Math.max(...pts.map((p) => p.r + 2 * p.se));
-  const pad = (hi0 - lo0) * 0.08 || hi0 * 0.01, lo = lo0 - pad, hi = hi0 + pad, x = (v) => ((v - lo) / (hi - lo)) * 100;
-  const step = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000].find((s) => (hi - lo) / s <= 5) || 100000;
-  const ticks = []; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
-  return `<figure class="ev-dots"><figcaption>${esc(t("r.alt.c"))} <small>${esc(dt("se"))}</small></figcaption>
+  const points = rows.flatMap((candidate) => {
+    const quote = candidate.c_q[qk];
+    if (!quote || !Number.isFinite(quote.r3)) return [];
+    const estimate = quote.approx ? quote.fast : quote.exact;
+    if (!Number.isFinite(estimate)) return [];
+    const radius = !quote.approx && Number.isFinite(quote.se) && quote.se > 0 ? 2 * quote.se : 0;
+    return [{ candidate, estimate, shown: quote.r3, radius }];
+  });
+  if (points.length < 2) return "";
+
+  const lo0 = Math.min(...points.map(({ estimate, radius }) => estimate - radius));
+  const hi0 = Math.max(...points.map(({ estimate, radius }) => estimate + radius));
+  const pad = Math.max((hi0 - lo0) * 0.08, 1);
+  const lo = lo0 - pad, hi = hi0 + pad;
+  const x = (value) => (((value - lo) / (hi - lo)) * 100).toFixed(3);
+  const targetStep = (hi - lo) / 3;
+  const magnitude = 10 ** Math.floor(Math.log10(targetStep));
+  const step = Math.max(1, [1, 2, 5, 10].find((n) => n * magnitude >= targetStep) * magnitude);
+  const firstTick = Math.ceil(lo / step);
+  const lastTick = Math.floor(hi / step);
+  const ticks = Array.from({ length: lastTick - firstTick + 1 }, (_, i) => (firstTick + i) * step);
+  const grid = ticks.map((value) => `<b class="ev-grid" style="left:${x(value)}%"></b>`).join("");
+  const note = points.some(({ radius }) => radius > 0)
+    ? `<small>${esc(t("r.ev.se"))}</small>`
+    : "";
+
+  return `<figure class="ev-dots"><figcaption>${esc(t("r.alt.c"))} ${note}</figcaption>
     <div class="ev-dgrid">
-    ${pts.map((p) => `<div class="ev-drow${p.c === win ? " win" : ""}${p.c.candidate_id === "D100" ? " dep" : ""}"><span class="ev-dname">${esc(nameOf(p.c))}</span>
-      <span class="ev-dplot">${ticks.map((v) => `<b class="ev-grid" style="left:${x(v).toFixed(2)}%"></b>`).join("")}<i class="ev-wh" style="left:${x(p.r - 2 * p.se).toFixed(2)}%;width:${(x(p.r + 2 * p.se) - x(p.r - 2 * p.se)).toFixed(2)}%"></i><i class="ev-dot" style="left:${x(p.r).toFixed(2)}%"></i></span>
-      <span class="ev-dval">${kzt(p.r)}</span></div>`).join("")}</div>
-    <div class="ev-dticks"><span></span><span class="ev-dplot">${ticks.map((v) => `<span class="${edge(x(v)).trim()}" style="left:${x(v).toFixed(2)}%">${int(v)}</span>`).join("")}</span><span></span></div></figure>`;
+    ${points.map(({ candidate, estimate, shown, radius }) => {
+      const whiskers = radius > 0
+        ? `<i class="ev-wh" style="left:${x(estimate - radius)}%;width:${((2 * radius / (hi - lo)) * 100).toFixed(3)}%"></i>`
+        : "";
+      return `<div class="ev-drow${candidate === win ? " win" : ""}${candidate.candidate_id === "D100" ? " dep" : ""}">
+      <span class="ev-dname">${esc(nameOf(candidate))}</span>
+      <span class="ev-dplot" aria-hidden="true">${grid}${whiskers}<i class="ev-dot" style="left:${x(estimate)}%" title="${kzt(estimate)}"></i></span>
+      <span class="ev-dval">${kzt(shown)}</span></div>`;
+    }).join("")}</div>
+    <div class="ev-dticks" aria-hidden="true"><span></span><span class="ev-dplot">${ticks.map((value) =>
+      `<span class="${edge(Number(x(value))).trim()}" style="left:${x(value)}%">${int(value)}</span>`).join("")}</span><span></span></div></figure>`;
 }
 
 function modelLead(res, input) {

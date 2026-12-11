@@ -84,13 +84,21 @@ header nav{scrollbar-width:none}@media(max-width:720px){header nav{flex-wrap:wra
 /* CLS: место под шаг 1 до того, как JS его заполнит */
 #step1:empty{min-height:560px}
 @media(max-width:720px){#step1:empty{min-height:760px}}
+/* На планшете меню переносится, сохраняя доступ к языку и теме. */
+@media (721px <= width <= 1100px) {
+  .mast { min-height: 76px; height: auto; gap: 18px; }
+  .mast .brand, .mast .lang, .mast .theme { flex-shrink: 0; }
+  .mast nav { align-self: center; flex-wrap: wrap; gap: 0 14px; padding: 4px 0; }
+  .mast nav a { min-height: 36px; white-space: nowrap; }
+  .mast .theme { margin-left: 0; }
+}
 /* шапка на узком экране: пункты переносятся, без горизонтальной прокрутки */
 @media(max-width:720px){header nav{flex-wrap:wrap;overflow:visible;height:auto;row-gap:4px;column-gap:14px;padding-bottom:6px}header nav a{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .v6-sub:empty{min-height:24.8px}.v6-steps:has(li:empty){min-height:30px}
 @media(max-width:720px){.v6-sub:empty{min-height:49.6px}.v6-steps:has(li:empty){min-height:66px}}
 
-/* ---- QIM Evidence: экран результата (черновик, на согласование) ---- */
+/* ---- QIM Evidence: экран результата ---- */
 :root{--ev-dep:#1f6b4f;--ev-etf:#86a94a;--ev-stk:#c4862c;--ev-kase:#7d5fa0;--ev-band:#1f6b4f;--ev-goal:#b3261e}
 :root[data-theme="dark"]{--ev-dep:#5fbf95;--ev-etf:#b6d27a;--ev-stk:#e7b45e;--ev-kase:#b49ad6;--ev-band:#5fbf95;--ev-goal:#ff8a80}
 .v6-ev{border-top:2px solid var(--text);padding:28px 0 8px;margin-bottom:8px}
@@ -125,7 +133,7 @@ header nav{scrollbar-width:none}@media(max-width:720px){header nav{flex-wrap:wra
 .ev-drow.dep .ev-dot{background:var(--panel);border:2px solid var(--text)}
 .ev-dticks{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;border-top:1px solid var(--rule);padding-top:6px}
 .ev-dticks .ev-dplot span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-.ev-dots figcaption small{font-weight:450;margin-left:10px}
+.ev-dots figcaption small{display:block;font-weight:450;margin-top:2px}
 /* план — вертикальная лента */
 .v6-plan thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .v6-plan,.v6-plan tbody{display:block}
@@ -140,4 +148,30 @@ header nav{scrollbar-width:none}@media(max-width:720px){header nav{flex-wrap:wra
 .v6-plan tbody tr{grid-template-columns:1fr;padding-left:40px}.v6-plan td:last-child{grid-column:1}}
 .v6-meta{align-items:start}
 .ev-lab.l,.ev-dticks .ev-dplot span.l{transform:none}.ev-lab.r,.ev-dticks .ev-dplot span.r{transform:translateX(-100%)}
-@media(max-width:720px){.ev-ticks .ev-lab{font-size:12px}.ev-ticks .ev-lab.mid{top:18px}.ev-ticks{height:40px}}
+/* При близких квантилях сохраняем их позиции на оси и разводим подписи по строкам. */
+.ev-ticks.crowded{height:58px}
+.ev-ticks.crowded .ev-lab.mid{top:18px}
+.ev-ticks.crowded .ev-lab.hi{top:36px}
+@media(max-width:720px){.ev-ticks .ev-lab{font-size:12px}}
+
+@media print {
+  :root[data-theme] {
+    color-scheme: light;
+    --bg: #fff;
+    --panel: #fff;
+    --text: #16251f;
+    --dim: #39453e;
+    --rule: #bdc8bf;
+    --soft: #eef2ee;
+    --row: #f7faf4;
+    --ev-dep: #1f6b4f;
+    --ev-etf: #86a94a;
+    --ev-stk: #c4862c;
+    --ev-kase: #7d5fa0;
+    --ev-band: #1f6b4f;
+    --ev-goal: #b3261e;
+  }
+  #edit { display: none; }
+  .ev-mixbar, .ev-mixlegend, .ev-dots { print-color-adjust: exact; }
+  .ev-band, .ev-dots, .v6-plan tbody tr { break-inside: avoid; }
+}
