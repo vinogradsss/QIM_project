@@ -304,22 +304,69 @@ function render(res, input) {
   r.innerHTML = `<div class="page-title"><h1 style="font-size:clamp(28px,3.5vw,44px)">${esc(t("r.title"))}</h1><button class="v6-btn ghost" id="edit">${esc(t("nav.edit"))}</button></div>
   ${input.A0 >= input.G ? `<p class="v6-note">${esc(t("s1.info.start_covers"))}</p>` : ""}
   ${res.k3_none ? `<p class="v6-note">${esc(t("r.k3.none", { q: Math.round(q * 100) }))}</p>` : ""}
-  <div class="hero v6-hero"><p class="lead">${esc(lead)}</p><span class="amount">${big}</span>
-    <div class="mixbar" aria-hidden="true">${seg.map(([k, c]) => (W[k] > 0 ? `<i style="width:${W[k] * 100}%;background:${c}"></i>` : "")).join("")}</div>
-    <ul><li>${esc(mixText(W))}</li><li>${esc(t("r.bad", { c: int(w.c_shown || 0), p10: int(w.wealth_p10) }))}</li><li>${esc(t("r.mid", { p50: int(w.wealth_p50) }))}</li>
-    <li>${esc(t("r.worst", { w: pct(w.worst10_goal_share) }))}</li><li>${esc(t("r.band", { p10: int(w.wealth_p10), p90: int(w.wealth_p90) }))}</li>
-    <li>${esc(t("r.real", { real: int(w.wealth_p50_today) }))}</li><li>${esc(t("taxes"))}</li></ul>
+  <section class="v6-ev" aria-labelledby="ev-lead">
+    <div class="ev-top"><div><p class="ev-lead" id="ev-lead">${esc(lead)}</p><span class="ev-amount">${big}</span></div>${evMix(W)}</div>
+    ${evBand(w, input)}
+    <ul class="ev-facts"><li>${esc(t("r.bad", { c: int(w.c_shown || 0), p10: int(w.wealth_p10) }))}</li><li>${esc(t("r.mid", { p50: int(w.wealth_p50) }))}</li>
+    <li>${esc(t("r.worst", { w: pct(w.worst10_goal_share) }))}</li><li>${esc(t("r.real", { real: int(w.wealth_p50_today) }))}</li><li>${esc(t("taxes"))}</li></ul>
     ${res.tie ? `<p class="tie">${esc(t("r.tie"))}</p>` : ""}${res.partial ? `<p class="partial">${esc(t("progress", { i: "…", n: (res.candidates || []).length || "…" }))}</p>` : ""}
-  </div>
+  </section>
   <div class="v6-meta">${depositCard(w)}${secsCard(w)}</div>
   <div class="section-title"><h2>${esc(t("r.alt.title"))}</h2></div>
   ${res.self ? `<p class="aside-note">${esc(modelLead(res, input))}</p>` : ""}
+  ${evDots(uniqRows([w, ...(res.self ? [res.winner] : []), ...res.alternatives, res.d100]), qk, w)}
   <div class="paper"><table class="v6-table v6-alt"><thead><tr><th>${esc(t("r.alt.option"))}</th><th>${esc(t("r.alt.c"))}</th><th>${esc(t("r.alt.share"))}</th><th>${esc(t("r.alt.mdd"))}</th><th>${esc(t("r.alt.fees"))}</th><th>${esc(t("r.alt.real"))}</th></tr></thead>
   <tbody>${uniqRows([w, ...(res.self ? [res.winner] : []), ...res.alternatives, res.d100]).map((c) => altRow(c, qk, c === w)).join("")}</tbody></table></div>
   ${res.self && res.self.not_bought && res.self.not_bought.length ? res.self.not_bought.map((x) => `<p class="v6-note">${esc(t("self.not_bought", { ticker: x }))}</p>`).join("") : ""}
   ${res.self && res.self.early ? `<p class="v6-note">${esc(t("self.warn.term", { term: res.self.early.term, early: earlyText(res.self.early.early_rate) }))}</p>` : ""}`;
   $("#edit").onclick = () => { renderStep1(); showStep(1); };
   renderPlan(res, input);
+}
+
+
+// ---------- графики результата (QIM Evidence): только поля, которые экран уже получает ----------
+const DRAFT = { goal: { ru: "цель", en: "goal" }, se: { ru: "усы — ±2 станд. ошибки оценки взноса", en: "whiskers — ±2 standard errors of the estimate" } };  // черновые подписи — на согласование М
+const dt = (k) => DRAFT[k][LANG === "en" ? "en" : "ru"];
+const edge = (pc) => (pc < 14 ? " l" : pc > 86 ? " r" : "");   // подписи у краёв не обрезаются
+const SEG = [["dep", "ev-dep"], ["etf", "ev-etf"], ["stk", "ev-stk"], ["kase", "ev-kase"]];
+function evMix(W) {
+  const parts = mixText(W).replace(/^[^:]*:\s*/, "").split(/,\s*/);           // те же слова, что в строке «Состав: …»
+  const keys = SEG.filter(([k]) => (k === "kase" ? W.kase > 0 : k === "stk" ? !(W.kase > 0) : true));
+  return `<figure class="ev-mix"><figcaption>${esc(mixText(W).split(":")[0])}</figcaption>
+    <div class="ev-mixbar" aria-hidden="true">${keys.map(([k, cl]) => (W[k] > 0 ? `<i class="${cl}" style="flex-basis:${W[k] * 100}%"></i>` : "")).join("")}</div>
+    <ul class="ev-mixlegend">${keys.map(([k, cl], i) => `<li class="${W[k] > 0 ? "" : "zero"}"><i class="${cl}"></i>${esc(parts[i] || "")}</li>`).join("")}</ul></figure>`;
+}
+function evBand(w, input) {
+  const G = input.G, p10 = w.wealth_p10, p50 = w.wealth_p50, p90 = w.wealth_p90;
+  if (![p10, p50, p90].every(Number.isFinite)) return "";
+  const lo0 = Math.min(p10, G), hi0 = Math.max(p90, G), pad = (hi0 - lo0) * 0.12 || hi0 * 0.05;
+  const lo = lo0 - pad, hi = hi0 + pad, x = (v) => ((v - lo) / (hi - lo)) * 100;
+  const lab = (v, cls, txt) => `<span class="ev-lab ${cls}${edge(x(v))}" style="left:${x(v).toFixed(2)}%">${txt}</span>`;
+  return `<figure class="ev-band"><figcaption>${esc(t("r.band", { p10: int(p10), p90: int(p90) }))}</figcaption>
+    <div class="ev-track" role="img" aria-label="${esc(t("r.band", { p10: int(p10), p90: int(p90) }))}. ${esc(t("r.mid", { p50: int(p50) }))}">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="0" x2="100" y1="20" y2="20" class="ev-axis" vector-effect="non-scaling-stroke"/>
+        <rect x="${x(p10).toFixed(2)}" y="10" width="${(x(p90) - x(p10)).toFixed(2)}" height="20" class="ev-range"/>
+        <line x1="${x(p50).toFixed(2)}" x2="${x(p50).toFixed(2)}" y1="6" y2="34" class="ev-med" vector-effect="non-scaling-stroke"/>
+        <line x1="${x(G).toFixed(2)}" x2="${x(G).toFixed(2)}" y1="0" y2="40" class="ev-goal" vector-effect="non-scaling-stroke"/>
+      </svg>
+      ${lab(G, "goal", `${esc(dt("goal"))} ${int(G)}`)}
+    </div>
+    <div class="ev-ticks">${lab(p10, "lo", int(p10))}${lab(p50, "mid", int(p50))}${lab(p90, "hi", int(p90))}</div></figure>`;
+}
+function evDots(rows, qk, win) {
+  const pts = rows.map((c) => ({ c, r: (c.c_q[qk] || {}).r3, se: (c.c_q[qk] || {}).se || 0 })).filter((p) => Number.isFinite(p.r));
+  if (pts.length < 2) return "";
+  const lo0 = Math.min(...pts.map((p) => p.r - 2 * p.se)), hi0 = Math.max(...pts.map((p) => p.r + 2 * p.se));
+  const pad = (hi0 - lo0) * 0.08 || hi0 * 0.01, lo = lo0 - pad, hi = hi0 + pad, x = (v) => ((v - lo) / (hi - lo)) * 100;
+  const step = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000].find((s) => (hi - lo) / s <= 5) || 100000;
+  const ticks = []; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
+  return `<figure class="ev-dots"><figcaption>${esc(t("r.alt.c"))} <small>${esc(dt("se"))}</small></figcaption>
+    <div class="ev-dgrid">
+    ${pts.map((p) => `<div class="ev-drow${p.c === win ? " win" : ""}${p.c.candidate_id === "D100" ? " dep" : ""}"><span class="ev-dname">${esc(nameOf(p.c))}</span>
+      <span class="ev-dplot">${ticks.map((v) => `<b class="ev-grid" style="left:${x(v).toFixed(2)}%"></b>`).join("")}<i class="ev-wh" style="left:${x(p.r - 2 * p.se).toFixed(2)}%;width:${(x(p.r + 2 * p.se) - x(p.r - 2 * p.se)).toFixed(2)}%"></i><i class="ev-dot" style="left:${x(p.r).toFixed(2)}%"></i></span>
+      <span class="ev-dval">${kzt(p.r)}</span></div>`).join("")}</div>
+    <div class="ev-dticks"><span></span><span class="ev-dplot">${ticks.map((v) => `<span class="${edge(x(v)).trim()}" style="left:${x(v).toFixed(2)}%">${int(v)}</span>`).join("")}</span><span></span></div></figure>`;
 }
 
 function modelLead(res, input) {
