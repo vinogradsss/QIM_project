@@ -616,6 +616,27 @@ export async function calculate(pool, input, { onProgress = () => {}, onPartial 
   await Promise.all([...later.map((c) => exactAt(c, q)), ...QS.filter((qq) => qq !== q).map((qq) => exactAt(v.winner, qq))]);
   if (crit === "K2") await k2For(later);
   v = await view();
+  // «только вклад» строкой сравнения (владелец 11.12): у D100 доля не монотонна по взносу (смена последнего банка КФГД),
+  // и бисекция может дать верхнюю из границ → ищем ниже: шаг 1 000 ₸ до −10 %, нижний с долей ≥ q (устойчивая граница, не абсолютный минимум: узкие зубцы < 1 000 ₸ пропускаются), затем до 10 ₸.
+  // Только если победитель — не D100 и в цепочке больше одного банка; выбор победителя не меняется.
+  const dE = d100 && cands.find((x) => x.id === "D100"), eD = dE && dE.exact && dE.exact[q];
+  if (eD && eD.exact > 0 && v.winner.id !== "D100" && (pool.world.cfgFor(dE, eD.exact)?.chain.length || 0) > 1) {
+    const hiK = Math.ceil(eD.exact / 1000) - 1, loK = Math.ceil((0.9 * eD.exact) / 1000);
+    let low = null;
+    for (let k = loK; k <= hiK; k++) if (await okAt(dE, k * 1000, q)) { low = k * 1000; break; }
+    if (low !== null) {
+      let a = low - 1000, b = low;                          // ok(b), !ok(a) — граница этого участка до 10 ₸
+      while (b - a > 10) { const m = 10 * Math.floor((a + b) / 20); if (await okAt(dE, m, q)) b = m; else a = m; }
+      let r3 = roundUpR3(b);
+      for (let k = 0; k < 10 && !(await okAt(dE, r3, q)); k++) r3 = roundUpR3(r3 + Math.max(10, 10 ** (String(r3).length - 3)));
+      const winC = v.winner.exact[q] ? v.winner.exact[q].exact : null;
+      if (winC !== null && b < winC) log.push(`D100: ниже ${eD.exact} найден ${b}, но он меньше взноса победителя ${winC} — не заменён`);   // М 11.12
+      else if (r3 < eD.r3) {
+        dE.exact[q] = { ...eD, exact: b, r3, log: [...eD.log, `немонотонность D100: ниже ${eD.exact} — устойчивая граница ${b}`] };
+        v = await view();
+      }
+    }
+  }
   if (QS.some((qq) => !v.winner.exact[qq])) { await Promise.all(QS.map((qq) => exactAt(v.winner, qq))); v = await view(); }   // победитель сменился
   mark("done");
   onProgress({ phase: "done", done: Math.max(done, total), total: Math.max(done, total), n: nShown });
