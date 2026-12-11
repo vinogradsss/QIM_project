@@ -65,3 +65,27 @@ header nav{scrollbar-width:none}@media(max-width:720px){header nav{flex-wrap:wra
 .method-copy ul{margin:10px 0;padding-left:1.3em}.method-copy li+li{margin-top:8px}.method-copy a{overflow-wrap:anywhere}
 .method-copy .table-wrap{overflow-x:auto;margin:16px 0}.method-copy .table-wrap table{display:table;min-width:560px;line-height:1.5}.method-copy .table-wrap thead{display:table-header-group;position:static;clip-path:none;width:auto;height:auto}.method-copy .table-wrap tbody{display:table-row-group}.method-copy .table-wrap tr{display:table-row}.method-copy .table-wrap th,.method-copy .table-wrap td{display:table-cell;padding:10px 12px;font-size:14px;border-bottom:1px solid var(--rule)}
 @media print{header,.v6-steps,.v6-step,.v6-actions,.v6-dl,#lang,#theme,footer{display:none!important}.hero{color:#000;background:none;border:1px solid #999}.v6-hero .lead,.v6-hero ul{color:#000}}
+
+/* ---- дизайн-токены v6 (пачка 1, только вид; числа и тексты не меняются) ---- */
+:root{--v6-brand:#122e25;--v6-brand-2:#205343;--v6-accent:var(--accent);--v6-danger:#b3261e;
+--v6-s1:4px;--v6-s2:8px;--v6-s3:12px;--v6-s4:16px;--v6-s5:24px;--v6-s6:32px;
+--v6-r1:8px;--v6-r2:10px;--v6-r3:14px;--v6-r4:16px;--v6-r5:22px;
+--v6-sh1:0 1px 2px rgb(18 46 37/.06);--v6-sh2:0 4px 16px rgb(18 46 37/.08);
+--v6-t1:160ms;--v6-t2:240ms;--v6-t3:320ms;--v6-ease:cubic-bezier(.2,.7,.2,1)}
+:root[data-theme="dark"]{--v6-danger:#ffb4ab;--v6-sh1:0 1px 2px rgb(0 0 0/.3);--v6-sh2:0 4px 16px rgb(0 0 0/.35)}
+.v6-btn,.v6-choice,.v6-card,.v6-input{transition:background-color var(--v6-t1) var(--v6-ease),border-color var(--v6-t1) var(--v6-ease),box-shadow var(--v6-t1) var(--v6-ease),opacity var(--v6-t1) var(--v6-ease)}
+.v6-bar i{transition:width var(--v6-t2) var(--v6-ease)}
+.v6-card:hover,.v6-choice:hover{box-shadow:var(--v6-sh1)}
+.v6-card[aria-pressed=true]:hover{box-shadow:inset 0 0 0 2px var(--accent),var(--v6-sh1)}
+.v6-choice:has(input:checked):hover{box-shadow:inset 0 0 0 1px var(--accent),var(--v6-sh1)}
+.v6-btn:focus-visible,.v6-choice:focus-within,.v6-card:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+/* суммы и таблицы — табличные цифры */
+.amount,.v6-hero,.v6-table,.v6-meta dd,.v6-cap,.v6-card,.v6-input,.v6-note,.payment,table{font-variant-numeric:tabular-nums}
+/* CLS: место под шаг 1 до того, как JS его заполнит */
+#step1:empty{min-height:560px}
+@media(max-width:720px){#step1:empty{min-height:760px}}
+/* шапка на узком экране: пункты переносятся, без горизонтальной прокрутки */
+@media(max-width:720px){header nav{flex-wrap:wrap;overflow:visible;height:auto;row-gap:4px;column-gap:14px;padding-bottom:6px}header nav a{white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.v6-sub:empty{min-height:24.8px}.v6-steps:has(li:empty){min-height:30px}
+@media(max-width:720px){.v6-sub:empty{min-height:49.6px}.v6-steps:has(li:empty){min-height:66px}}
